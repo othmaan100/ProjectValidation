@@ -1,5 +1,5 @@
 <?php
-include_once __DIR__ . '/includes/db.php';
+include_once __DIR__ . '/../includes/db.php';
 
 try {
     // Check if panel_type already exists in defense_panels

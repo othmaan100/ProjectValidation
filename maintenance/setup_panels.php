@@ -1,5 +1,5 @@
 <?php
-include 'includes/db.php';
+include __DIR__ . '/../includes/db.php';
 try {
     // 1. Create defense_panels table
     $conn->query("CREATE TABLE IF NOT EXISTS defense_panels (

@@ -14,7 +14,7 @@
  * 4. Delete this file immediately after it runs successfully for security.
  */
 
-require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/../includes/db.php';
 
 echo "<h1>Session-Scoped Student Data - Database Migration</h1>";
 echo "<ul>";

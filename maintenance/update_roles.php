@@ -1,5 +1,5 @@
 <?php
-include 'includes/db.php';
+include __DIR__ . '/../includes/db.php';
 try {
     // Add 'lib' to the role enum in users table
     // Note: In MySQL, we have to re-define the whole ENUM

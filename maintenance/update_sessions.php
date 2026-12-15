@@ -1,5 +1,5 @@
 <?php
-include 'includes/db.php';
+include __DIR__ . '/../includes/db.php';
 
 $tables_to_update = [
     'students' => "ALTER TABLE students ADD COLUMN session VARCHAR(50) DEFAULT '' AFTER department",

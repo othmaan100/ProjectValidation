@@ -1,5 +1,5 @@
 <?php
-include 'includes/db.php';
+include __DIR__ . '/../includes/db.php';
 
 try {
     // Add 'hod' to the role enum in the users table

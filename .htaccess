@@ -1,0 +1,21 @@
+# Security hardening for the Project Validation System.
+
+# No directory listings (e.g. browsing assets/uploads/ to enumerate reports).
+Options -Indexes
+
+# Never serve database dumps, notes, dependency manifests, build or VCS files.
+<FilesMatch "(?i)\.(sql|txt|md|log|lock|bak|old|sh|ini|yml|yaml|env)$|^(composer\.json|Dockerfile|\.gitignore|\.ftp-deploy-sync-state\.json)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Hidden files and folders such as .git/ and .github/
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+</IfModule>

@@ -1,5 +1,5 @@
 <?php
-include_once __DIR__ . '/includes/db.php';
+include_once __DIR__ . '/../includes/db.php';
 
 try {
     // Attempt to add the venue, panel_date, and panel_time columns to the defense_panels table.

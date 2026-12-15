@@ -1,5 +1,5 @@
 <?php
-include 'includes/db.php';
+include __DIR__ . '/../includes/db.php';
 try {
     $conn->exec("CREATE TABLE IF NOT EXISTS supervisor_allocation_status (
         id INT AUTO_INCREMENT PRIMARY KEY, 

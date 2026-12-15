@@ -1,5 +1,5 @@
 <?php
-include 'includes/db.php';
+include __DIR__ . '/../includes/db.php';
 try {
     $conn->query("CREATE TABLE IF NOT EXISTS defense_scores (
         id INT AUTO_INCREMENT PRIMARY KEY,

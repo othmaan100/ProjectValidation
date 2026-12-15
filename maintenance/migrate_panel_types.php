@@ -1,5 +1,5 @@
 <?php
-include_once __DIR__ . '/includes/db.php';
+include_once __DIR__ . '/../includes/db.php';
 
 try {
     $conn->exec("ALTER TABLE defense_panels ADD panel_type ENUM('proposal', 'internal', 'external') NOT NULL DEFAULT 'proposal' AFTER panel_name");

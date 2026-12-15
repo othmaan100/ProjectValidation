@@ -1,5 +1,5 @@
 <?php
-include 'includes/db.php';
+include __DIR__ . '/../includes/db.php';
 $sql = "CREATE TABLE IF NOT EXISTS submission_schedules (
     id INT AUTO_INCREMENT PRIMARY KEY,
     department_id INT UNIQUE,

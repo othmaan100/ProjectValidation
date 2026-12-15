@@ -7,7 +7,7 @@
  */
 
 // Include the database connection
-require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/../includes/db.php';
 
 echo "<h2>Database Migration</h2>";
 

@@ -26,4 +26,19 @@ jobs:
           server-dir: ./
           timeout: 600000
           log-level: verbose
+          # Excluded paths are neither uploaded nor deleted on the server.
+          # includes/db.php and includes/config.php hold the live server's own
+          # credentials and must never be overwritten or removed by a deploy.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            includes/db.php
+            includes/config.php
+            maintenance/**
+            sql/**
+            Dockerfile
+            README.md
+            composer.json
+            composer.lock
  
