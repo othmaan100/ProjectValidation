@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['approve_clearance']))
 
         $_SESSION['success'] = "Clearance for " . $clearance_names[$clearance_level] . " granted successfully.";
     } catch (Exception $e) {
-        $_SESSION['error'] = "Failed to grant clearance: " . $e->getMessage();
+        $_SESSION['error'] = "Failed to grant clearance: " . safe_error($e);
     }
     header("Location: sup_chapter_approvals.php");
     exit();
@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['revoke_clearance'])) 
 
         $_SESSION['success'] = "Clearance for " . $clearance_names[$clearance_level] . " has been undone.";
     } catch (Exception $e) {
-        $_SESSION['error'] = "Failed to undo clearance: " . $e->getMessage();
+        $_SESSION['error'] = "Failed to undo clearance: " . safe_error($e);
     }
     header("Location: sup_chapter_approvals.php");
     exit();

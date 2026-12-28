@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_panel'])) {
             $message_type = "success";
         } catch (Exception $e) {
             $conn->rollBack();
-            $message = "Error: " . $e->getMessage();
+            $message = "Error: " . safe_error($e);
             $message_type = "error";
         }
     } else {
@@ -69,8 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_panel'])) {
 }
 
 // Handle Panel Deletion
-if (isset($_GET['delete_panel'])) {
-    $panel_id = $_GET['delete_panel'];
+if (isset($_POST['delete_panel'])) {
+    $panel_id = (int)$_POST['delete_panel'];
     try {
         // Verify panel belongs to this department
         $stmt = $conn->prepare("SELECT id FROM defense_panels WHERE id = ? AND department_id = ?");
@@ -82,7 +82,7 @@ if (isset($_GET['delete_panel'])) {
             $message_type = "success";
         }
     } catch (Exception $e) {
-        $message = "Error: " . $e->getMessage();
+        $message = "Error: " . safe_error($e);
         $message_type = "error";
     }
 }
@@ -339,9 +339,9 @@ $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <a href="hod_edit_panel.php?id=<?= $panel['id'] ?>" class="btn" style="background: #e0e7ff; color: var(--primary); padding: 8px 12px;">
                                             <i class="fas fa-edit"></i> Edit
                                         </a>
-                                        <a href="?delete_panel=<?= $panel['id'] ?>" class="btn btn-danger" style="padding: 8px 12px;" onclick="return confirm('Are you sure you want to delete this panel?')">
+                                        <form method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this panel?')"><input type="hidden" name="delete_panel" value="<?= $panel['id'] ?>"><button type="submit" class="btn btn-danger" style="padding: 8px 12px;">
                                             <i class="fas fa-trash"></i>
-                                        </a>
+                                        </button></form>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

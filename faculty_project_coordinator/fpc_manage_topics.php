@@ -188,7 +188,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
             }
 
             $upload_dir = __DIR__ . '/../assets/uploads/past_projects/';
-            if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true);
+            if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
 
             $file_name = time() . '_' . preg_replace("/[^a-zA-Z0-9.]/", "_", basename($_FILES['pdf_file']['name']));
             $target_path = $upload_dir . $file_name;
@@ -207,7 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
     } catch (Exception $e) {
         if ($conn->inTransaction()) $conn->rollBack();
         $response['success'] = false;
-        $response['message'] = $e->getMessage();
+        $response['message'] = safe_error($e);
     }
     echo json_encode($response);
     exit();

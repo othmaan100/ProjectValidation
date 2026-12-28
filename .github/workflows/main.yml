@@ -7,13 +7,35 @@ on:
   workflow_dispatch:  # Allow manual trigger
 
 jobs:
+  lint:
+    name: PHP syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.1 (same as the server)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+
+      - name: Check every PHP file for syntax errors
+        run: |
+          failed=0
+          while IFS= read -r -d '' f; do
+            php -l "$f" > /dev/null || failed=1
+          done < <(find . -name '*.php' -not -path './vendor/*' -not -path './.git/*' -print0)
+          exit $failed
+
   deploy:
     name: Deploy to cPanel
+    needs: lint   # a file with a syntax error never reaches the live site
     runs-on: ubuntu-latest
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         
       - name: 📂 Sync files via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -29,16 +51,17 @@ jobs:
           # Excluded paths are neither uploaded nor deleted on the server.
           # includes/db.php and includes/config.php hold the live server's own
           # credentials and must never be overwritten or removed by a deploy.
+          # storage/ holds runtime data (login throttling) created on the server.
           exclude: |
             **/.git*
             **/.git*/**
             **/node_modules/**
             includes/db.php
             includes/config.php
+            storage/**
             maintenance/**
             sql/**
             Dockerfile
             README.md
             composer.json
             composer.lock
- 

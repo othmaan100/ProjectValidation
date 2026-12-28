@@ -83,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             }
         }
     } catch (Exception $e) {
-        $response['message'] = $e->getMessage();
+        $response['message'] = safe_error($e);
     }
     echo json_encode($response);
     exit();

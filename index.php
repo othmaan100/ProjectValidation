@@ -1,7 +1,8 @@
 <?php
-session_start();
+require_once __DIR__ . '/includes/session.php'; pv_session_start();
 include __DIR__ . '/includes/db.php';
 include __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/security.php';
 
 // Handle login form submission
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] == 'login') {
@@ -11,9 +12,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
     } else {
         $input_username = trim($_POST['username']);
         $input_password = trim($_POST['password']);
-        
+        $blocked_for = pv_login_blocked_for($input_username);
+
         if (empty($input_username) || empty($input_password)) {
             $error_message = "Please fill in all required fields.";
+        } elseif ($blocked_for > 0) {
+            $error_message = pv_login_blocked_message($blocked_for);
         } else {
             try {
                 $stmt = $conn->prepare("SELECT * FROM users WHERE username = ? AND is_active = '1'");
@@ -21,6 +25,27 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
                 $user = $stmt->fetch(PDO::FETCH_ASSOC);
                 
                 if ($user && password_verify($input_password, $user['password'])) {
+                    // Anything that identifies the account is a guessable password for it.
+                    $identifiers = [$user['username']];
+                    $must_change = false;
+                    if ($user['role'] === 'stu') {
+                        $stmt = $conn->prepare("SELECT reg_no, first_login FROM students WHERE id = ?");
+                        $stmt->execute([$user['id']]);
+                        $stu = $stmt->fetch(PDO::FETCH_ASSOC);
+                        if ($stu) {
+                            $identifiers[] = $stu['reg_no'];
+                            $must_change = (int)$stu['first_login'] === 1;
+                        }
+                    } elseif ($user['role'] === 'sup') {
+                        $stmt = $conn->prepare("SELECT staff_no FROM supervisors WHERE id = ?");
+                        $stmt->execute([$user['id']]);
+                        $identifiers[] = $stmt->fetchColumn();
+                    }
+                    $must_change = $must_change || pv_is_weak_password($input_password, $identifiers);
+
+                    pv_login_succeeded($input_username);
+                    pv_begin_login_session();
+
                     $_SESSION['user_id'] = $user['id'];
                     $_SESSION['username'] = $user['username'];
                     $_SESSION['role'] = $user['role'];
@@ -30,6 +55,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
                     $_SESSION['faculty_id'] = $user['faculty_id'];
                     $_SESSION['logged_in'] = true;
                     $_SESSION['login_time'] = time();
+                    if ($must_change) {
+                        $_SESSION['must_change_password'] = true;
+                    }
                     
                     $update_stmt = $conn->prepare("UPDATE users SET first_login = NOW(), session = ? WHERE id = ?");
                     $session_id = session_id();
@@ -49,11 +77,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
                     ];
                     
                     $location = isset($redirects[$user['role']]) ? $redirects[$user['role']] : "index.php";
+                    if ($must_change) {
+                        $location = "change_password.php";
+                    }
                     header("Location: $location");
                     exit();
                 } else {
-                    // Check Temporary Access Table
-                    $stmt = $conn->prepare("SELECT * FROM library_temp_access WHERE username = ? AND passcode = ?");
+                    // Check Temporary Access Table. Codes are one-time use, as printed on the slip:
+                    // once a code has been used to log in it can't be used again.
+                    $stmt = $conn->prepare("SELECT * FROM library_temp_access WHERE username = ? AND passcode = ? AND (is_used = 0 OR is_used IS NULL)");
                     $stmt->execute([$input_username, $input_password]);
                     $temp = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -61,6 +93,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
                         // Mark as used for accounting
                         $stmt = $conn->prepare("UPDATE library_temp_access SET is_used = 1, used_at = NOW() WHERE id = ?");
                         $stmt->execute([$temp['id']]);
+
+                        pv_login_succeeded($input_username);
+                        pv_begin_login_session();
 
                         $_SESSION['user_id'] = $temp['id'];
                         $_SESSION['username'] = $temp['username'];
@@ -73,10 +108,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
                         header("Location: library/guest_catalog.php");
                         exit();
                     } else {
+                        pv_login_failed($input_username);
                         $error_message = "Invalid username or password.";
                     }
                 }
             } catch(PDOException $e) {
+                error_log('Login error: ' . $e->getMessage());
                 $error_message = "Authentication error. Please try again later.";
             }
         }
@@ -94,6 +131,11 @@ if (isset($_GET['logout'])) {
             $stmt = $conn->prepare("UPDATE users SET session = NULL WHERE id = ?");
             $stmt->execute([$_SESSION['user_id']]);
         }
+    }
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $p = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
     }
     session_destroy();
     header("Location: index.php?logged_out=1");

@@ -8,6 +8,23 @@ include_once __DIR__ . '/../includes/topic_validation.php';
 $supervisor_id = $_SESSION['user_id'];
 $message = '';
 
+if ($_SESSION['role'] !== 'sup') {
+    header("Location: " . PROJECT_ROOT);
+    exit();
+}
+
+// A supervisor may only act on topics of students actively assigned to them.
+function sup_owns_student($conn, $supervisor_id, $student_id) {
+    $stmt = $conn->prepare("SELECT 1 FROM supervision WHERE supervisor_id = ? AND student_id = ? AND status = 'active' LIMIT 1");
+    $stmt->execute([$supervisor_id, $student_id]);
+    return (bool)$stmt->fetchColumn();
+}
+function sup_owns_topic($conn, $supervisor_id, $topic_id) {
+    $stmt = $conn->prepare("SELECT 1 FROM project_topics pt JOIN supervision sp ON pt.student_id = sp.student_id WHERE pt.id = ? AND sp.supervisor_id = ? AND sp.status = 'active' LIMIT 1");
+    $stmt->execute([$topic_id, $supervisor_id]);
+    return (bool)$stmt->fetchColumn();
+}
+
 // Handle Topic Actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     // The AJAX pre-approve check needs its own CSRF response shape (JSON, not a message)
@@ -20,9 +37,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         }
         try {
             $topic_id = intval($_POST['topic_id']);
+            if (!sup_owns_topic($conn, $supervisor_id, $topic_id)) {
+                echo json_encode(['status' => 'error', 'message' => 'Access denied: this student is not assigned to you.']);
+                exit();
+            }
             echo json_encode(tv_validate_quick($conn, $topic_id));
         } catch (Exception $e) {
-            echo json_encode(['status' => 'error', 'message' => 'Server Error: ' . $e->getMessage()]);
+            echo json_encode(['status' => 'error', 'message' => 'Server Error: ' . safe_error($e)]);
         }
         exit();
     }
@@ -30,9 +51,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
         $message = "Your session expired or the request was invalid. Please try again.";
     } else {
-    $student_id = intval($_POST['student_id']);
+    $student_id = intval($_POST['student_id'] ?? 0);
 
-    if ($_POST['action'] === 'approve') {
+    if (in_array($_POST['action'], ['approve', 'reject_all'], true) && !sup_owns_student($conn, $supervisor_id, $student_id)) {
+        $message = "Error: Access denied. This student is not assigned to you.";
+    }
+    elseif ($_POST['action'] === 'validate_topic' && !sup_owns_topic($conn, $supervisor_id, intval($_POST['topic_id'] ?? 0))) {
+        $message = "Error: Access denied. This student is not assigned to you.";
+    }
+    elseif ($_POST['action'] === 'approve') {
         $topic_id = intval($_POST['topic_id']);
         try {
             $conn->beginTransaction();
@@ -53,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $message = "Topic approved successfully!";
         } catch (Exception $e) {
             $conn->rollBack();
-            $message = "Error: " . $e->getMessage();
+            $message = "Error: " . safe_error($e);
         }
     } 
     elseif ($_POST['action'] === 'reject_all') {

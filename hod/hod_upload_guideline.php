@@ -22,7 +22,7 @@ try {
     $stmt->execute([$hod_id]);
 } catch (PDOException $e) {
     // Attempt to add the column if it's missing
-    if (strpos($e->getMessage(), "Unknown column 'd.project_guideline'") !== false || strpos($e->getMessage(), "Unknown column") !== false) {
+    if (strpos(safe_error($e), "Unknown column 'd.project_guideline'") !== false || strpos(safe_error($e), "Unknown column") !== false) {
         $conn->exec("ALTER TABLE departments ADD COLUMN project_guideline VARCHAR(255) DEFAULT NULL");
         // Retry execution
         $stmt->execute([$hod_id]);
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['guideline_file'])) {
                 if ($file['size'] <= 5 * 1024 * 1024) { // 5MB limit
                     $upload_dir = __DIR__ . '/../assets/uploads/guidelines/';
                     if (!is_dir($upload_dir)) {
-                        mkdir($upload_dir, 0777, true);
+                        mkdir($upload_dir, 0755, true);
                     }
                     
                     // Generate unique filename to avoid conflicts/caching issues

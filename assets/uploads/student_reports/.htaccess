@@ -1,0 +1,8 @@
+# Student reports and source code are served only through file.php, which checks permissions.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

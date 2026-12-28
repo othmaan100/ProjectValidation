@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_scores'])) {
         $msg = "Scores saved successfully!";
     } catch (Exception $e) {
         $conn->rollBack();
-        $msg = "Error: " . $e->getMessage();
+        $msg = "Error: " . safe_error($e);
     }
 }
 

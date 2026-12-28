@@ -197,7 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
             $response['success'] = true;
             $response['message'] = "Batch upload completed. $successCount added, $errorCount skipped.";
         }
-    } catch (Exception $e) { if ($conn->inTransaction()) $conn->rollBack(); $response['success'] = false; $response['message'] = $e->getMessage(); }
+    } catch (Exception $e) { if ($conn->inTransaction()) $conn->rollBack(); $response['success'] = false; $response['message'] = safe_error($e); }
     echo json_encode($response);
     exit();
 }

@@ -103,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
         $response['message'] = "Score corrected successfully.";
     } catch (Exception $e) {
         $response['success'] = false;
-        $response['message'] = $e->getMessage();
+        $response['message'] = safe_error($e);
     }
 
     echo json_encode($response);

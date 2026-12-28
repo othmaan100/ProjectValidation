@@ -112,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['auto_allocate'])) {
         $conn->commit();
         if ($allocationsMade > 0) $_SESSION['success'] = "Allocated $allocationsMade students automatically!";
         if (!empty($errors)) $_SESSION['error'] = "Some issues:<br>" . implode("<br>", array_unique($errors));
-    } catch (Exception $e) { $conn->rollBack(); $_SESSION['error'] = "Allocation failed: " . $e->getMessage(); }
+    } catch (Exception $e) { $conn->rollBack(); $_SESSION['error'] = "Allocation failed: " . safe_error($e); }
     header("Location: hod_assign_supervisors.php");
     exit();
 }
@@ -140,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['manual_allocate'])) {
         
         $conn->commit();
         $_SESSION['success'] = "Allocation successful!";
-    } catch (Exception $e) { $conn->rollBack(); $_SESSION['error'] = $e->getMessage(); }
+    } catch (Exception $e) { $conn->rollBack(); $_SESSION['error'] = safe_error($e); }
     header("Location: hod_assign_supervisors.php");
     exit();
 }
@@ -178,20 +178,21 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['reassign'])) {
         
         $conn->commit();
         $_SESSION['success'] = "Reassigned successfully!";
-    } catch (Exception $e) { $conn->rollBack(); $_SESSION['error'] = $e->getMessage(); }
+    } catch (Exception $e) { $conn->rollBack(); $_SESSION['error'] = safe_error($e); }
     header("Location: hod_assign_supervisors.php");
     exit();
 }
 
 // Handle deleting allocation
-if (isset($_GET['delete_allocation'])) {
-    $id = $_GET['delete_allocation'];
+if (isset($_POST['delete_allocation'])) {
+    $id = (int)$_POST['delete_allocation'];
     try {
         $conn->beginTransaction();
         
         // Get supervisor id to decrement load
-        $stmt = $conn->prepare("SELECT supervisor_id FROM supervision WHERE allocation_id = ?");
-        $stmt->execute([$id]);
+        // Only allocations for students in this department
+        $stmt = $conn->prepare("SELECT sp.supervisor_id FROM supervision sp JOIN students s ON sp.student_id = s.id WHERE sp.allocation_id = ? AND s.department = ?");
+        $stmt->execute([$id, $dept_id]);
         $supId = $stmt->fetchColumn();
         
         if ($supId) {
@@ -462,9 +463,9 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
                                             <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="openReassign(<?= $alloc['allocation_id'] ?>, '<?= addslashes($alloc['student_name']) ?>', <?= $alloc['supervisor_id'] ?>)">
                                                 <i class="fas fa-random"></i> Reassign
                                             </button>
-                                            <a href="?delete_allocation=<?= $alloc['allocation_id'] ?>" class="btn btn-warning" style="background: rgba(231, 74, 59, 0.1); color: #e74a3b; padding: 6px 12px; font-size: 12px;" onclick="return confirm('Remove this supervisor allocation? Student will return to unassigned list.')">
+                                            <form method="POST" style="display:inline;" onsubmit="return confirm('Remove this supervisor allocation? Student will return to unassigned list.')"><input type="hidden" name="delete_allocation" value="<?= $alloc['allocation_id'] ?>"><button type="submit" class="btn btn-warning" style="background: rgba(231, 74, 59, 0.1); color: #e74a3b; padding: 6px 12px; font-size: 12px; border: none; cursor: pointer;">
                                                 <i class="fas fa-trash"></i>
-                                            </a>
+                                            </button></form>
                                         </div>
                                     </td>
                                 </tr>

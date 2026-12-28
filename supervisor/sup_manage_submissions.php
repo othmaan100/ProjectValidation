@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $status = "success";
         }
     } catch (Exception $e) {
-        $message = $e->getMessage();
+        $message = safe_error($e);
         $status = "error";
     }
 }
@@ -525,7 +525,7 @@ foreach ($submissions as $sub) {
                                     <td>
                                         <div class="sub-block">
                                             <?php if (!empty($sub['pdf_path'])): ?>
-                                                <a href="<?= PROJECT_ROOT . $sub['pdf_path'] ?>" target="_blank" class="file-link file-link-pdf">
+                                                <a href="<?= pv_file_url($sub['pdf_path']) ?>" target="_blank" class="file-link file-link-pdf">
                                                     <i class="fas fa-file-pdf"></i> View PDF
                                                 </a>
                                             <?php else: ?>
@@ -549,7 +549,7 @@ foreach ($submissions as $sub) {
                                     <td>
                                         <div class="sub-block">
                                             <?php if (!empty($sub['source_code_path'])): ?>
-                                                <a href="<?= PROJECT_ROOT . $sub['source_code_path'] ?>" download class="file-link file-link-zip">
+                                                <a href="<?= pv_file_url($sub['source_code_path']) ?>" download class="file-link file-link-zip">
                                                     <i class="fas fa-file-zipper"></i> Download ZIP
                                                 </a>
                                             <?php else: ?>

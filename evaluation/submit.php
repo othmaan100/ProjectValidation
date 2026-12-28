@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/session.php'; pv_session_start();
+require_once __DIR__ . '/../includes/auth.php';
 
 if (!defined('PROJECT_ROOT')) {
     $script_directory = str_replace('\\', '/', dirname(__DIR__));

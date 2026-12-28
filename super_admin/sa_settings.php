@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_settings'])) {
         $message_type = "success";
     } catch (Exception $e) {
         $conn->rollBack();
-        $message = "Error updating settings: " . $e->getMessage();
+        $message = "Error updating settings: " . safe_error($e);
         $message_type = "error";
     }
 }

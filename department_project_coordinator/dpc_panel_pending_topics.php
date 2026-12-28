@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $_SESSION['success'] = "Topic approved successfully.";
         } catch (Exception $e) {
             $conn->rollBack();
-            $_SESSION['error'] = "Approval failed: " . $e->getMessage();
+            $_SESSION['error'] = "Approval failed: " . safe_error($e);
         }
     }
     header("Location: " . $_SERVER['PHP_SELF'] . ($search ? "?search=" . urlencode($search) : ""));

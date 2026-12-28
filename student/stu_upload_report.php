@@ -1,9 +1,9 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/session.php'; pv_session_start();
+require_once __DIR__ . '/../includes/auth.php';
 
 // Redirect if the user is not logged in or is not a student
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'stu') {
-    include_once __DIR__ . '/../includes/auth.php';
     header("Location: " . PROJECT_ROOT);
     exit();
 }
@@ -92,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
             } else {
                 $report_dir = __DIR__ . '/../assets/uploads/student_reports/';
                 if (!is_dir($report_dir)) {
-                    mkdir($report_dir, 0777, true);
+                    mkdir($report_dir, 0755, true);
                 }
 
                 $new_report_name = 'report_' . $approved_topic['id'] . '_' . time() . '.pdf';
@@ -100,9 +100,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                 $report_db_path = 'assets/uploads/student_reports/' . $new_report_name;
 
                 if (move_uploaded_file($_FILES['report_file']['tmp_name'], $report_target_path)) {
+                    $old_file = (string)($approved_topic['pdf_path'] ?? '');
                     $update_stmt = $conn->prepare("UPDATE project_topics SET pdf_path = ?, report_status = 'pending', report_feedback = NULL WHERE id = ?");
                     $update_stmt->execute([$report_db_path, $approved_topic['id']]);
                     $approved_topic['pdf_path'] = $report_db_path;
+                    // Remove the file this upload replaced (it is no longer referenced anywhere)
+                    if (strpos($old_file, 'assets/uploads/student_reports/') === 0 && is_file(__DIR__ . '/../' . $old_file)) {
+                        @unlink(__DIR__ . '/../' . $old_file);
+                    }
                     $approved_topic['report_status'] = 'pending';
                     $uploaded_items[] = "Project Report (PDF)";
                 } else {
@@ -121,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
             } else {
                 $code_dir = __DIR__ . '/../assets/uploads/student_source_code/';
                 if (!is_dir($code_dir)) {
-                    mkdir($code_dir, 0777, true);
+                    mkdir($code_dir, 0755, true);
                 }
 
                 $new_code_name = 'source_code_' . $approved_topic['id'] . '_' . time() . '.zip';
@@ -129,9 +134,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                 $code_db_path = 'assets/uploads/student_source_code/' . $new_code_name;
 
                 if (move_uploaded_file($_FILES['source_code_file']['tmp_name'], $code_target_path)) {
+                    $old_file = (string)($approved_topic['source_code_path'] ?? '');
                     $update_stmt = $conn->prepare("UPDATE project_topics SET source_code_path = ?, source_code_status = 'pending', source_code_feedback = NULL WHERE id = ?");
                     $update_stmt->execute([$code_db_path, $approved_topic['id']]);
                     $approved_topic['source_code_path'] = $code_db_path;
+                    // Remove the file this upload replaced (it is no longer referenced anywhere)
+                    if (strpos($old_file, 'assets/uploads/student_source_code/') === 0 && is_file(__DIR__ . '/../' . $old_file)) {
+                        @unlink(__DIR__ . '/../' . $old_file);
+                    }
                     $approved_topic['source_code_status'] = 'pending';
                     $uploaded_items[] = "Source Code (ZIP)";
                 } else {
@@ -527,7 +537,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                     </div>
                     <?php if (!empty($approved_topic['pdf_path'])): ?>
                         <div>
-                            <a href="<?= PROJECT_ROOT . $approved_topic['pdf_path'] ?>" target="_blank" class="file-preview-link">
+                            <a href="<?= pv_file_url($approved_topic['pdf_path']) ?>" target="_blank" class="file-preview-link">
                                 <i class="fas fa-arrow-up-right-from-square"></i> View Submitted PDF
                             </a>
                         </div>
@@ -558,7 +568,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                     </div>
                     <?php if (!empty($approved_topic['source_code_path'])): ?>
                         <div>
-                            <a href="<?= PROJECT_ROOT . $approved_topic['source_code_path'] ?>" download class="file-preview-link">
+                            <a href="<?= pv_file_url($approved_topic['source_code_path']) ?>" download class="file-preview-link">
                                 <i class="fas fa-download"></i> Download Submitted ZIP
                             </a>
                         </div>

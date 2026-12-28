@@ -1,7 +1,5 @@
 <?php
-    session_start();
-    session_unset();
-    session_destroy();
-    header("Location: index.php");
-    exit();
-?>  
+// One logout path for the whole system: index.php?logout clears the stored session,
+// expires a library guest's temporary code, and destroys the PHP session.
+header("Location: index.php?logout=1");
+exit();

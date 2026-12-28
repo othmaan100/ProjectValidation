@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/session.php'; pv_session_start();
+require_once __DIR__ . '/../includes/auth.php';
 
 // Redirect if the user is not logged in or is not a student
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'stu') {

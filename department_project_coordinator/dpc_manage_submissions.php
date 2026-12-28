@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $status = "success";
         }
     } catch (Exception $e) {
-        $message = $e->getMessage();
+        $message = safe_error($e);
         $status = "error";
     }
 }
@@ -199,7 +199,7 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </td>
                                 <td data-label="Report (PDF)">
                                     <?php if ($sub['pdf_path']): ?>
-                                        <a href="<?= PROJECT_ROOT . $sub['pdf_path'] ?>" target="_blank" class="file-link" style="color: #dc2626; font-weight: 700; text-decoration: none; display: block; margin-bottom: 5px;">
+                                        <a href="<?= pv_file_url($sub['pdf_path']) ?>" target="_blank" class="file-link" style="color: #dc2626; font-weight: 700; text-decoration: none; display: block; margin-bottom: 5px;">
                                             <i class="fas fa-file-pdf"></i> View PDF
                                         </a>
                                     <?php else: ?>
@@ -212,7 +212,7 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </td>
                                 <td data-label="Source Code (ZIP)">
                                     <?php if ($sub['source_code_path']): ?>
-                                        <a href="<?= PROJECT_ROOT . $sub['source_code_path'] ?>" download class="file-link" style="color: #7c3aed; font-weight: 700; text-decoration: none; display: block; margin-bottom: 5px;">
+                                        <a href="<?= pv_file_url($sub['source_code_path']) ?>" download class="file-link" style="color: #7c3aed; font-weight: 700; text-decoration: none; display: block; margin-bottom: 5px;">
                                             <i class="fas fa-file-zipper"></i> Download ZIP
                                         </a>
                                     <?php else: ?>

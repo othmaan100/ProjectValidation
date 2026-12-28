@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/session.php'; pv_session_start();
+require_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/db.php';
 
 // Auth check
@@ -52,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_assessment']))
         $message = "Assessment saved successfully!";
         $message_type = "success";
     } catch (Exception $e) {
-        $message = "Error: " . $e->getMessage();
+        $message = "Error: " . safe_error($e);
         $message_type = "danger";
     }
 }

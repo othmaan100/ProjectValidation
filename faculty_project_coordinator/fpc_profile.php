@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/session.php'; pv_session_start();
+require_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/db.php';
 include_once __DIR__ . '/../includes/functions.php';
 
@@ -49,11 +50,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
                     if (!password_verify($current_pw, $user['password'])) {
                         throw new Exception("Incorrect current password.");
                     }
-                    if ($new_pw !== $confirm_pw) {
-                        throw new Exception("New passwords do not match.");
-                    }
-                    if (strlen($new_pw) < 6) {
-                        throw new Exception("New password must be at least 6 characters.");
+                    $pw_problem = pv_new_password_problem($new_pw, $confirm_pw, [$user['username'] ?? $_SESSION['username'] ?? '']);
+                    if ($pw_problem !== '') {
+                        throw new Exception($pw_problem);
                     }
                     
                     $hashed = password_hash($new_pw, PASSWORD_DEFAULT);
@@ -66,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
                 $status = "success";
             } catch (Exception $e) {
                 $conn->rollBack();
-                $message = "Error: " . $e->getMessage();
+                $message = "Error: " . safe_error($e);
                 $status = "danger";
             }
         }

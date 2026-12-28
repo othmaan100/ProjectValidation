@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 throw new Exception("Invalid mode selected.");
         }
     } catch (Exception $e) {
-        $message = $e->getMessage();
+        $message = safe_error($e);
         $status = 'error';
     }
 }
@@ -134,7 +134,7 @@ function handleUploadPdf($conn) {
 
     $upload_dir = __DIR__ . '/../assets/uploads/past_projects/';
     if (!is_dir($upload_dir)) {
-        mkdir($upload_dir, 0777, true);
+        mkdir($upload_dir, 0755, true);
     }
 
     $file_extension = strtolower(pathinfo($_FILES['pdf_file']['name'], PATHINFO_EXTENSION));

@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/session.php'; pv_session_start();
+require_once __DIR__ . '/../includes/auth.php';
 include __DIR__ . '/../includes/db.php';
 
 // Check if user is logged in as guest
@@ -182,7 +183,7 @@ try {
                         <div class="meta">
                             <span class="session-tag"><?= htmlspecialchars($p['session']) ?></span>
                             <?php if ($p['pdf_path']): ?>
-                                <a href="<?= PROJECT_ROOT . $p['pdf_path'] ?>" target="_blank" class="btn-download" download>
+                                <a href="<?= pv_file_url($p['pdf_path']) ?>" target="_blank" class="btn-download" download>
                                     <i class="fas fa-download"></i> Download PDF
                                 </a>
                             <?php else: ?>

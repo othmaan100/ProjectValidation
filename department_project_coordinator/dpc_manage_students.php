@@ -242,7 +242,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
     } catch (Exception $e) {
         if ($conn->inTransaction()) $conn->rollBack();
         $response['success'] = false;
-        $response['message'] = $e->getMessage();
+        $response['message'] = safe_error($e);
     }
     echo json_encode($response);
     exit();

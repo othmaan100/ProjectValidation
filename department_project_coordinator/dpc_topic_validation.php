@@ -90,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $conn->commit();
             mark_evaluation_due($conn, $student_id);
             mark_evaluation_due($conn, $_SESSION['user_id']);
-        } catch (Exception $e) { $conn->rollBack(); $_SESSION['error'] = "Approval failed: " . $e->getMessage(); }
+        } catch (Exception $e) { $conn->rollBack(); $_SESSION['error'] = "Approval failed: " . safe_error($e); }
     }
     elseif (isset($_POST['reject_topic'])) {
         $topic_id = filter_input(INPUT_POST, 'topic_id', FILTER_SANITIZE_NUMBER_INT);

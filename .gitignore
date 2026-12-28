@@ -64,3 +64,6 @@ package-lock.json
 # Build files
 dist/
 build/
+
+# Runtime data (login throttling)
+storage/

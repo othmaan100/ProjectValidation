@@ -52,17 +52,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_override'])) {
             $message = "Individual student override set successfully.";
             $status = "success";
         } catch (PDOException $e) {
-            $message = "Error setting override: " . $e->getMessage();
+            $message = "Error setting override: " . safe_error($e);
             $status = "error";
         }
     }
 }
 
 // Handle Override Deletion
-if (isset($_GET['delete_override'])) {
-    $ov_id = $_GET['delete_override'];
-    $stmt = $conn->prepare("DELETE FROM student_report_overrides WHERE id = ?");
-    $stmt->execute([$ov_id]);
+if (isset($_POST['delete_override'])) {
+    $ov_id = (int)$_POST['delete_override'];
+    // Only overrides for students in this department
+    $stmt = $conn->prepare("DELETE o FROM student_report_overrides o JOIN students s ON o.student_id = s.id WHERE o.id = ? AND s.department = ?");
+    $stmt->execute([$ov_id, $dept_id]);
     $message = "Override removed.";
     $status = "success";
 }
@@ -106,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_general'])) {
             $stmt->execute([$dept_id]);
             $schedule = $stmt->fetch(PDO::FETCH_ASSOC);
         } catch (PDOException $e) {
-            $message = "Database error: " . $e->getMessage();
+            $message = "Database error: " . safe_error($e);
             $status = "error";
         }
     }
@@ -329,7 +330,7 @@ $active_val = $schedule ? ($schedule['is_active'] ? 'checked' : '') : 'checked';
                                     </span>
                                 </td>
                                 <td data-label="Action" style="padding: 10px; text-align: center;">
-                                    <a href="?delete_override=<?= $ov['id'] ?>" style="color: #e74a3b; font-size: 18px;" onclick="return confirm('Remove student override?')"><i class="fas fa-trash-alt"></i></a>
+                                    <form method="POST" style="display:inline;" onsubmit="return confirm('Remove student override?')"><input type="hidden" name="delete_override" value="<?= $ov['id'] ?>"><button type="submit" style="color: #e74a3b; font-size: 18px; background: none; border: none; cursor: pointer; padding: 0;"><i class="fas fa-trash-alt"></i></button></form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

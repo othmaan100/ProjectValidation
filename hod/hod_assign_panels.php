@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_students'])) {
             $message_type = "success";
         } catch (Exception $e) {
             $conn->rollBack();
-            $message = "Error: " . $e->getMessage();
+            $message = "Error: " . safe_error($e);
             $message_type = "error";
         }
     } else {
@@ -156,15 +156,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['auto_allocate'])) {
 }
 
 // Handle Single Removal
-if (isset($_GET['remove_assignment'])) {
-    $assignment_id = $_GET['remove_assignment'];
+if (isset($_POST['remove_assignment'])) {
+    $assignment_id = (int)$_POST['remove_assignment'];
     try {
-        $stmt = $conn->prepare("DELETE FROM student_panel_assignments WHERE id = ?");
-        $stmt->execute([$assignment_id]);
+        // Only assignments on panels that belong to this department
+        $stmt = $conn->prepare("DELETE spa FROM student_panel_assignments spa JOIN defense_panels dp ON spa.panel_id = dp.id WHERE spa.id = ? AND dp.department_id = ?");
+        $stmt->execute([$assignment_id, $dept_id]);
         $message = "Assignment removed successfully!";
         $message_type = "success";
     } catch (Exception $e) {
-        $message = "Error: " . $e->getMessage();
+        $message = "Error: " . safe_error($e);
         $message_type = "error";
     }
 }
@@ -374,9 +375,9 @@ $assignments = $assign_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     </td>
                                     <td><span class="session-badge"><?= htmlspecialchars($asgn['academic_session']) ?></span></td>
                                     <td style="text-align: right;">
-                                        <a href="?remove_assignment=<?= $asgn['assignment_id'] ?>" class="btn btn-danger" style="padding: 8px 12px;" onclick="return confirm('Remove student from this panel?')">
+                                        <form method="POST" style="display:inline;" onsubmit="return confirm('Remove student from this panel?')"><input type="hidden" name="remove_assignment" value="<?= $asgn['assignment_id'] ?>"><button type="submit" class="btn btn-danger" style="padding: 8px 12px;">
                                             <i class="fas fa-user-minus"></i>
-                                        </a>
+                                        </button></form>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

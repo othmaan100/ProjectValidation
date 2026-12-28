@@ -125,8 +125,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
         // RESET PASSWORD
         elseif ($action === 'reset_password') {
             $id = intval($_POST['id']);
-            $stmt = $conn->prepare("SELECT username FROM users WHERE id = ? AND role = 'ext'");
-            $stmt->execute([$id]);
+            // Only examiners that belong to this department
+            $stmt = $conn->prepare("SELECT u.username FROM users u JOIN external_examiners ee ON ee.id = u.id WHERE u.id = ? AND u.role = 'ext' AND ee.department_id = ?");
+            $stmt->execute([$id, $dept_id]);
             $username = $stmt->fetchColumn();
 
             if (!$username) throw new Exception("Examiner not found.");
@@ -138,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
             $response['success'] = true;
             $response['message'] = "Password reset to username ($username) successfully!";
         }
-    } catch (Exception $e) { if ($conn->inTransaction()) $conn->rollBack(); $response['success'] = false; $response['message'] = $e->getMessage(); }
+    } catch (Exception $e) { if ($conn->inTransaction()) $conn->rollBack(); $response['success'] = false; $response['message'] = safe_error($e); }
     echo json_encode($response);
     exit();
 }

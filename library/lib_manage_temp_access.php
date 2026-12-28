@@ -18,8 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         try {
             $conn->beginTransaction();
             for ($i = 0; $i < $count; $i++) {
-                $username = 'GUEST' . rand(1000, 9999) . rand(10, 99);
-                $passcode = strtoupper(substr(md5(uniqid(rand(), true)), 0, 8));
+                $username = 'GUEST' . random_int(100000, 999999);
+                $passcode = pv_random_code(8); // cryptographically secure, no look-alike characters (0/O, 1/I)
                 $stmt = $conn->prepare("INSERT INTO library_temp_access (username, passcode, created_by) VALUES (?, ?, ?)");
                 $stmt->execute([$username, $passcode, $_SESSION['user_id']]);
             }
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $status = "success";
         } catch (PDOException $e) {
             $conn->rollBack();
-            $message = "Error: " . $e->getMessage();
+            $message = "Error: " . safe_error($e);
             $status = "error";
         }
     } elseif ($_POST['action'] === 'delete') {

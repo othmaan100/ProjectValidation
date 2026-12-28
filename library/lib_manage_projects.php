@@ -77,7 +77,7 @@ try {
     });
 
 } catch (PDOException $e) {
-    echo "Error: " . $e->getMessage();
+    echo "Error: " . safe_error($e);
 }
 
 $sessions = $conn->query("SELECT DISTINCT session FROM (SELECT session FROM project_topics UNION SELECT session FROM past_projects) as combined ORDER BY session DESC")->fetchAll(PDO::FETCH_COLUMN);
@@ -188,7 +188,7 @@ $sessions = $conn->query("SELECT DISTINCT session FROM (SELECT session FROM proj
                                 <td><div class="badge" style="background: #eff6ff; color: #2563eb; border: 1px solid #dbeafe;"><?= htmlspecialchars($p['session']) ?></div></td>
                                 <td>
                                     <?php if ($p['pdf_path']): ?>
-                                        <a href="<?= PROJECT_ROOT . $p['pdf_path'] ?>" target="_blank" class="btn-pdf" title="View Documentation"><i class="fas fa-file-pdf"></i></a>
+                                        <a href="<?= pv_file_url($p['pdf_path']) ?>" target="_blank" class="btn-pdf" title="View Documentation"><i class="fas fa-file-pdf"></i></a>
                                     <?php else: ?>
                                         <span class="no-pdf"><i class="fas fa-times-circle"></i> Missing</span>
                                     <?php endif; ?>

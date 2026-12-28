@@ -85,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_panel'])) {
             $panel = $stmt->fetch(PDO::FETCH_ASSOC);
         } catch (Exception $e) {
             $conn->rollBack();
-            $message = "Error: " . $e->getMessage();
+            $message = "Error: " . safe_error($e);
             $message_type = "error";
         }
     } else {
@@ -122,22 +122,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_students'])) {
             $message_type = "success";
         } catch (Exception $e) {
             $conn->rollBack();
-            $message = "Error: " . $e->getMessage();
+            $message = "Error: " . safe_error($e);
             $message_type = "error";
         }
     }
 }
 
 // Handle Student Removal
-if (isset($_GET['remove_student'])) {
-    $assignment_id = $_GET['remove_student'];
+if (isset($_POST['remove_student'])) {
+    $assignment_id = (int)$_POST['remove_student'];
     try {
         $stmt = $conn->prepare("DELETE FROM student_panel_assignments WHERE id = ? AND panel_id = ?");
         $stmt->execute([$assignment_id, $panel_id]);
         $message = "Student removed from panel successfully!";
         $message_type = "success";
     } catch (Exception $e) {
-        $message = "Error: " . $e->getMessage();
+        $message = "Error: " . safe_error($e);
         $message_type = "error";
     }
 }
@@ -360,11 +360,9 @@ $unassigned_students = $unassigned_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </td>
                                         <td><span class="panel-badge"><?= htmlspecialchars($asgn['academic_session']) ?></span></td>
                                         <td style="text-align: right;">
-                                            <a href="?id=<?= $panel_id ?>&remove_student=<?= $asgn['assignment_id'] ?>" 
-                                               class="btn btn-danger" 
-                                               onclick="return confirm('Remove student from this panel?')">
+                                            <form method="POST" action="?id=<?= (int)$panel_id ?>" style="display:inline;" onsubmit="return confirm('Remove student from this panel?')"><input type="hidden" name="remove_student" value="<?= $asgn['assignment_id'] ?>"><button type="submit" class="btn btn-danger">
                                                 <i class="fas fa-user-minus"></i> Remove
-                                            </a>
+                                            </button></form>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
