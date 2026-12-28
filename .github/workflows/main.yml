@@ -1,4 +1,4 @@
-name: Deploy to cPanel via FTP
+name: Deploy to cPanel via FTPS
 
 on:
   push:
@@ -37,13 +37,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         
-      - name: 📂 Sync files via FTP
+      - name: 📂 Sync files via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASS }}
-          protocol: ftp
+          protocol: ftps      # the host refuses unencrypted FTP logins
+          security: loose     # encrypt, but accept the host's certificate (FTP_SERVER is an IP address, which the certificate does not name)
           port: 21
           server-dir: ./
           timeout: 600000
