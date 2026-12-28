@@ -19,6 +19,8 @@ $dept_name = $hod_info['department_name'];
 
 // Use current session from global settings
 $active_session = $current_session;
+include_once __DIR__ . '/../includes/session_lifecycle.php';
+$pv_scope = sl_panel_scope($conn);
 
 // Fetch all panels for this department
 $panel_stmt = $conn->prepare("
@@ -26,7 +28,7 @@ $panel_stmt = $conn->prepare("
     (SELECT GROUP_CONCAT(s.name SEPARATOR ', ') FROM panel_members pm JOIN supervisors s ON pm.supervisor_id = s.id WHERE pm.panel_id = dp.id) as members,
     (SELECT COUNT(*) FROM student_panel_assignments spa WHERE spa.panel_id = dp.id AND spa.academic_session = ?) as student_count
     FROM defense_panels dp
-    WHERE dp.department_id = ?
+    WHERE dp.department_id = ?" . $pv_scope . "
     ORDER BY dp.panel_name
 ");
 $panel_stmt->execute([$active_session, $dept_id]);

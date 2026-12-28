@@ -20,6 +20,20 @@ $dept_name = $hod_info['department_name'];
 $message = '';
 $message_type = '';
 
+include_once __DIR__ . '/../includes/session_lifecycle.php';
+$view_previous = ($_GET['view'] ?? '') === 'previous';
+$panel_sessions_on = sl_panels_per_session($conn);
+$prev_panel_session = sl_previous_panel_session($conn, $dept_id);
+
+// Copy last session's panels (names, types, capacity, venue, members) into the active session
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['copy_panels'])) {
+    $r = $prev_panel_session
+        ? sl_copy_panels($conn, $dept_id, $prev_panel_session)
+        : ['ok' => false, 'message' => 'There are no panels from an earlier session to copy.'];
+    $message = $r['message'];
+    $message_type = $r['ok'] ? 'success' : 'error';
+}
+
 // Handle Panel Creation
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_panel'])) {
     $panel_name = trim($_POST['panel_name']);
@@ -34,8 +48,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_panel'])) {
         try {
             $conn->beginTransaction();
             
-            $stmt = $conn->prepare("INSERT INTO defense_panels (panel_name, panel_type, department_id, max_students, venue, panel_date, panel_time) VALUES (?, ?, ?, ?, ?, ?, ?)");
-            $stmt->execute([$panel_name, $panel_type, $dept_id, $max_students, $venue, $panel_date, $panel_time]);
+            if ($panel_sessions_on) {
+                $stmt = $conn->prepare("INSERT INTO defense_panels (panel_name, panel_type, department_id, session, max_students, venue, panel_date, panel_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+                $stmt->execute([$panel_name, $panel_type, $dept_id, $current_session, $max_students, $venue, $panel_date, $panel_time]);
+            } else {
+                $stmt = $conn->prepare("INSERT INTO defense_panels (panel_name, panel_type, department_id, max_students, venue, panel_date, panel_time) VALUES (?, ?, ?, ?, ?, ?, ?)");
+                $stmt->execute([$panel_name, $panel_type, $dept_id, $max_students, $venue, $panel_date, $panel_time]);
+            }
             $panel_id = $conn->lastInsertId();
 
             // Store in panel_members. Note: we use supervisor_id column to store users.id (could be sup or ext)
@@ -75,7 +94,11 @@ if (isset($_POST['delete_panel'])) {
         // Verify panel belongs to this department
         $stmt = $conn->prepare("SELECT id FROM defense_panels WHERE id = ? AND department_id = ?");
         $stmt->execute([$panel_id, $dept_id]);
-        if ($stmt->fetch()) {
+        $in_dept = (bool)$stmt->fetch();
+        if ($in_dept && !sl_panel_is_open($conn, $panel_id)) {
+            $message = sl_panel_closed_message(sl_panel_session($conn, $panel_id));
+            $message_type = "error";
+        } elseif ($in_dept) {
             $stmt = $conn->prepare("DELETE FROM defense_panels WHERE id = ?");
             $stmt->execute([$panel_id]);
             $message = "Panel deleted successfully!";
@@ -103,9 +126,9 @@ $panel_stmt = $conn->prepare("
     FROM defense_panels dp
     LEFT JOIN panel_members pm ON dp.id = pm.panel_id
     LEFT JOIN users u ON pm.supervisor_id = u.id
-    WHERE dp.department_id = ?
+    WHERE dp.department_id = ?" . ($view_previous ? sl_panel_scope_previous($conn) : sl_panel_scope($conn)) . "
     GROUP BY dp.id
-    ORDER BY FIELD(dp.panel_type, 'proposal', 'internal', 'external'), dp.panel_name
+    ORDER BY " . ($view_previous ? 'dp.session DESC, ' : '') . "FIELD(dp.panel_type, 'proposal', 'internal', 'external'), dp.panel_name
 ");
 $panel_stmt->execute([$dept_id]);
 $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -207,9 +230,22 @@ $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="header">
             <div>
                 <h1>Manage Defense Panels</h1>
-                <p style="color: var(--text-muted);">Create and manage panels for project defenses.</p>
+                <p style="color: var(--text-muted);">Create and manage panels for project defenses. Session: <strong><?= htmlspecialchars($current_session) ?></strong></p>
             </div>
-            <div style="display: flex; gap: 10px;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <?php if ($panel_sessions_on): ?>
+                    <?php if ($view_previous): ?>
+                        <a href="hod_manage_panels.php" class="btn" style="background: #e0e7ff; color: var(--primary); width: auto;"><i class="fas fa-arrow-left"></i> Current Session Panels</a>
+                    <?php else: ?>
+                        <a href="hod_manage_panels.php?view=previous" class="btn" style="background: #f1f5f9; color: #334155; width: auto;"><i class="fas fa-history"></i> Previous Sessions</a>
+                        <?php if ($prev_panel_session): ?>
+                            <form method="POST" style="display:inline;" onsubmit="return confirm('Copy the <?= htmlspecialchars($prev_panel_session) ?> panels (names, types, capacity, venue and members) into <?= htmlspecialchars($current_session) ?>? Students, dates and scores are not copied.')">
+                                <input type="hidden" name="copy_panels" value="1">
+                                <button type="submit" class="btn" style="background: #fef3c7; color: #92400e; width: auto;"><i class="fas fa-copy"></i> Copy panels from <?= htmlspecialchars($prev_panel_session) ?></button>
+                            </form>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                <?php endif; ?>
                 <a href="hod_panel_details.php" class="btn btn-primary" style="background: var(--success);"><i class="fas fa-eye"></i> View Detailed Information</a>
                 <a href="hod_assign_panels.php" class="btn btn-primary" style="width: auto;"><i class="fas fa-user-plus"></i> Assign Students to Panels</a>
             </div>
@@ -218,7 +254,7 @@ $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
         <?php if ($message): ?>
             <div class="alert alert-<?= $message_type ?>">
                 <i class="fas fa-<?= $message_type === 'success' ? 'check-circle' : 'exclamation-circle' ?>"></i>
-                <?= $message ?>
+                <?= htmlspecialchars($message) ?>
             </div>
         <?php endif; ?>
 
@@ -293,7 +329,7 @@ $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
 
             <!-- Panels List Card -->
             <div class="card">
-                <h2><i class="fas fa-users-rectangle"></i> Existing Panels</h2>
+                <h2><i class="fas fa-users-rectangle"></i> <?= $view_previous ? 'Panels from Previous Sessions (read-only)' : 'Existing Panels' ?></h2>
                 <?php if (count($panels) > 0): ?>
                     <table>
                         <thead>
@@ -310,6 +346,7 @@ $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <tr>
                                     <td data-label="Panel Name/Type">
                                         <strong><?= htmlspecialchars($panel['panel_name']) ?></strong><br>
+                                        <?php if ($view_previous): ?><span style="font-size: 12px; color: var(--text-muted);"><?= htmlspecialchars($panel['session'] ?? '') ?></span><br><?php endif; ?>
                                         <span class="type-badge type-<?= $panel['panel_type'] ?>"><?= $panel['panel_type'] ?></span>
                                     </td>
                                     <td data-label="Schedule & Venue">
@@ -337,11 +374,13 @@ $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     </td>
                                     <td data-label="Actions" style="text-align: right; display: flex; gap: 8px; justify-content: flex-end;">
                                         <a href="hod_edit_panel.php?id=<?= $panel['id'] ?>" class="btn" style="background: #e0e7ff; color: var(--primary); padding: 8px 12px;">
-                                            <i class="fas fa-edit"></i> Edit
+                                            <i class="fas fa-<?= $view_previous ? 'eye' : 'edit' ?>"></i> <?= $view_previous ? 'View' : 'Edit' ?>
                                         </a>
+                                        <?php if (!$view_previous): ?>
                                         <form method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this panel?')"><input type="hidden" name="delete_panel" value="<?= $panel['id'] ?>"><button type="submit" class="btn btn-danger" style="padding: 8px 12px;">
                                             <i class="fas fa-trash"></i>
                                         </button></form>
+                                        <?php endif; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

@@ -11,13 +11,14 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'sup') {
 
 $supervisor_id = $_SESSION['user_id'];
 $active_session = $current_session;
+include_once __DIR__ . '/../includes/session_lifecycle.php';
 
 // Fetch all panels where current supervisor is a member
 $panel_stmt = $conn->prepare("
     SELECT dp.id, dp.panel_name, dp.panel_type, dp.venue, dp.panel_date, dp.panel_time
     FROM defense_panels dp
     JOIN panel_members pm ON dp.id = pm.panel_id
-    WHERE pm.supervisor_id = ?
+    WHERE pm.supervisor_id = ?" . sl_panel_scope($conn) . "
     ORDER BY FIELD(dp.panel_type, 'proposal', 'internal', 'external'), dp.panel_name
 ");
 $panel_stmt->execute([$supervisor_id]);

@@ -356,3 +356,22 @@ if (!function_exists('pv_random_code')) {
         return $code;
     }
 }
+
+if (!function_exists('pv_role_home')) {
+    /** Each role's dashboard, relative to the project root (used by the login page). */
+    function pv_role_home($role)
+    {
+        $homes = [
+            'stu'   => 'student/index.php',
+            'dpc'   => 'department_project_coordinator/index.php',
+            'hod'   => 'hod/index.php',
+            'fpc'   => 'faculty_project_coordinator/index.php',
+            'sup'   => 'supervisor/index.php',
+            'admin' => 'super_admin/index.php',
+            'lib'   => 'library/index.php',
+            'ext'   => 'external_examiner/index.php',
+            'guest' => 'library/guest_catalog.php',
+        ];
+        return $homes[$role] ?? null;
+    }
+}

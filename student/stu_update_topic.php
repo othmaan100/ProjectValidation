@@ -10,6 +10,9 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'stu') {
 
 include_once __DIR__ . '/../includes/db.php';
 include_once __DIR__ . '/../includes/functions.php';
+include_once __DIR__ . '/../includes/topic_validation.php';
+include_once __DIR__ . '/../includes/topic_workflow.php';
+include_once __DIR__ . '/../includes/session_lifecycle.php';
 
 $student_id = $_SESSION['user_id'];
 $topic_id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
@@ -29,6 +32,9 @@ if (!$student) {
     exit();
 }
 
+// Students of a closed session can no longer revise topics
+sl_block_closed_student($conn, $student_id);
+
 // Fetch the topic to ensure it belongs to the student and is rejected
 $stmt = $conn->prepare("SELECT * FROM project_topics WHERE id = ? AND student_id = ?");
 $stmt->execute([$topic_id, $student_id]);
@@ -44,6 +50,19 @@ if ($topic_data['status'] !== 'rejected') {
     exit();
 }
 
+// Revising rejected topics can be switched off by the Super Admin, and makes no sense once
+// another topic of the student has been approved.
+if (($system_settings['allow_student_topic_edit'] ?? '1') !== '1') {
+    header("Location: stu_view_status.php?error=edit_disabled");
+    exit();
+}
+$stmt = $conn->prepare("SELECT COUNT(*) FROM project_topics WHERE student_id = ? AND status = 'approved'");
+$stmt->execute([$student_id]);
+if ($stmt->fetchColumn() > 0) {
+    header("Location: stu_view_status.php?error=has_approved");
+    exit();
+}
+
 $message = '';
 $error = '';
 
@@ -54,40 +73,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         echo json_encode(['status' => 'error', 'message' => 'Invalid CSRF token']);
         exit();
     }
-    $topic = trim($_POST['topic'] ?? '');
-    
-    if (empty($topic)) {
-        echo json_encode(['status' => 'clear']);
-        exit();
-    }
-
-    $cleanInput = strtolower(trim(preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $topic)));
-    $common = ['the', 'a', 'an', 'of', 'for', 'in', 'on', 'at', 'to', 'using', 'based', 'study', 'design', 'implementation', 'system'];
-    $cleanInput = preg_replace('/\b(' . implode('|', $common) . ')\b/i', '', $cleanInput);
-
-    $matches = [];
-    
-    // Check Past Projects
-    $stmt = $conn->prepare("SELECT topic FROM past_projects");
-    $stmt->execute();
-    while ($row = $stmt->fetch()) {
-        similar_text($cleanInput, strtolower($row['topic']), $perc);
-        if ($perc > 75) $matches[] = ["topic" => $row['topic'], "source" => "Past Project"];
-    }
-    
-    // Check Current Topics (Excluding current topic being edited)
-    $stmt = $conn->prepare("SELECT topic FROM project_topics WHERE id != ?");
-    $stmt->execute([$topic_id]);
-    while ($row = $stmt->fetch()) {
-        similar_text($cleanInput, strtolower($row['topic']), $perc);
-        if ($perc > 75) $matches[] = ["topic" => $row['topic'], "source" => "Other Student Submission"];
-    }
-
-    if (!empty($matches)) {
-        echo json_encode(['status' => 'match', 'matches' => array_slice($matches, 0, 2)]);
-    } else {
-        echo json_encode(['status' => 'clear']);
-    }
+    // Free word matching only (no paid AI call from student pages)
+    echo json_encode(tv_student_check($conn, (int)$student_id, $_POST['topic'] ?? ''));
     exit();
 }
 
@@ -96,14 +83,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_topic'])) {
     if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
         $error = "Session expired. Please refresh and try again.";
     } else {
-        $new_topic = trim($_POST['topic'] ?? '');
+        $new_topic = trim(preg_replace('/\s+/', ' ', (string)($_POST['topic'] ?? '')));
 
-        if (empty($new_topic)) {
-            $error = "Please provide a project topic.";
+        if (mb_strlen($new_topic) < 10 || mb_strlen($new_topic) > 500) {
+            $error = "The topic must be between 10 and 500 characters long.";
+        } elseif ($new_topic === $topic_data['topic']) {
+            $error = "Please change the topic before resubmitting it.";
         } else {
             try {
-                $stmt = $conn->prepare("UPDATE project_topics SET topic = ?, status = 'pending' WHERE id = ? AND student_id = ?");
+                $stmt = $conn->prepare("UPDATE project_topics SET topic = ?, status = 'pending' WHERE id = ? AND student_id = ? AND status = 'rejected'");
                 $stmt->execute([$new_topic, $topic_id, $student_id]);
+                tw_log($conn, ['id' => (int)$topic_id, 'student_id' => (int)$student_id], 'student_edit',
+                       ['id' => (int)$student_id, 'role' => 'stu', 'name' => (string)$student['name']], 'Rejected topic revised and resubmitted', $topic_data['topic'], $new_topic);
                 
                 header("Location: stu_view_status.php?success=updated");
                 exit();
@@ -165,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_topic'])) {
             <p>Modify your rejected topic title below and resubmit for approval. Once updated, the status will return to pending.</p>
 
             <?php if ($error): ?>
-                <div class="alert alert-danger"><?= $error ?></div>
+                <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
             <?php endif; ?>
 
             <form method="POST">
@@ -212,12 +203,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update_topic'])) {
                 const result = await response.json();
 
                 if (result.status === 'match') {
-                    let html = '<strong>⚠️ Similarity Alert:</strong> Similar projects found:<br>';
+                    warningBox.replaceChildren();
+                    const head = document.createElement('strong');
+                    head.textContent = '⚠️ Similarity Alert: similar projects already exist:';
+                    warningBox.appendChild(head);
                     result.matches.forEach(m => {
-                        html += `• "${m.topic}" (${m.source})<br>`;
+                        const line = document.createElement('div');
+                        line.textContent = '• "' + m.topic + '" (' + m.source + ')';
+                        warningBox.appendChild(line);
                     });
-                    html += '<em>Suggest modifying your topic to ensure uniqueness.</em>';
-                    warningBox.innerHTML = html;
+                    const tip = document.createElement('em');
+                    tip.textContent = 'Your topic must be new: change it so it is clearly a different project.';
+                    warningBox.appendChild(tip);
                     warningBox.style.display = 'block';
                 } else {
                     warningBox.style.display = 'none';

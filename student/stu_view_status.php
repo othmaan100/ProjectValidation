@@ -16,6 +16,8 @@ $student_id = $_SESSION['user_id'];
 $stmt = $conn->prepare("SELECT * FROM project_topics WHERE student_id = ? ORDER BY id DESC");
 $stmt->execute([$student_id]);
 $topics = $stmt->fetchAll();
+$has_approved = (bool)array_filter($topics, fn($t) => $t['status'] === 'approved');
+$can_revise = ($system_settings['allow_student_topic_edit'] ?? '1') === '1' && !$has_approved;
 
 // Fetch supervisor if assigned (if any topic is approved)
 $supervisor = null;
@@ -94,9 +96,10 @@ $supervisor = $stmt->fetch();
                 </div>
             <?php endif; ?>
 
-            <?php if (isset($_GET['error']) && $_GET['error'] === 'not_rejected'): ?>
+            <?php $err_msgs = ['not_rejected' => 'Only rejected topics can be updated.', 'edit_disabled' => 'Revising rejected topics is currently turned off.', 'has_approved' => 'You already have an approved topic, so other topics can no longer be revised.'];
+            if (isset($_GET['error'], $err_msgs[$_GET['error']])): ?>
                 <div style="background: #ffebee; color: #c62828; padding: 15px; border-radius: 12px; margin-bottom: 25px; font-size: 14px; font-weight: 600; text-align: center; border: 1px solid #ffcdd2;">
-                    <i class="fas fa-exclamation-circle"></i> Only rejected topics can be updated.
+                    <i class="fas fa-exclamation-circle"></i> <?= htmlspecialchars($err_msgs[$_GET['error']]) ?>
                 </div>
             <?php endif; ?>
             
@@ -114,12 +117,12 @@ $supervisor = $stmt->fetch();
                             <tr>
                                 <td style="font-weight: 500; font-size: 14px;"><?= htmlspecialchars($t['topic']) ?></td>
                                 <td>
-                                    <span class="status-badge status-<?= $t['status'] ?>">
-                                        <?= $t['status'] ?>
+                                    <span class="status-badge status-<?= htmlspecialchars($t['status']) ?>">
+                                        <?= htmlspecialchars($t['status']) ?>
                                     </span>
                                 </td>
                                 <td>
-                                    <?php if ($t['status'] === 'rejected'): ?>
+                                    <?php if ($t['status'] === 'rejected' && $can_revise): ?>
                                         <a href="stu_update_topic.php?id=<?= $t['id'] ?>" class="btn-update">
                                             <i class="fas fa-edit"></i> Update
                                         </a>

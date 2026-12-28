@@ -39,6 +39,15 @@ if (!$panel) {
 $message = '';
 $message_type = '';
 
+// Panels of a closed session are read-only: they can be viewed, not changed
+include_once __DIR__ . '/../includes/session_lifecycle.php';
+$panel_open = sl_panel_is_open($conn, $panel_id);
+if (!$panel_open) {
+    $message = sl_panel_closed_message($panel['session'] ?? '');
+    $message_type = 'error';
+    $_POST = [];
+}
+
 // Handle Panel Update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_panel'])) {
     $panel_name = trim($_POST['panel_name']);
@@ -111,7 +120,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_students'])) {
             }
 
             $stmt = $conn->prepare("INSERT INTO student_panel_assignments (student_id, panel_id, panel_type, academic_session) VALUES (?, ?, ?, ?)");
+            $chk = $conn->prepare("SELECT 1 FROM students WHERE id = ? AND department = ? AND session = ?");
             foreach ($student_ids as $stu_id) {
+                $chk->execute([(int)$stu_id, $dept_id, $active_session]);
+                if (!$chk->fetchColumn()) throw new Exception("Only current-session students of this department can be added.");
                 // Remove existing assignment for THIS stage first
                 $del = $conn->prepare("DELETE FROM student_panel_assignments WHERE student_id = ? AND panel_type = ? AND academic_session = ?");
                 $del->execute([$stu_id, $panel['panel_type'], $active_session]);
@@ -173,11 +185,11 @@ $assigned_students = $student_stmt->fetchAll(PDO::FETCH_ASSOC);
 $unassigned_stmt = $conn->prepare("
     SELECT s.id, s.name, s.reg_no 
     FROM students s 
-    WHERE s.department = ? 
+    WHERE s.department = ? AND s.session = ?
     AND s.id NOT IN (SELECT student_id FROM student_panel_assignments WHERE academic_session = ? AND panel_type = ?)
     ORDER BY s.name
 ");
-$unassigned_stmt->execute([$dept_id, $active_session, $panel['panel_type']]);
+$unassigned_stmt->execute([$dept_id, $active_session, $active_session, $panel['panel_type']]);
 $unassigned_students = $unassigned_stmt->fetchAll(PDO::FETCH_ASSOC);
 
 ?>
@@ -261,7 +273,7 @@ $unassigned_students = $unassigned_stmt->fetchAll(PDO::FETCH_ASSOC);
         <?php if ($message): ?>
             <div class="alert alert-<?= $message_type ?>">
                 <i class="fas fa-<?= $message_type === 'success' ? 'check-circle' : 'exclamation-circle' ?>"></i>
-                <?= $message ?>
+                <?= htmlspecialchars($message) ?>
             </div>
         <?php endif; ?>
 

@@ -2,6 +2,10 @@
 require_once __DIR__ . '/../includes/session.php'; pv_session_start();
 require_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/session_lifecycle.php';
+// Defense scores count only from panels of the student's own session (a carried-over student's
+// earlier scores are kept but not mixed in). Empty until the Database Upgrade has been run.
+$pv_panel_cond = sl_panel_result_cond($conn);
 
 // Auth check
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'sup') {
@@ -19,10 +23,10 @@ $sup_name = $stmt->fetchColumn() ?: "Supervisor";
 // Use current session from global settings
 $active_session = $current_session;
 
-// Statistics
+// Statistics - current-session students only (students of closed sessions are not counted)
 // 1. Total Allocated Students
-$stmt = $conn->prepare("SELECT COUNT(*) FROM supervision WHERE supervisor_id = ? AND status = 'active'");
-$stmt->execute([$supervisor_id]);
+$stmt = $conn->prepare("SELECT COUNT(*) FROM supervision sp JOIN students s ON s.id = sp.student_id WHERE sp.supervisor_id = ? AND sp.status = 'active' AND s.session = ?");
+$stmt->execute([$supervisor_id, $active_session]);
 $total_students = $stmt->fetchColumn();
 
 // 2. Pending Topic Reviews
@@ -31,9 +35,9 @@ $stmt = $conn->prepare("
     FROM students s
     JOIN supervision sp ON s.id = sp.student_id
     JOIN project_topics pt ON s.id = pt.student_id
-    WHERE sp.supervisor_id = ? AND pt.status = 'pending' AND sp.status = 'active'
+    WHERE sp.supervisor_id = ? AND pt.status = 'pending' AND sp.status = 'active' AND s.session = ?
 ");
-$stmt->execute([$supervisor_id]);
+$stmt->execute([$supervisor_id, $active_session]);
 $pending_reviews = $stmt->fetchColumn();
 
 // 3. Approved Projects
@@ -41,9 +45,10 @@ $stmt = $conn->prepare("
     SELECT COUNT(*) 
     FROM supervision sp
     JOIN project_topics pt ON sp.student_id = pt.student_id
-    WHERE sp.supervisor_id = ? AND pt.status = 'approved' AND sp.status = 'active'
+    JOIN students s ON s.id = sp.student_id
+    WHERE sp.supervisor_id = ? AND pt.status = 'approved' AND sp.status = 'active' AND s.session = ?
 ");
-$stmt->execute([$supervisor_id]);
+$stmt->execute([$supervisor_id, $active_session]);
 $approved_projects = $stmt->fetchColumn();
 
 // 4. Panel Assessments Needed
@@ -51,10 +56,11 @@ $stmt = $conn->prepare("
     SELECT COUNT(spa.student_id)
     FROM student_panel_assignments spa
     JOIN panel_members pm ON spa.panel_id = pm.panel_id
+    JOIN defense_panels dp ON dp.id = spa.panel_id
     LEFT JOIN defense_scores ds ON spa.student_id = ds.student_id AND pm.supervisor_id = ds.supervisor_id AND spa.panel_id = ds.panel_id
-    WHERE pm.supervisor_id = ? AND ds.score IS NULL
+    WHERE pm.supervisor_id = ? AND ds.score IS NULL AND spa.academic_session = ?" . sl_panel_scope($conn) . "
 ");
-$stmt->execute([$supervisor_id]);
+$stmt->execute([$supervisor_id, $active_session]);
 $pending_assessments = $stmt->fetchColumn();
 
 // 5. Project Reports Pending Approval
@@ -62,9 +68,10 @@ $stmt = $conn->prepare("
     SELECT COUNT(*) 
     FROM supervision sp
     JOIN project_topics pt ON sp.student_id = pt.student_id
-    WHERE sp.supervisor_id = ? AND pt.report_status = 'pending' AND sp.status = 'active'
+    JOIN students s ON s.id = sp.student_id
+    WHERE sp.supervisor_id = ? AND pt.report_status = 'pending' AND sp.status = 'active' AND s.session = ?
 ");
-$stmt->execute([$supervisor_id]);
+$stmt->execute([$supervisor_id, $active_session]);
 $pending_reports = $stmt->fetchColumn();
 
 // 6. Fetch student defense results summary for my students
@@ -77,13 +84,13 @@ $results_stmt = $conn->prepare("
     FROM students s
     JOIN supervision sp ON s.id = sp.student_id
     LEFT JOIN defense_scores ds ON s.id = ds.student_id
-    LEFT JOIN defense_panels dp ON ds.panel_id = dp.id
+    LEFT JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
     LEFT JOIN supervisor_assessments sa ON s.id = sa.student_id AND sa.supervisor_id = ? AND sa.academic_session = ?
-    WHERE sp.supervisor_id = ? AND sp.status = 'active'
+    WHERE sp.supervisor_id = ? AND sp.status = 'active' AND s.session = ?
     GROUP BY s.id
     ORDER BY s.name ASC
 ");
-$results_stmt->execute([$supervisor_id, $active_session, $supervisor_id]);
+$results_stmt->execute([$supervisor_id, $active_session, $supervisor_id, $active_session]);
 $student_results = $results_stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $current_session = $active_session;

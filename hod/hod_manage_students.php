@@ -43,7 +43,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
                 throw new Exception("Registration Number and Name are required.");
             }
 
-            // Check if exists in this session (a reg_no can be re-registered in a new session)
+            // A reg_no belongs to one account. A student from an earlier session (e.g. repeating the
+            // project) is moved with Carry Over instead of being registered again.
+            $stmt = $conn->prepare("SELECT session FROM students WHERE reg_no = ? AND session <> ? LIMIT 1");
+            $stmt->execute([$reg_no, $current_session]);
+            $earlier = $stmt->fetchColumn();
+            if ($earlier !== false) {
+                throw new Exception("Student '$reg_no' is already registered in the $earlier session. Use Carry Over to move them into the $current_session session.");
+            }
+
+            // Check if exists in this session
             $stmt = $conn->prepare("SELECT id, department FROM students WHERE reg_no = ? AND session = ?");
             $stmt->execute([$reg_no, $current_session]);
             $existing = $stmt->fetch();
@@ -199,6 +208,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
 
             $successCount = 0;
             $errorCount = 0;
+            $carryCount = 0;
 
             $conn->beginTransaction();
             while (($data = fgetcsv($handle)) !== FALSE) {
@@ -213,6 +223,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
                 $stmt->execute([$reg_no, $current_session]);
                 if ($stmt->fetch()) {
                     $errorCount++;
+                    continue;
+                }
+                // Registered in an earlier session: must be carried over, not re-registered
+                $stmt = $conn->prepare("SELECT 1 FROM students WHERE reg_no = ? LIMIT 1");
+                $stmt->execute([$reg_no]);
+                if ($stmt->fetch()) {
+                    $carryCount++;
                     continue;
                 }
 
@@ -237,7 +254,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
             fclose($handle);
 
             $response['success'] = true;
-            $response['message'] = "Batch upload completed. $successCount added, $errorCount skipped (already exists).";
+            $response['message'] = "Batch upload completed. $successCount added, $errorCount skipped (already exists)." . ($carryCount ? " $carryCount belong to an earlier session: use Carry Over for them." : '');
         }
     } catch (Exception $e) {
         if ($conn->inTransaction()) $conn->rollBack();

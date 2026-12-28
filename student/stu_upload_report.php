@@ -10,6 +10,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'stu') {
 
 include_once __DIR__ . '/../includes/db.php';
 include_once __DIR__ . '/../includes/functions.php';
+include_once __DIR__ . '/../includes/session_lifecycle.php';
 
 $student_id = $_SESSION['user_id'];
 $message = '';
@@ -17,7 +18,7 @@ $status = '';
 
 // Fetch the approved topic and supervisor info for this student
 $stmt = $conn->prepare("
-    SELECT pt.*, su.name AS supervisor_name, su.phone AS supervisor_phone, su.email AS supervisor_email, s.department
+    SELECT pt.*, su.name AS supervisor_name, su.phone AS supervisor_phone, su.email AS supervisor_email, s.department, s.session AS student_session
     FROM project_topics pt
     LEFT JOIN supervision sp ON pt.student_id = sp.student_id AND sp.status = 'active'
     LEFT JOIN supervisors su ON sp.supervisor_id = su.id
@@ -55,9 +56,7 @@ if ($override) {
     $deadline_info = "Individual Extension: " . date('M d, Y H:i', $start_time) . " to " . date('M d, Y H:i', $end_time);
 } else {
     // 2. Fallback to departmental schedule
-    $stmt = $conn->prepare("SELECT * FROM report_schedules WHERE department_id = ? AND is_active = 1");
-    $stmt->execute([$dept_id]);
-    $schedule = $stmt->fetch();
+    $schedule = sl_schedule_fetch($conn, 'report_schedules', $dept_id, $approved_topic['student_session'], true);
 
     if ($schedule) {
         $start_time = strtotime($schedule['submission_start']);
@@ -68,6 +67,12 @@ if ($override) {
         }
         $deadline_info = "Dept Window: " . date('M d, Y H:i', $start_time) . " to " . date('M d, Y H:i', $end_time);
     }
+}
+
+// Students of a closed session can view their files but not upload new ones
+if (sl_student_is_closed($conn, $student_id)) {
+    $can_submit = false;
+    $deadline_info = sl_closed_message($conn, $student_id);
 }
 
 // Handle file uploads (Report PDF and/or Source Code ZIP)
@@ -493,7 +498,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                 <i class="fas <?= $can_submit ? 'fa-calendar-check' : 'fa-lock' ?>" style="font-size: 20px;"></i>
                 <div>
                     <strong>Submission Window Status: <?= $can_submit ? 'OPEN' : 'CLOSED' ?></strong>
-                    <div style="font-size: 12px; margin-top: 2px; opacity: 0.9;"><?= $deadline_info ?></div>
+                    <div style="font-size: 12px; margin-top: 2px; opacity: 0.9;"><?= htmlspecialchars($deadline_info) ?></div>
                 </div>
             </div>
 

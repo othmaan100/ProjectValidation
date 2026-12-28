@@ -13,6 +13,9 @@ $supervisor_id = $_SESSION['user_id'];
 
 // Use current session from global settings
 $active_session = $current_session;
+include_once __DIR__ . '/../includes/session_lifecycle.php';
+$view_previous = ($_GET['view'] ?? '') === 'previous';
+$panel_sessions_on = sl_panels_per_session($conn);
 
 $message = '';
 $message_type = '';
@@ -36,6 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_assessment']))
         $type_stmt = $conn->prepare("SELECT panel_type FROM defense_panels WHERE id = ?");
         $type_stmt->execute([$panel_id]);
         $panel_type = $type_stmt->fetchColumn();
+        if ($panel_type !== false && !sl_panel_is_open($conn, $panel_id)) {
+            throw new Exception(sl_panel_closed_message(sl_panel_session($conn, $panel_id)));
+        }
         $max_for_panel = $panel_score_max[$panel_type] ?? 100;
 
         if (!is_numeric($score) || $score < 0 || $score > $max_for_panel) {
@@ -60,11 +66,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_assessment']))
 
 // Fetch panels where current supervisor is a member
 $panel_stmt = $conn->prepare("
-    SELECT dp.id, dp.panel_name, dp.panel_type, dp.venue, dp.panel_date, dp.panel_time
+    SELECT dp.id, dp.panel_name, dp.panel_type, dp.venue, dp.panel_date, dp.panel_time, " . ($panel_sessions_on ? 'dp.session' : "''") . " AS panel_session
     FROM defense_panels dp
     JOIN panel_members pm ON dp.id = pm.panel_id
-    WHERE pm.supervisor_id = ?
-    ORDER BY FIELD(dp.panel_type, 'proposal', 'internal', 'external'), dp.panel_name
+    WHERE pm.supervisor_id = ?" . ($view_previous ? sl_panel_scope_previous($conn) : sl_panel_scope($conn)) . "
+    ORDER BY " . ($view_previous ? 'dp.session DESC, ' : '') . "FIELD(dp.panel_type, 'proposal', 'internal', 'external'), dp.panel_name
 ");
 $panel_stmt->execute([$supervisor_id]);
 $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -83,7 +89,7 @@ foreach ($panels as $panel) {
         WHERE spa.panel_id = ? AND spa.academic_session = ? AND spa.panel_type = ?
         GROUP BY s.id
     ");
-    $student_stmt->execute([$panel['id'], $supervisor_id, $panel['id'], $active_session, $panel['panel_type']]);
+    $student_stmt->execute([$panel['id'], $supervisor_id, $panel['id'], $view_previous ? $panel['panel_session'] : $active_session, $panel['panel_type']]);
     $students = $student_stmt->fetchAll(PDO::FETCH_ASSOC);
     
     $panels_data[] = [
@@ -93,6 +99,7 @@ foreach ($panels as $panel) {
         'venue' => $panel['venue'],
         'panel_date' => $panel['panel_date'],
         'panel_time' => $panel['panel_time'],
+        'panel_session' => $view_previous ? $panel['panel_session'] : $active_session,
         'students' => $students
     ];
 }
@@ -175,15 +182,24 @@ foreach ($panels as $panel) {
         <div class="header">
             <div>
                 <h1>Project Defense Panels</h1>
-                <p style="color: #858796; margin: 5px 0 0 0;">Manage assessments for students in your assigned panels.</p>
+                <p style="color: #858796; margin: 5px 0 0 0;"><?= $view_previous ? 'Panels from previous sessions. Scores can be viewed but no longer changed.' : 'Manage assessments for students in your assigned panels.' ?></p>
             </div>
-            <a href="index.php" class="btn btn-assess" style="background: #eaecf4; color: #5a5c69;"><i class="fas fa-home"></i> Dashboard</a>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <?php if ($panel_sessions_on): ?>
+                    <?php if ($view_previous): ?>
+                        <a href="sup_manage_panels.php" class="btn btn-assess"><i class="fas fa-arrow-left"></i> Current Session</a>
+                    <?php else: ?>
+                        <a href="sup_manage_panels.php?view=previous" class="btn btn-assess" style="background: #eaecf4; color: #5a5c69;"><i class="fas fa-history"></i> Previous Sessions</a>
+                    <?php endif; ?>
+                <?php endif; ?>
+                <a href="index.php" class="btn btn-assess" style="background: #eaecf4; color: #5a5c69;"><i class="fas fa-home"></i> Dashboard</a>
+            </div>
         </div>
 
         <?php if ($message): ?>
             <div class="alert alert-<?= $message_type ?>">
                 <i class="fas fa-<?= $message_type === 'success' ? 'check-circle' : 'exclamation-circle' ?>"></i>
-                <?= $message ?>
+                <?= htmlspecialchars($message) ?>
             </div>
         <?php endif; ?>
 
@@ -191,7 +207,7 @@ foreach ($panels as $panel) {
             <div style="text-align: center; padding: 100px 20px; background: white; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
                 <i class="fas fa-users-slash" style="font-size: 80px; color: #ddd; margin-bottom: 20px;"></i>
                 <h2>No Panels Assigned</h2>
-                <p style="color: #777;">You are not currently assigned to any defense panels for this session.</p>
+                <p style="color: #777;"><?= $view_previous ? 'You were not on any panels in previous sessions.' : 'You are not currently assigned to any defense panels for this session.' ?></p>
             </div>
         <?php else: ?>
             <?php foreach ($panels_data as $data): ?>
@@ -214,7 +230,7 @@ foreach ($panels as $panel) {
                                 <span style="margin: 0 5px;">|</span>
                                 <i class="fas fa-map-marker-alt"></i> <?= htmlspecialchars($data['venue'] ?: 'TBD') ?>
                             </div>
-                            <span style="font-size: 12px; opacity: 0.9;">Academic Session: <?= $active_session ?></span>
+                            <span style="font-size: 12px; opacity: 0.9;">Academic Session: <?= htmlspecialchars($data['panel_session']) ?></span>
                         </div>
                     </div>
                     <?php if (empty($data['students'])): ?>
@@ -253,16 +269,20 @@ foreach ($panels as $panel) {
                                             <strong><?= $stu['score'] !== null ? $stu['score'] . ' / ' . ($panel_score_max[$data['panel_type']] ?? 100) : '--' ?></strong>
                                         </td>
                                         <td style="text-align: right;">
+                                            <?php if ($view_previous): ?>
+                                                <span style="color: #858796; font-size: 13px;"><i class="fas fa-lock"></i> Closed session</span>
+                                            <?php else: ?>
                                             <button class="btn btn-assess" onclick="openAssessmentModal(
-                                                '<?= $stu['student_id'] ?>',
-                                                '<?= $data['panel_id'] ?>',
-                                                '<?= htmlspecialchars($stu['student_name']) ?>',
-                                                '<?= $stu['score'] ?>',
-                                                '<?= htmlspecialchars($stu['comments'] ?: '') ?>',
-                                                '<?= $data['panel_type'] ?>'
+                                                <?= (int)$stu['student_id'] ?>,
+                                                <?= (int)$data['panel_id'] ?>,
+                                                <?= htmlspecialchars(json_encode((string)$stu['student_name']), ENT_QUOTES) ?>,
+                                                <?= htmlspecialchars(json_encode((string)$stu['score']), ENT_QUOTES) ?>,
+                                                <?= htmlspecialchars(json_encode((string)($stu['comments'] ?: '')), ENT_QUOTES) ?>,
+                                                <?= htmlspecialchars(json_encode((string)$data['panel_type']), ENT_QUOTES) ?>
                                             )">
                                                 <i class="fas fa-vial"></i> <?= $stu['score'] !== null ? 'Edit Score' : 'Assess' ?>
                                             </button>
+                                            <?php endif; ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

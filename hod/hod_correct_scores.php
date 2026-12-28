@@ -19,6 +19,8 @@ $dept_id = $hod_info['dept_id'];
 $dept_name = $hod_info['department_name'];
 
 $active_session = $current_session;
+include_once __DIR__ . '/../includes/session_lifecycle.php';
+$pv_scope = sl_panel_scope($conn);
 
 // Maximum achievable score per category, on the same final scale used in the
 // result reports. External is stored raw out of 100 in defense_scores (that's
@@ -53,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
                 FROM defense_scores ds
                 JOIN students s ON ds.student_id = s.id
                 JOIN defense_panels dp ON ds.panel_id = dp.id
-                WHERE ds.id = ?
+                WHERE ds.id = ?" . $pv_scope . "
             ");
             $stmt->execute([$id]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -120,7 +122,7 @@ $stmt = $conn->prepare("
     JOIN defense_panels dp ON ds.panel_id = dp.id
     JOIN student_panel_assignments spa ON spa.student_id = s.id AND spa.panel_id = dp.id
     LEFT JOIN users u ON ds.supervisor_id = u.id
-    WHERE s.department = ? AND s.session = ? AND spa.academic_session = ?
+    WHERE s.department = ? AND s.session = ? AND spa.academic_session = ?" . $pv_scope . "
     ORDER BY FIELD(dp.panel_type, 'proposal', 'internal', 'external'), dp.panel_name, s.name
 ");
 $stmt->execute([$dept_id, $active_session, $active_session]);

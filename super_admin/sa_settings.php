@@ -13,16 +13,29 @@ $message_type = '';
 
 // Handle Settings Update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_settings'])) {
+    $old_session = (string)$current_session;
+    $new_session = trim((string)($_POST['current_session'] ?? ''));
     try {
+        // Sessions look like 2025/2026 (consecutive years)
+        if (!preg_match('#^(\d{4})/(\d{4})$#', $new_session, $sm) || (int)$sm[2] !== (int)$sm[1] + 1) {
+            throw new Exception("The academic session must look like 2025/2026 (two consecutive years).");
+        }
+        $_POST['current_session'] = $new_session;
         $conn->beginTransaction();
         
         $settings_to_update = [
             'current_session' => $_POST['current_session'] ?? '2023/2024',
-            'max_proposals_per_student' => $_POST['max_proposals_per_student'] ?? '3',
+            'max_proposals_per_student' => (string)max(1, min(10, (int)($_POST['max_proposals_per_student'] ?? 3))),
             'allow_student_topic_edit' => isset($_POST['allow_student_topic_edit']) ? '1' : '0',
             'system_announcement' => $_POST['system_announcement'] ?? '',
-            'similarity_threshold' => $_POST['similarity_threshold'] ?? '30'
+            // Topic validation (see includes/topic_validation.php)
+            'ai_validation_enabled' => isset($_POST['ai_validation_enabled']) ? '1' : '0',
+            'ai_daily_check_limit' => (string)max(0, min(100000, (int)($_POST['ai_daily_check_limit'] ?? 300))),
         ];
+        $review = max(30, min(95, (int)($_POST['similarity_review_threshold'] ?? 60)));
+        $dup = max($review + 1, min(100, (int)($_POST['similarity_duplicate_threshold'] ?? 92)));
+        $settings_to_update['similarity_review_threshold'] = (string)$review;
+        $settings_to_update['similarity_duplicate_threshold'] = (string)$dup;
 
         $stmt = $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
         foreach ($settings_to_update as $key => $value) {
@@ -31,9 +44,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_settings'])) {
 
         $conn->commit();
         $message = "System settings updated successfully!";
+        if ($new_session !== $old_session) {
+            // Nothing is deleted: the previous session's students simply become read-only
+            $cnt = $conn->prepare("SELECT COUNT(*) FROM students WHERE session = ?");
+            $cnt->execute([$old_session]);
+            $closed = (int)$cnt->fetchColumn();
+            $cnt->execute([$new_session]);
+            $open = (int)$cnt->fetchColumn();
+            $message .= " Active session changed from $old_session to $new_session. $closed student(s) of $old_session are now read-only (their records are kept); $open student(s) are registered in $new_session so far. Students repeating the project can be moved with Carry Over by their DPC or HOD.";
+        }
         $message_type = "success";
     } catch (Exception $e) {
-        $conn->rollBack();
+        if ($conn->inTransaction()) $conn->rollBack();
         $message = "Error updating settings: " . safe_error($e);
         $message_type = "error";
     }
@@ -49,6 +71,27 @@ try {
 } catch (Exception $e) {}
 
 $current_session_value = $settings['current_session'] ?? (date('Y') . '/' . (date('Y') + 1));
+
+// AI usage for topic validation (last 30 days). Cost is an estimate at OpenAI list prices
+// (gpt-4o-mini $0.15 / $0.60 per million input/output tokens, text-embedding-3-small $0.02);
+// the provider's billing page is the authority.
+$ai_usage = null;
+try {
+    $ai_usage = $conn->query("SELECT
+            SUM(kind = 'judge' AND created_at >= CURDATE()) AS judge_today,
+            SUM(kind = 'judge') AS judge_calls,
+            SUM(CASE WHEN kind = 'embedding' THEN items ELSE 0 END) AS embedded_titles,
+            SUM(CASE WHEN kind = 'judge' THEN input_tokens ELSE 0 END) AS judge_in,
+            SUM(CASE WHEN kind = 'judge' THEN output_tokens ELSE 0 END) AS judge_out,
+            SUM(CASE WHEN kind = 'embedding' THEN input_tokens ELSE 0 END) AS embed_in,
+            SUM(CASE WHEN kind = 'judge' AND provider = 'openai' THEN input_tokens * 0.15 + output_tokens * 0.60
+                     WHEN kind = 'embedding' THEN input_tokens * 0.02 ELSE 0 END) / 1000000 AS est_cost,
+            SUM(kind = 'judge' AND provider <> 'openai') AS other_provider_calls
+        FROM ai_usage_log WHERE created_at >= NOW() - INTERVAL 30 DAY")->fetch(PDO::FETCH_ASSOC);
+    $ai_usage['checks_30d'] = (int)$conn->query("SELECT COUNT(*) FROM topic_validations WHERE created_at >= NOW() - INTERVAL 30 DAY")->fetchColumn();
+} catch (Exception $e) {
+    $ai_usage = null; // database upgrade not run yet
+}
 
 // Build the session dropdown from every session that's actually been used, plus
 // whatever is currently active (in case it hasn't been used by any student yet).
@@ -267,9 +310,30 @@ if (!in_array($current_session_value, $known_sessions, true)) {
                     <h2 class="form-section-title"><i class="fas fa-shield-halved"></i> Validation Rules</h2>
                     <div class="grid-form">
                         <div class="form-group">
-                            <label for="similarity_threshold">Similarity Warning Threshold (%)</label>
-                            <input type="number" id="similarity_threshold" name="similarity_threshold" value="<?= htmlspecialchars($settings['similarity_threshold'] ?? '30') ?>" min="0" max="100">
-                            <p class="help-text">Auto-warn if topic similarity exceeds this percentage.</p>
+                            <label for="similarity_review_threshold">Close-Match Threshold (%)</label>
+                            <input type="number" id="similarity_review_threshold" name="similarity_review_threshold" value="<?= htmlspecialchars($settings['similarity_review_threshold'] ?? '60') ?>" min="30" max="95">
+                            <p class="help-text">Meaning similarity at which an approved or archived project counts as a close match and is shown to the approver (and sent for AI review). Lower catches more rewordings but costs more AI checks.</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="similarity_duplicate_threshold">Automatic Duplicate Threshold (%)</label>
+                            <input type="number" id="similarity_duplicate_threshold" name="similarity_duplicate_threshold" value="<?= htmlspecialchars($settings['similarity_duplicate_threshold'] ?? '92') ?>" min="31" max="100">
+                            <p class="help-text">At or above this, a match is flagged as a duplicate without asking the AI (saves cost on obvious copies).</p>
+                        </div>
+                        <div class="form-group">
+                            <label>AI Review</label>
+                            <label class="toggle-switch">
+                                <div class="switch">
+                                    <input type="checkbox" name="ai_validation_enabled" <?= ($settings['ai_validation_enabled'] ?? '1') == '1' ? 'checked' : '' ?>>
+                                    <span class="slider"></span>
+                                </div>
+                                <span>Use AI to confirm close matches</span>
+                            </label>
+                            <p class="help-text">When off, approvers still see close matches, but must judge them manually. No AI cost.</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="ai_daily_check_limit">Daily AI Review Limit</label>
+                            <input type="number" id="ai_daily_check_limit" name="ai_daily_check_limit" value="<?= htmlspecialchars($settings['ai_daily_check_limit'] ?? '300') ?>" min="0" max="100000">
+                            <p class="help-text">Most AI reviews the whole system may make per day. After that, close matches are shown for manual review. Each review costs a small fraction of a cent.</p>
                         </div>
                         <div class="form-group">
                             <label>Topic Modification</label>
@@ -278,11 +342,27 @@ if (!in_array($current_session_value, $known_sessions, true)) {
                                     <input type="checkbox" name="allow_student_topic_edit" <?= ($settings['allow_student_topic_edit'] ?? '1') == '1' ? 'checked' : '' ?>>
                                     <span class="slider"></span>
                                 </div>
-                                <span>Allow students to edit pending topics</span>
+                                <span>Allow students to revise rejected topics</span>
                             </label>
-                            <p class="help-text">If disabled, topics are locked once submitted.</p>
+                            <p class="help-text">If disabled, a rejected topic cannot be reworded and resubmitted by the student. Pending topics are never editable by students.</p>
                         </div>
                     </div>
+                </div>
+
+                <!-- AI usage -->
+                <div class="form-section">
+                    <h2 class="form-section-title"><i class="fas fa-coins"></i> AI Usage (last 30 days)</h2>
+                    <?php if ($ai_usage === null): ?>
+                        <p class="help-text">Not available until the <a href="sa_db_upgrade.php">Database Upgrade</a> has been run.</p>
+                    <?php else: ?>
+                        <div class="grid-form">
+                            <div class="form-group"><label>Topic checks run</label><div style="font-size:22px;font-weight:700;"><?= number_format((int)$ai_usage['checks_30d']) ?></div></div>
+                            <div class="form-group"><label>AI reviews (today / 30 days)</label><div style="font-size:22px;font-weight:700;"><?= (int)$ai_usage['judge_today'] ?> / <?= number_format((int)$ai_usage['judge_calls']) ?></div></div>
+                            <div class="form-group"><label>Titles fingerprinted</label><div style="font-size:22px;font-weight:700;"><?= number_format((int)$ai_usage['embedded_titles']) ?></div></div>
+                            <div class="form-group"><label>Estimated cost</label><div style="font-size:22px;font-weight:700;">$<?= number_format((float)$ai_usage['est_cost'], 4) ?></div></div>
+                        </div>
+                        <p class="help-text">Tokens: <?= number_format((int)$ai_usage['judge_in']) ?> in / <?= number_format((int)$ai_usage['judge_out']) ?> out for reviews, <?= number_format((int)$ai_usage['embed_in']) ?> for fingerprints. Estimate at OpenAI list prices<?= (int)$ai_usage['other_provider_calls'] ? '; ' . (int)$ai_usage['other_provider_calls'] . ' fallback review(s) by Claude are not priced here' : '' ?>. Your provider's billing page is the authority.</p>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Global Announcements -->
@@ -334,6 +414,12 @@ if (!in_array($current_session_value, $known_sessions, true)) {
                 hidden.value = newVal;
             } else {
                 hidden.value = select.value;
+            }
+            const activeSession = <?= json_encode($current_session_value) ?>;
+            if (hidden.value !== activeSession && !confirm('Switch the active session from ' + activeSession + ' to ' + hidden.value + '?\n\n'
+                + 'Students of ' + activeSession + ' become read-only: they can log in and view their records, but cannot submit topics or upload files, '
+                + 'and coordinators and supervisors will work with ' + hidden.value + ' students only.\n\nNothing is deleted, and switching back reopens ' + activeSession + '.')) {
+                e.preventDefault();
             }
         });
     </script>

@@ -177,6 +177,9 @@ if (!defined('PROJECT_ROOT')) {
                     <a href="<?= PROJECT_ROOT ?>department_project_coordinator/dpc_manage_students.php" class="<?= isActive('dpc_manage_students.php', $current_page) ?>">
                         <i class="fa-solid fa-user-graduate"></i> Students
                     </a>
+                    <a href="<?= PROJECT_ROOT ?>department_project_coordinator/dpc_carry_over.php" class="<?= isActive('dpc_carry_over.php', $current_page) ?>">
+                        <i class="fa-solid fa-people-arrows"></i> Carry Over
+                    </a>
                     <a href="<?= PROJECT_ROOT ?>department_project_coordinator/dpc_manage_supervisors.php" class="<?= isActive('dpc_manage_supervisors.php', $current_page) ?>">
                         <i class="fa-solid fa-chalkboard-user"></i> Supervisors
                     </a>
@@ -264,6 +267,9 @@ if (!defined('PROJECT_ROOT')) {
                 <?php elseif ($_SESSION['role'] === 'hod'): ?>
                     <a href="<?= PROJECT_ROOT ?>hod/hod_manage_students.php" class="<?= isActive('hod_manage_students.php', $current_page) ?>">
                         <i class="fa-solid fa-user-graduate"></i> Students
+                    </a>
+                    <a href="<?= PROJECT_ROOT ?>hod/hod_carry_over.php" class="<?= isActive('hod_carry_over.php', $current_page) ?>">
+                        <i class="fa-solid fa-people-arrows"></i> Carry Over
                     </a>
                     <a href="<?= PROJECT_ROOT ?>hod/hod_manage_supervisors.php" class="<?= isActive('hod_manage_supervisors.php', $current_page) ?>">
                         <i class="fa-solid fa-chalkboard-user"></i> Supervisors
@@ -410,6 +416,9 @@ if (!defined('PROJECT_ROOT')) {
                     </a>
                     <a href="<?= PROJECT_ROOT ?>super_admin/sa_settings.php" class="<?= isActive('sa_settings.php', $current_page) ?>">
                         <i class="fa-solid fa-gears"></i> Settings
+                    </a>
+                    <a href="<?= PROJECT_ROOT ?>super_admin/sa_db_upgrade.php" class="<?= isActive('sa_db_upgrade.php', $current_page) ?>">
+                        <i class="fa-solid fa-database"></i> Database Upgrade
                     </a>
                 <?php elseif ($_SESSION['role'] === 'lib'): ?>
                     <a href="<?= PROJECT_ROOT ?>library/lib_manage_projects.php" class="<?= isActive('lib_manage_projects.php', $current_page) ?>">

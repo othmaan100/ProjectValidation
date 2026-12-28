@@ -1,6 +1,7 @@
 <?php
 include_once __DIR__ .'/../includes/auth.php';
 include_once __DIR__ .'/../includes/db.php';
+include_once __DIR__ .'/../includes/session_lifecycle.php';
 
 // Redirect if user is not HOD
 if ($_SESSION['role'] !== 'hod') {
@@ -25,14 +26,12 @@ $dept_name = $hod_info['department_name'];
 $message = '';
 $status = '';
 
-// Fetch existing general schedule
-$stmt = $conn->prepare("SELECT * FROM submission_schedules WHERE department_id = ?");
-$stmt->execute([$dept_id]);
-$schedule = $stmt->fetch(PDO::FETCH_ASSOC);
+// Fetch this department's schedule for the active session (each session has its own window)
+$schedule = sl_schedule_fetch($conn, 'submission_schedules', $dept_id, $current_session);
 
 // Fetch all students for the dropdown/search
-$students_stmt = $conn->prepare("SELECT id, name, reg_no FROM students WHERE department = ? ORDER BY name");
-$students_stmt->execute([$dept_id]);
+$students_stmt = $conn->prepare("SELECT id, name, reg_no FROM students WHERE department = ? AND session = ? ORDER BY name");
+$students_stmt->execute([$dept_id, $current_session]);
 $all_students = $students_stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Handle Student Override Assignment
@@ -41,8 +40,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_override'])) {
     $ov_start = $_POST['override_start'];
     $ov_end = $_POST['override_end'];
 
+    $own = $conn->prepare("SELECT 1 FROM students WHERE id = ? AND department = ? AND session = ?");
+    $own->execute([(int)$student_id, $dept_id, $current_session]);
     if (empty($student_id) || empty($ov_start) || empty($ov_end)) {
         $message = "Please select a student and provide both dates for the override.";
+        $status = "error";
+    } elseif (!$own->fetchColumn()) {
+        $message = "That student is not in your department's current session.";
         $status = "error";
     } else {
         try {
@@ -73,9 +77,9 @@ $overrides_stmt = $conn->prepare("
     SELECT o.*, s.name, s.reg_no 
     FROM student_submission_overrides o 
     JOIN students s ON o.student_id = s.id 
-    WHERE s.department = ?
+    WHERE s.department = ? AND s.session = ?
 ");
-$overrides_stmt->execute([$dept_id]);
+$overrides_stmt->execute([$dept_id, $current_session]);
 $overrides = $overrides_stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // General Schedule Update
@@ -92,20 +96,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_general'])) {
         $status = "error";
     } else {
         try {
-            if ($schedule) {
-                $stmt = $conn->prepare("UPDATE submission_schedules SET submission_start = ?, submission_end = ?, is_active = ? WHERE department_id = ?");
-                $stmt->execute([$start, $end, $is_active, $dept_id]);
-            } else {
-                $stmt = $conn->prepare("INSERT INTO submission_schedules (department_id, submission_start, submission_end, is_active) VALUES (?, ?, ?, ?)");
-                $stmt->execute([$dept_id, $start, $end, $is_active]);
-            }
+            sl_schedule_save($conn, 'submission_schedules', $dept_id, $current_session, $start, $end, $is_active);
             $message = "Submission schedule updated successfully.";
             $status = "success";
             
             // Refresh schedule data
-            $stmt = $conn->prepare("SELECT * FROM submission_schedules WHERE department_id = ?");
-            $stmt->execute([$dept_id]);
-            $schedule = $stmt->fetch(PDO::FETCH_ASSOC);
+            $schedule = sl_schedule_fetch($conn, 'submission_schedules', $dept_id, $current_session);
         } catch (PDOException $e) {
             $message = "Database error: " . safe_error($e);
             $status = "error";
@@ -203,7 +199,7 @@ $active_val = $schedule ? ($schedule['is_active'] ? 'checked' : '') : 'checked';
         <div class="card">
             <div class="header">
                 <h1><i class="fas fa-calendar-alt" style="color: var(--primary);"></i> General Submission Schedule</h1>
-                <p>Control the window for project topic submissions for your department.</p>
+                <p>Control the window for project topic submissions for your department in the <strong><?= htmlspecialchars($current_session) ?></strong> session. Earlier sessions keep their own windows.</p>
             </div>
 
             <?php if ($message): ?>

@@ -1,6 +1,10 @@
 <?php
 include_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/session_lifecycle.php';
+// Defense scores count only from panels of the student's own session (a carried-over student's
+// earlier scores are kept but not mixed in). Empty until the Database Upgrade has been run.
+$pv_panel_cond = sl_panel_result_cond($conn);
 
 // Authentication check
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'dpc') {
@@ -39,19 +43,19 @@ $query = "
         (
             SELECT AVG(ds.score)
             FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id
+            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
             WHERE ds.student_id = s.id AND dp.panel_type = 'proposal'
         ) as proposal_avg,
         (
             SELECT AVG(ds.score)
             FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id
+            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
             WHERE ds.student_id = s.id AND dp.panel_type = 'internal'
         ) as internal_avg,
         (
             SELECT AVG(ds.score)
             FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id
+            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
             WHERE ds.student_id = s.id AND dp.panel_type = 'external'
         ) as external_avg,
         (
@@ -64,7 +68,7 @@ $query = "
     LEFT JOIN project_topics pt ON s.id = pt.student_id AND pt.status = 'approved'
     LEFT JOIN supervision sv ON s.id = sv.student_id AND sv.status = 'active'
     LEFT JOIN supervisors sup ON sv.supervisor_id = sup.id
-    WHERE s.department = ?
+    WHERE s.department = ? AND s.session = " . $conn->quote($active_session) . "
     ORDER BY s.reg_no ASC, s.name ASC
 ";
 

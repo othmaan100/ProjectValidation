@@ -1,6 +1,8 @@
 <?php
 include_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/session_lifecycle.php';
+$panel_sessions_on = sl_panels_per_session($conn);
 
 // Check if role is external examiner
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ext') {
@@ -23,6 +25,7 @@ $stmt = $conn->prepare("
     FROM defense_panels dp
     JOIN panel_members pm ON dp.id = pm.panel_id
     WHERE pm.supervisor_id = ? AND dp.panel_type = 'external'
+" . ($panel_sessions_on ? "    ORDER BY (dp.session = " . $conn->quote($current_session) . ") DESC, dp.session DESC, dp.panel_name" : "") . "
 ");
 $stmt->execute([$user_id]);
 $panels = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -75,13 +78,17 @@ $panels = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="grid">
                     <?php foreach ($panels as $panel): ?>
                         <div class="panel-card">
+                            <?php $p_open = !$panel_sessions_on || empty($panel['session']) || $panel['session'] === $current_session; ?>
                             <div class="panel-name"><?= htmlspecialchars($panel['panel_name']) ?></div>
+                            <?php if ($panel_sessions_on && !empty($panel['session'])): ?>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">Session <?= htmlspecialchars($panel['session']) ?><?= $p_open ? '' : ' (closed)' ?></div>
+                            <?php endif; ?>
                             <div class="panel-info">
                                 <i class="fas fa-graduation-cap"></i> External Project Defense
                                 <span class="stats-badge"><?= $panel['student_count'] ?> Students</span>
                             </div>
                             <a href="ext_score_students.php?panel_id=<?= $panel['id'] ?>" class="btn">
-                                <i class="fas fa-pen-nib"></i> Grade Students
+                                <i class="fas fa-<?= $p_open ? 'pen-nib' : 'eye' ?>"></i> <?= $p_open ? 'Grade Students' : 'View Scores' ?>
                             </a>
                         </div>
                     <?php endforeach; ?>

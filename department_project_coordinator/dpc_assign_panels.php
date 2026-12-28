@@ -22,10 +22,21 @@ $message_type = '';
 
 // Use current session from global settings
 $active_session = $current_session;
+include_once __DIR__ . '/../includes/session_lifecycle.php';
+$pv_scope = sl_panel_scope($conn);
 
 // Handle Student Assignment
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_students'])) {
-    $panel_id = $_POST['panel_id'];
+    $panel_id = (int)$_POST['panel_id'];
+    $own = $conn->prepare("SELECT 1 FROM defense_panels WHERE id = ? AND department_id = ?");
+    $own->execute([$panel_id, $dept_id]);
+    if (!$own->fetchColumn()) {
+        $panel_id = 0;
+    } elseif (!sl_panel_is_open($conn, $panel_id)) {
+        $student_ids = [];
+        $_POST['student_ids'] = [];
+        $panel_closed_msg = sl_panel_closed_message(sl_panel_session($conn, $panel_id));
+    }
     $student_ids = $_POST['student_ids'] ?? [];
 
     if (!empty($panel_id) && !empty($student_ids)) {
@@ -47,16 +58,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_students'])) {
                 SELECT COUNT(*) 
                 FROM students s 
                 JOIN project_topics pt ON s.id = pt.student_id 
-                WHERE s.id = ? AND pt.status = 'approved'
+                WHERE s.id = ? AND pt.status = 'approved' AND s.department = ? AND s.session = ?
             ");
             foreach ($student_ids as $stu_id) {
-                $check_stmt->execute([$stu_id]);
+                $check_stmt->execute([$stu_id, $dept_id, $active_session]);
                 if ($check_stmt->fetchColumn() == 0) {
                     $stu_info_stmt = $conn->prepare("SELECT name, reg_no FROM students WHERE id = ?");
                     $stu_info_stmt->execute([$stu_id]);
                     $stu_info = $stu_info_stmt->fetch(PDO::FETCH_ASSOC);
                     $stu_display = $stu_info ? "{$stu_info['name']} ({$stu_info['reg_no']})" : "ID $stu_id";
-                    throw new Exception("Student $stu_display does not have an approved topic and cannot be assigned to a panel.");
+                    throw new Exception("Student $stu_display does not have an approved topic in the current session and cannot be assigned to a panel.");
                 }
             }
 
@@ -73,6 +84,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_students'])) {
             $message = "Error: " . safe_error($e);
             $message_type = "error";
         }
+    } elseif (!empty($panel_closed_msg)) {
+        $message = $panel_closed_msg;
+        $message_type = "error";
     } else {
         $message = "Please select a panel and at least one student.";
         $message_type = "error";
@@ -90,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['auto_allocate'])) {
             SELECT dp.id, dp.panel_type, dp.max_students, 
             (SELECT COUNT(*) FROM student_panel_assignments spa WHERE spa.panel_id = dp.id AND spa.academic_session = ?) as current_count
             FROM defense_panels dp
-            WHERE dp.department_id = ? AND dp.panel_type = ?
+            WHERE dp.department_id = ? AND dp.panel_type = ?" . $pv_scope . "
             ORDER BY dp.id
         ");
         $stmt->execute([$active_session, $dept_id, $stage]);
@@ -101,12 +115,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['auto_allocate'])) {
             SELECT s.id 
             FROM students s 
             JOIN project_topics pt ON s.id = pt.student_id
-            WHERE s.department = ? 
+            WHERE s.department = ? AND s.session = ?
             AND pt.status = 'approved'
             AND s.id NOT IN (SELECT student_id FROM student_panel_assignments WHERE academic_session = ? AND panel_type = ?)
             ORDER BY RAND()
         ");
-        $stu_stmt->execute([$dept_id, $active_session, $stage]);
+        $stu_stmt->execute([$dept_id, $active_session, $active_session, $stage]);
         $unassigned_students = $stu_stmt->fetchAll(PDO::FETCH_COLUMN);
 
         $assigned_count = 0;
@@ -160,9 +174,9 @@ if (isset($_POST['remove_assignment'])) {
     $assignment_id = (int)$_POST['remove_assignment'];
     try {
         // Only assignments on panels that belong to this department
-        $stmt = $conn->prepare("DELETE spa FROM student_panel_assignments spa JOIN defense_panels dp ON spa.panel_id = dp.id WHERE spa.id = ? AND dp.department_id = ?");
+        $stmt = $conn->prepare("DELETE spa FROM student_panel_assignments spa JOIN defense_panels dp ON spa.panel_id = dp.id WHERE spa.id = ? AND dp.department_id = ?" . $pv_scope);
         $stmt->execute([$assignment_id, $dept_id]);
-        $message = "Assignment removed successfully!";
+        $message = $stmt->rowCount() ? "Assignment removed successfully!" : "That assignment can't be removed (it belongs to a closed session or another department).";
         $message_type = "success";
     } catch (Exception $e) {
         $message = "Error: " . safe_error($e);
@@ -171,7 +185,7 @@ if (isset($_POST['remove_assignment'])) {
 }
 
 // Fetch all panels in this department
-$panel_stmt = $conn->prepare("SELECT id, panel_name, panel_type FROM defense_panels WHERE department_id = ? ORDER BY panel_type, panel_name");
+$panel_stmt = $conn->prepare("SELECT dp.id, dp.panel_name, dp.panel_type FROM defense_panels dp WHERE dp.department_id = ?" . $pv_scope . " ORDER BY dp.panel_type, dp.panel_name");
 $panel_stmt->execute([$dept_id]);
 $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -180,10 +194,10 @@ $all_stu_stmt = $conn->prepare("
     SELECT DISTINCT s.id, s.name, s.reg_no 
     FROM students s 
     JOIN project_topics pt ON s.id = pt.student_id
-    WHERE s.department = ? AND pt.status = 'approved'
+    WHERE s.department = ? AND s.session = ? AND pt.status = 'approved'
     ORDER BY s.name
 ");
-$all_stu_stmt->execute([$dept_id]);
+$all_stu_stmt->execute([$dept_id, $active_session]);
 $all_students = $all_stu_stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Fetch current assignments for display
@@ -192,7 +206,7 @@ $assign_stmt = $conn->prepare("
     FROM student_panel_assignments spa
     JOIN students s ON spa.student_id = s.id
     JOIN defense_panels dp ON spa.panel_id = dp.id
-    WHERE dp.department_id = ?
+    WHERE dp.department_id = ?" . $pv_scope . "
     ORDER BY FIELD(dp.panel_type, 'proposal', 'internal', 'external'), dp.panel_name, s.name
 ");
 $assign_stmt->execute([$dept_id]);
@@ -274,7 +288,7 @@ $assignments = $assign_stmt->fetchAll(PDO::FETCH_ASSOC);
         <?php if ($message): ?>
             <div class="alert alert-<?= $message_type ?>">
                 <i class="fas fa-<?= $message_type === 'success' ? 'check-circle' : 'exclamation-circle' ?>"></i>
-                <?= $message ?>
+                <?= htmlspecialchars($message) ?>
             </div>
         <?php endif; ?>
 

@@ -9,8 +9,10 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'stu') {
 }
 
 include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/session_lifecycle.php';
 
 $student_id = $_SESSION['user_id'];
+$session_closed = sl_student_is_closed($conn, $student_id);
 
 // Fetch student details
 $stmt = $conn->prepare("SELECT s.*, d.department_name, d.project_guideline 
@@ -63,9 +65,8 @@ if ($approved_topic) {
 
 // Fetch submission schedule
 $dept_id = $student['department'];
-$stmt = $conn->prepare("SELECT * FROM submission_schedules WHERE department_id = ? AND is_active = 1");
-$stmt->execute([$dept_id]);
-$schedule = $stmt->fetch();
+// This session's window only: a window opened for a later session does not apply to this student
+$schedule = sl_schedule_fetch($conn, 'submission_schedules', $dept_id, $student['session'], true);
 
 $now = time();
 $can_submit = false;
@@ -85,6 +86,11 @@ if (!$schedule) {
 }
 
 $error_msg = "";
+if ($session_closed) {
+    $can_submit = false;
+    $schedule_msg = '';
+    $error_msg = sl_closed_message($conn, $student_id);
+}
 if (isset($_GET['error']) && $_GET['error'] === 'schedule_closed') {
     $error_msg = "Sorry, project topic submissions are currently closed.";
 }
@@ -165,7 +171,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'schedule_closed') {
 
         <?php if ($error_msg): ?>
             <div class="alert alert-danger" style="padding: 15px; border-radius: 12px; margin-bottom: 25px; text-align: center; background: #ffebee; color: #c62828;">
-                <i class="fas fa-exclamation-triangle"></i> <?= $error_msg ?>
+                <i class="fas fa-exclamation-triangle"></i> <?= htmlspecialchars($error_msg) ?>
             </div>
         <?php endif; ?>
 

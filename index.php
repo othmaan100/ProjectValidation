@@ -63,20 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
                     $session_id = session_id();
                     $update_stmt->execute([$session_id, $user['id']]);
                     
-                    // Redirect based on role
-                    $redirects = [
-                        'stu' => "student/index.php",
-                        'dpc' => "department_project_coordinator/index.php",
-                        'hod' => "hod/index.php",
-                        'fpc' => "faculty_project_coordinator/index.php",
-                        'sup' => "supervisor/index.php",
-                        'admin' => "super_admin/index.php",
-                        'lib' => "library/index.php",
-                        'ext' => "external_examiner/index.php",
-                        'guest' => "library/guest_catalog.php"
-                    ];
-                    
-                    $location = isset($redirects[$user['role']]) ? $redirects[$user['role']] : "index.php";
+                    // Redirect to the role's dashboard
+                    $location = pv_role_home($user['role']) ?? "index.php";
                     if ($must_change) {
                         $location = "change_password.php";
                     }
@@ -143,6 +131,21 @@ if (isset($_GET['logout'])) {
 }
 
 $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
+
+// Already logged in: go straight to the dashboard instead of showing a "Welcome back" page.
+// An idle session (same 30-minute limit as includes/auth.php) or an unknown role is ended first,
+// so the login form is shown.
+if ($is_logged_in) {
+    $idle_expired = isset($_SESSION['timeout']) && (time() - $_SESSION['timeout']) > 1800;
+    $home = pv_role_home($_SESSION['role'] ?? '');
+    if (!$idle_expired && $home !== null) {
+        header('Location: ' . (!empty($_SESSION['must_change_password']) ? 'change_password.php' : $home));
+        exit();
+    }
+    $_SESSION = [];
+    session_regenerate_id(true);
+    $is_logged_in = false;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -431,34 +434,6 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
     <div class="shape shape-2"></div>
 
     <div class="container">
-        <?php if ($is_logged_in): ?>
-            <div class="form-panel" style="grid-column: span 2;">
-                <div class="logged-view">
-                    <h2>Welcome Back, <?php echo htmlspecialchars($_SESSION['name'] ?: $_SESSION['username']); ?>!</h2>
-                    <div class="user-card">
-                        <p style="color: var(--text-light); margin-bottom: 10px;">Logged in as:</p>
-                        <span class="role-badge"><?php echo strtoupper($_SESSION['role']); ?></span>
-                        <p style="margin-top: 15px; font-weight: 600;"><?php echo htmlspecialchars($_SESSION['email']); ?></p>
-                    </div>
-                    <div class="dash-links">
-                        <a href="<?php 
-                            $redirects = [
-                                'stu' => "student/index.php",
-                                'dpc' => "department_project_coordinator/index.php",
-                                'hod' => "hod/index.php",
-                                'fpc' => "faculty_project_coordinator/index.php",
-                                'sup' => "supervisor/index.php",
-                                'admin' => "super_admin/index.php",
-                                'lib' => "library/index.php",
-                                'guest' => "library/guest_catalog.php"
-                            ];
-                            echo $redirects[$_SESSION['role']] ?? '#';
-                        ?>" class="btn-login" style="text-decoration: none; width: auto; padding: 15px 40px;">Enter Dashboard</a>
-                        <a href="?logout=1" class="btn-secondary">Logout</a>
-                    </div>
-                </div>
-            </div>
-        <?php else: ?>
             <div class="info-panel">
                 <h1>Smart Project Topic Validation</h1>
                 <p>Ensuring academic originality through advanced similarity detection and streamlined coordination.</p>
@@ -505,7 +480,6 @@ $is_logged_in = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true
                     </p>
                 </form>
             </div>
-        <?php endif; ?>
     </div>
 </body>
 </html>

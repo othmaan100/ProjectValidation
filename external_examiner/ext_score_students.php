@@ -26,8 +26,16 @@ if (!$panel) {
     exit();
 }
 
+include_once __DIR__ . '/../includes/session_lifecycle.php';
+$panel_open = sl_panel_is_open($conn, $panel_id);
+$panel_session = (string)($panel['session'] ?? '');
+
 // Handle Scoring
 $msg = '';
+if (!$panel_open) {
+    $msg = sl_panel_closed_message($panel_session);
+    $_POST = [];
+}
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_scores'])) {
     $scores = $_POST['scores']; // student_id => score
     $comments = $_POST['comments']; // student_id => comment
@@ -61,7 +69,7 @@ $stmt = $conn->prepare("
     FROM student_panel_assignments spa
     JOIN students s ON spa.student_id = s.id
     LEFT JOIN project_topics pt ON (s.id = pt.student_id AND pt.status = 'approved')
-    WHERE spa.panel_id = ?
+    WHERE spa.panel_id = ?" . ($panel_session !== '' ? " AND spa.academic_session = " . $conn->quote($panel_session) : '') . "
     ORDER BY s.name ASC
 ");
 $stmt->execute([$user_id, $panel_id, $user_id, $panel_id, $panel_id]);
@@ -112,7 +120,7 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
 
         <?php if ($msg): ?>
-            <div class="alert"><i class="fas fa-check-circle"></i> <?= $msg ?></div>
+            <div class="alert"><i class="fas fa-check-circle"></i> <?= htmlspecialchars($msg) ?></div>
         <?php endif; ?>
 
         <form method="POST">
@@ -136,12 +144,12 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <td class="topic-cell"><?= htmlspecialchars($stu['topic'] ?: 'No approved topic found') ?></td>
                                 <td>
                                     <input type="number" name="scores[<?= $stu['id'] ?>]" 
-                                           class="score-input" min="0" max="100" step="0.5"
+                                           class="score-input" min="0" max="100" step="0.5"<?= $panel_open ? '' : ' disabled' ?>
                                            value="<?= htmlspecialchars($stu['current_score'] ?? '') ?>" placeholder="--">
                                 </td>
                                 <td>
                                     <input type="text" name="comments[<?= $stu['id'] ?>]" 
-                                           class="comment-input" value="<?= htmlspecialchars($stu['current_comment'] ?? '') ?>"
+                                           class="comment-input"<?= $panel_open ? '' : ' disabled' ?> value="<?= htmlspecialchars($stu['current_comment'] ?? '') ?>"
                                            placeholder="Observations, strengths, weaknesses...">
                                 </td>
                             </tr>
@@ -149,9 +157,13 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </tbody>
                 </table>
                 <div style="padding: 30px; text-align: right; background: #f8fafc; border-top: 1px solid #f1f5f9;">
+                    <?php if ($panel_open): ?>
                     <button type="submit" name="save_scores" class="btn">
                         <i class="fas fa-save"></i> Save Assessment Results
                     </button>
+                    <?php else: ?>
+                    <span style="color: var(--text-muted);"><i class="fas fa-lock"></i> Closed session: scores are read-only.</span>
+                    <?php endif; ?>
                 </div>
             </div>
         </form>

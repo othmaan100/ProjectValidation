@@ -20,25 +20,26 @@ $dept_id = $user['department'];
 $dept_name = $user['department_name'] ?? "Unknown Department";
 $userName = $user['name'] ?? $user['username'];
 
-// Statistics
+// Statistics - active academic session only, so the dashboard starts fresh when the
+// Super Admin switches to a new session (earlier sessions' records are kept, not counted)
 // 1. Total Students in Department
-$stmt = $conn->prepare("SELECT COUNT(*) FROM students WHERE department = ?");
-$stmt->execute([$dept_id]);
+$stmt = $conn->prepare("SELECT COUNT(*) FROM students WHERE department = ? AND session = ?");
+$stmt->execute([$dept_id, $current_session]);
 $total_students = $stmt->fetchColumn();
 
 // 2. Count topics within this department (using join)
-$stmt = $conn->prepare("SELECT COUNT(*) FROM project_topics pt JOIN students s ON pt.student_id = s.id WHERE s.department = ?");
-$stmt->execute([$dept_id]);
+$stmt = $conn->prepare("SELECT COUNT(*) FROM project_topics pt JOIN students s ON pt.student_id = s.id WHERE s.department = ? AND s.session = ?");
+$stmt->execute([$dept_id, $current_session]);
 $total_topics = $stmt->fetchColumn();
 
 // 3. Pending topics in department
-$stmt = $conn->prepare("SELECT COUNT(*) FROM project_topics pt JOIN students s ON pt.student_id = s.id WHERE s.department = ? AND pt.status = 'pending'");
-$stmt->execute([$dept_id]);
+$stmt = $conn->prepare("SELECT COUNT(*) FROM project_topics pt JOIN students s ON pt.student_id = s.id WHERE s.department = ? AND s.session = ? AND pt.status = 'pending'");
+$stmt->execute([$dept_id, $current_session]);
 $pending_topics = $stmt->fetchColumn();
 
 // 4. Approved topics in department
-$stmt = $conn->prepare("SELECT COUNT(*) FROM project_topics pt JOIN students s ON pt.student_id = s.id WHERE s.department = ? AND pt.status = 'approved'");
-$stmt->execute([$dept_id]);
+$stmt = $conn->prepare("SELECT COUNT(*) FROM project_topics pt JOIN students s ON pt.student_id = s.id WHERE s.department = ? AND s.session = ? AND pt.status = 'approved'");
+$stmt->execute([$dept_id, $current_session]);
 $approved_topics = $stmt->fetchColumn();
 
 ?>
@@ -190,7 +191,7 @@ $approved_topics = $stmt->fetchColumn();
         <!-- Hero Section -->
         <div class="hero">
             <h1>Welcome back, <?php echo htmlspecialchars($userName); ?></h1>
-            <p>Departmental Project Coordinator | <strong><?php echo htmlspecialchars($dept_name); ?></strong></p>
+            <p>Departmental Project Coordinator | <strong><?php echo htmlspecialchars($dept_name); ?></strong> | Session <strong><?php echo htmlspecialchars($current_session); ?></strong></p>
         </div>
 
         <!-- Stats Grid -->

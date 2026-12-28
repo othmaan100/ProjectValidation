@@ -45,19 +45,20 @@ try {
         $stmt = $conn->prepare("
             SELECT 
                 (SELECT COUNT(*) FROM past_projects WHERE faculty_id = ?) + 
-                (SELECT COUNT(*) FROM project_topics pt JOIN students s ON pt.student_id = s.id WHERE s.faculty_id = ? AND pt.status = 'approved')
+                (SELECT COUNT(*) FROM project_topics pt JOIN students s ON pt.student_id = s.id JOIN departments d ON d.id = s.department WHERE d.faculty_id = ? AND pt.status = 'approved')
         ");
         $stmt->execute([$faculty_id, $faculty_id]);
         $totalTopics = $stmt->fetchColumn();
         
         // Count pending topics in this faculty
-        $stmt = $conn->prepare("SELECT COUNT(*) FROM project_topics pt JOIN students s ON pt.student_id = s.id WHERE s.faculty_id = ? AND pt.status = 'pending'");
-        $stmt->execute([$faculty_id]);
+        // Pending and approved: active academic session only, so the dashboard starts fresh each session
+        $stmt = $conn->prepare("SELECT COUNT(*) FROM project_topics pt JOIN students s ON pt.student_id = s.id JOIN departments d ON d.id = s.department WHERE d.faculty_id = ? AND s.session = ? AND pt.status = 'pending'");
+        $stmt->execute([$faculty_id, $current_session]);
         $pendingTopics = $stmt->fetchColumn();
         
         // Count approved topics in this faculty
-        $stmt = $conn->prepare("SELECT COUNT(*) FROM project_topics pt JOIN students s ON pt.student_id = s.id WHERE s.faculty_id = ? AND pt.status = 'approved'");
-        $stmt->execute([$faculty_id]);
+        $stmt = $conn->prepare("SELECT COUNT(*) FROM project_topics pt JOIN students s ON pt.student_id = s.id JOIN departments d ON d.id = s.department WHERE d.faculty_id = ? AND s.session = ? AND pt.status = 'approved'");
+        $stmt->execute([$faculty_id, $current_session]);
         $approvedTopics = $stmt->fetchColumn();
     } catch (PDOException $e) {
         $totalTopics = 0;
@@ -424,7 +425,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
     <div class="container">
         <!-- Header Section -->
         <div class="dashboard-header">
-            <p class="welcome-text">Welcome back, <strong><?php echo htmlspecialchars($userName); ?></strong>! (<?php echo htmlspecialchars($facultyName); ?>)</p>
+            <p class="welcome-text">Welcome back, <strong><?php echo htmlspecialchars($userName); ?></strong>! (<?php echo htmlspecialchars($facultyName); ?>) &middot; Session <strong><?php echo htmlspecialchars($current_session); ?></strong></p>
             <h1 class="dashboard-title"><i class="fas fa-user-tie"></i> Faculty Project Coordinator</h1>
             <p class="dashboard-subtitle">Manage and oversee all departmental project coordination activities</p>
         </div>

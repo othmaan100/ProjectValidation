@@ -10,6 +10,11 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'stu') {
 
 include_once __DIR__ . '/../includes/db.php';
 include_once __DIR__ . '/../includes/functions.php';
+include_once __DIR__ . '/../includes/topic_validation.php';
+include_once __DIR__ . '/../includes/session_lifecycle.php';
+
+// Topic limit set by the Super Admin in System Settings
+$max_topics = max(1, min(10, (int)($system_settings['max_proposals_per_student'] ?? 3)));
 
 $student_id = $_SESSION['user_id'];
 
@@ -22,6 +27,9 @@ if (!$student) {
     header("Location: stu_login.php");
     exit();
 }
+
+// Students of a closed session can no longer submit topics
+sl_block_closed_student($conn, $student_id);
 
 // Check submission schedule
 $dept_id = $student['department'];
@@ -45,9 +53,7 @@ if ($override) {
     $deadline_info = "Individual Extension: " . date('M d, Y H:i', $start_time) . " to " . date('M d, Y H:i', $end_time);
 } else {
     // 2. Fallback to departmental schedule
-    $stmt = $conn->prepare("SELECT * FROM submission_schedules WHERE department_id = ? AND is_active = 1");
-    $stmt->execute([$dept_id]);
-    $schedule = $stmt->fetch();
+    $schedule = sl_schedule_fetch($conn, 'submission_schedules', $dept_id, $student['session'], true);
 
     if ($schedule) {
         $start_time = strtotime($schedule['submission_start']);
@@ -68,7 +74,12 @@ $stmt = $conn->prepare("SELECT COUNT(*) FROM project_topics WHERE student_id = ?
 $stmt->execute([$student_id]);
 $submitted_count = $stmt->fetchColumn();
 
-if ($submitted_count >= 3) {
+// A student whose topic has been approved has nothing left to propose
+$stmt = $conn->prepare("SELECT COUNT(*) FROM project_topics WHERE student_id = ? AND status = 'approved'");
+$stmt->execute([$student_id]);
+$has_approved = $stmt->fetchColumn() > 0;
+
+if ($submitted_count >= $max_topics || $has_approved) {
     header("Location: stu_dashboard.php");
     exit();
 }
@@ -81,16 +92,22 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['submit_topics'])) {
     if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
         $error = "Session expired. Please refresh and try again.";
     } else {
-        $topic1 = trim($_POST['topic1'] ?? '');
-    $topic2 = trim($_POST['topic2'] ?? '');
-    $topic3 = trim($_POST['topic3'] ?? '');
+        $new_topics = [];
+        for ($i = 1; $i <= $max_topics; $i++) {
+            $t = trim(preg_replace('/\s+/', ' ', (string)($_POST['topic' . $i] ?? '')));
+            if ($t !== '') $new_topics[] = $t;
+        }
 
-    $new_topics = array_filter([$topic1, $topic2, $topic3]);
-    
-    if (empty($new_topics)) {
+    if (!$can_submit) {
+        $error = "The topic submission window is closed.";
+    } elseif (empty($new_topics)) {
         $error = "Please provide at least one project topic.";
-    } elseif ($submitted_count + count($new_topics) > 3) {
-        $error = "You can only submit up to 3 topics in total. You have already submitted $submitted_count.";
+    } elseif ($submitted_count + count($new_topics) > $max_topics) {
+        $error = "You can only submit up to $max_topics topics in total. You have already submitted $submitted_count.";
+    } elseif (array_filter($new_topics, fn($t) => mb_strlen($t) < 10 || mb_strlen($t) > 500)) {
+        $error = "Each topic must be between 10 and 500 characters long.";
+    } elseif (count(array_unique(array_map('tv_text_hash', $new_topics))) < count($new_topics)) {
+        $error = "You entered the same topic more than once.";
     } else {
         try {
             $conn->beginTransaction();
@@ -119,40 +136,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         echo json_encode(['status' => 'error', 'message' => 'Invalid CSRF token']);
         exit();
     }
-    $topic = trim($_POST['topic'] ?? '');
-    
-    if (empty($topic)) {
-        echo json_encode(['status' => 'clear']);
-        exit();
-    }
-
-    $cleanInput = strtolower(trim(preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $topic)));
-    $common = ['the', 'a', 'an', 'of', 'for', 'in', 'on', 'at', 'to', 'using', 'based', 'study', 'design', 'implementation', 'system'];
-    $cleanInput = preg_replace('/\b(' . implode('|', $common) . ')\b/i', '', $cleanInput);
-
-    $matches = [];
-    
-    // Check Past Projects
-    $stmt = $conn->prepare("SELECT topic FROM past_projects");
-    $stmt->execute();
-    while ($row = $stmt->fetch()) {
-        similar_text($cleanInput, strtolower($row['topic']), $perc);
-        if ($perc > 75) $matches[] = ["topic" => $row['topic'], "source" => "Past Project"];
-    }
-    
-    // Check Current Topics
-    $stmt = $conn->prepare("SELECT topic FROM project_topics");
-    $stmt->execute();
-    while ($row = $stmt->fetch()) {
-        similar_text($cleanInput, strtolower($row['topic']), $perc);
-        if ($perc > 75) $matches[] = ["topic" => $row['topic'], "source" => "Other Student Submission"];
-    }
-
-    if (!empty($matches)) {
-        echo json_encode(['status' => 'match', 'matches' => array_slice($matches, 0, 2)]);
-    } else {
-        echo json_encode(['status' => 'clear']);
-    }
+    // Free word matching only (no paid AI call from student pages), against approved topics
+    // of the student's department and the faculty's past-project archive.
+    echo json_encode(tv_student_check($conn, (int)$student_id, $_POST['topic'] ?? ''));
     exit();
 }
 ?>
@@ -213,14 +199,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             <p>Enter your proposed project titles below for review and approval.</p>
 
             <?php if ($error): ?>
-                <div class="alert alert-danger"><?= $error ?></div>
+                <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
             <?php endif; ?>
 
             <div class="limit-info" style="<?= !$can_submit ? 'background: #ffebee; color: #c62828;' : '' ?>">
                 <i class="fas <?= $can_submit ? 'fa-info-circle' : 'fa-clock' ?>"></i>
                 <div>
-                    <div>Total limit: 3 topics. Currently submitted: <strong><?= $submitted_count ?></strong></div>
-                    <div style="font-size: 11px; margin-top: 4px; font-weight: 600; opacity: 0.8;"><?= $deadline_info ?></div>
+                    <div>Total limit: <?= $max_topics ?> topics. Currently submitted: <strong><?= $submitted_count ?></strong></div>
+                    <div style="font-size: 11px; margin-top: 4px; font-weight: 600; opacity: 0.8;"><?= htmlspecialchars($deadline_info) ?></div>
                 </div>
             </div>
 
@@ -232,7 +218,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
             <form method="POST">
                 <?php echo csrf_field(); ?>
-                <?php for ($i = 1; $i <= (3 - $submitted_count); $i++): ?>
+                <?php for ($i = 1; $i <= ($max_topics - $submitted_count); $i++): ?>
                     <div class="form-group" style="<?= !$can_submit ? 'opacity: 0.6;' : '' ?>">
                         <label>Proposed Topic #<?= $submitted_count + $i ?></label>
                         <textarea name="topic<?= $i ?>" class="textarea-styled topic-input" placeholder="<?= $can_submit ? 'Enter topic title...' : 'Submissions closed' ?>" <?= !$can_submit ? 'disabled' : '' ?> onblur="checkSimilarity(this)"></textarea>
@@ -276,12 +262,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 const result = await response.json();
 
                 if (result.status === 'match') {
-                    let html = '<strong>⚠️ Similarity Alert:</strong> Similar projects found:<br>';
+                    warningBox.replaceChildren();
+                    const head = document.createElement('strong');
+                    head.textContent = '⚠️ Similarity Alert: similar projects already exist:';
+                    warningBox.appendChild(head);
                     result.matches.forEach(m => {
-                        html += `• "${m.topic}" (${m.source})<br>`;
+                        const line = document.createElement('div');
+                        line.textContent = '• "' + m.topic + '" (' + m.source + ')';
+                        warningBox.appendChild(line);
                     });
-                    html += '<em>Suggest modifying your topic to ensure uniqueness.</em>';
-                    warningBox.innerHTML = html;
+                    const tip = document.createElement('em');
+                    tip.textContent = 'Your topic must be new: change it so it is clearly a different project.';
+                    warningBox.appendChild(tip);
                     warningBox.style.display = 'block';
                 } else {
                     warningBox.style.display = 'none';

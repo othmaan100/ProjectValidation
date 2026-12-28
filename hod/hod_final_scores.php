@@ -1,6 +1,10 @@
 <?php
 include_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/session_lifecycle.php';
+// Defense scores count only from panels of the student's own session (a carried-over student's
+// earlier scores are kept but not mixed in). Empty until the Database Upgrade has been run.
+$pv_panel_cond = sl_panel_result_cond($conn);
 
 // Authentication check
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'hod') {
@@ -42,7 +46,7 @@ $query = "
         ) as total_grand_score
     FROM students s
     LEFT JOIN defense_scores ds ON s.id = ds.student_id
-    LEFT JOIN defense_panels dp ON ds.panel_id = dp.id
+    LEFT JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
     LEFT JOIN supervisor_assessments sa ON s.id = sa.student_id AND sa.academic_session = ?
     WHERE s.department = ? AND s.session = ?
     GROUP BY s.id

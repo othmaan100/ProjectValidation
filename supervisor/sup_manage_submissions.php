@@ -9,6 +9,8 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'sup') {
 }
 
 $supervisor_id = $_SESSION['user_id'];
+// Current-session students by default; ?view=previous lists closed sessions, read-only
+$view_previous = ($_GET['view'] ?? '') === 'previous';
 $message = '';
 $status = '';
 
@@ -19,6 +21,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $feedback = trim($_POST['feedback'] ?? '');
 
     try {
+        // The topic must belong to a current-session student actively supervised by this supervisor
+        $own = $conn->prepare("SELECT s.session FROM project_topics pt JOIN supervision sv ON sv.student_id = pt.student_id AND sv.supervisor_id = ? AND sv.status = 'active' JOIN students s ON s.id = pt.student_id WHERE pt.id = ?");
+        $own->execute([$supervisor_id, $topic_id]);
+        $own_session = $own->fetchColumn();
+        if ($own_session === false) {
+            throw new Exception("Access denied: this student is not assigned to you.");
+        }
+        if ((string)$own_session !== (string)$current_session) {
+            throw new Exception("This student belongs to the closed " . $own_session . " session; their submissions can no longer be changed.");
+        }
         if ($action === 'approve_report') {
             $stmt = $conn->prepare("UPDATE project_topics SET report_status = 'approved', report_feedback = NULL WHERE id = ?");
             $stmt->execute([$topic_id]);
@@ -63,6 +75,7 @@ $query = "
         s.id as student_id,
         s.name as student_name, 
         s.reg_no, 
+        s.session AS student_session,
         pt.id as topic_id,
         pt.topic, 
         pt.pdf_path, 
@@ -74,13 +87,13 @@ $query = "
     FROM students s
     JOIN supervision sv ON s.id = sv.student_id
     JOIN project_topics pt ON s.id = pt.student_id AND pt.status = 'approved'
-    WHERE sv.supervisor_id = ? AND sv.status = 'active'
+    WHERE sv.supervisor_id = ? AND sv.status = 'active' AND s.session " . ($view_previous ? '<>' : '=') . " ?
     ORDER BY 
         (pt.report_status = 'pending' OR pt.source_code_status = 'pending') DESC,
         s.name ASC
 ";
 $stmt = $conn->prepare($query);
-$stmt->execute([$supervisor_id]);
+$stmt->execute([$supervisor_id, $current_session]);
 $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Metrics
@@ -434,6 +447,7 @@ foreach ($submissions as $sub) {
             border-color: var(--primary);
             background: #fff;
         }
+        .readonly-view .action-row, .readonly-view .action-cell form { display: none; }
     </style>
 </head>
 <body>
@@ -445,13 +459,23 @@ foreach ($submissions as $sub) {
                 <h1><i class="fas fa-file-circle-check"></i> Manage Project Submissions</h1>
                 <p>Review and validate both final PDF project reports and uploaded source code ZIP archives for your assigned students.</p>
             </div>
-            <a href="index.php" class="btn btn-outline"><i class="fas fa-house"></i> Dashboard</a>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <?php if ($view_previous): ?>
+                    <a href="sup_manage_submissions.php" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Current session</a>
+                <?php else: ?>
+                    <a href="sup_manage_submissions.php?view=previous" class="btn btn-outline"><i class="fas fa-clock-rotate-left"></i> Previous sessions</a>
+                <?php endif; ?>
+                <a href="index.php" class="btn btn-outline"><i class="fas fa-house"></i> Dashboard</a>
+            </div>
         </div>
+        <?php if ($view_previous): ?>
+            <div class="alert alert-error"><i class="fas fa-lock"></i> Students of closed sessions (any session other than <?= htmlspecialchars($current_session) ?>). Read-only: submissions can be viewed but not approved or rejected.</div>
+        <?php endif; ?>
 
         <?php if ($message): ?>
             <div class="alert alert-<?= $status ?>">
                 <i class="fas fa-<?= $status === 'success' ? 'circle-check' : 'triangle-exclamation' ?>"></i>
-                <?= $message ?>
+                <?= htmlspecialchars($message) ?>
             </div>
         <?php endif; ?>
 
@@ -495,7 +519,7 @@ foreach ($submissions as $sub) {
 
             <?php if (count($submissions) > 0): ?>
                 <div class="table-responsive">
-                    <table id="subTable">
+                    <table id="subTable" class="<?= $view_previous ? 'readonly-view' : '' ?>">
                         <thead>
                             <tr>
                                 <th>Student</th>
@@ -514,7 +538,7 @@ foreach ($submissions as $sub) {
                                     <td>
                                         <div class="student-cell">
                                             <span class="student-name"><?= htmlspecialchars($sub['student_name']) ?></span>
-                                            <span class="student-reg"><?= htmlspecialchars($sub['reg_no']) ?></span>
+                                            <span class="student-reg"><?= htmlspecialchars($sub['reg_no']) ?><?= $view_previous ? ' &middot; ' . htmlspecialchars($sub['student_session']) : '' ?></span>
                                         </div>
                                     </td>
                                     <td>
