@@ -11,7 +11,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
         $error_message = "Session expired or invalid request. Please refresh and try again.";
     } else {
         $input_username = trim($_POST['username']);
-        $input_password = trim($_POST['password']);
+        // Passwords are checked exactly as typed; the trimmed form is also accepted for older
+        // passwords. (Trimming alone locked out anyone whose password starts or ends with a space.)
+        $raw_password = (string)($_POST['password'] ?? '');
+        $input_password = trim($raw_password);
         $blocked_for = pv_login_blocked_for($input_username);
 
         if (empty($input_username) || empty($input_password)) {
@@ -24,7 +27,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
                 $stmt->execute([$input_username]);
                 $user = $stmt->fetch(PDO::FETCH_ASSOC);
                 
-                if ($user && password_verify($input_password, $user['password'])) {
+                $password_ok = false;
+                if ($user && password_verify($raw_password, $user['password'])) {
+                    $password_ok = true;
+                    $input_password = $raw_password;
+                } elseif ($user && $raw_password !== $input_password && password_verify($input_password, $user['password'])) {
+                    $password_ok = true;
+                }
+                if ($password_ok) {
                     // Anything that identifies the account is a guessable password for it.
                     $identifiers = [$user['username']];
                     $must_change = false;

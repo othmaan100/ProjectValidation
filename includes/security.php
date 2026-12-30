@@ -311,6 +311,9 @@ if (!function_exists('pv_new_password_problem')) {
         if ($new !== $confirm) {
             return 'The new passwords do not match.';
         }
+        if ($new !== trim($new)) {
+            return 'The new password must not start or end with a space.';
+        }
         if (strlen($new) < 8) {
             return 'The new password must be at least 8 characters long.';
         }
