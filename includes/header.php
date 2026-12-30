@@ -447,6 +447,9 @@ $pv_role_label = $pv_role_labels[$_SESSION['role'] ?? ''] ?? strtoupper((string)
                     <a href="<?= PROJECT_ROOT ?>super_admin/sa_db_upgrade.php" class="<?= isActive('sa_db_upgrade.php', $current_page) ?>">
                         <i class="fa-solid fa-database"></i> Database Upgrade
                     </a>
+                    <a href="<?= PROJECT_ROOT ?>super_admin/sa_backup.php" class="<?= isActive('sa_backup.php', $current_page) ?>">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Backup &amp; Export
+                    </a>
                 <?php elseif ($_SESSION['role'] === 'lib'): ?>
                     <a href="<?= PROJECT_ROOT ?>library/lib_manage_projects.php" class="<?= isActive('lib_manage_projects.php', $current_page) ?>">
                         <i class="fa-solid fa-box-archive"></i> Repository
