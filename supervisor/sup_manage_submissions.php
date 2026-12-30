@@ -457,7 +457,7 @@ foreach ($submissions as $sub) {
         <div class="header">
             <div>
                 <h1><i class="fas fa-file-circle-check"></i> Manage Project Submissions</h1>
-                <p>Review and validate both final PDF project reports and uploaded source code ZIP archives for your assigned students.</p>
+                <p>Review and validate both final PDF project reports and source code links for your assigned students.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <?php if ($view_previous): ?>
@@ -525,7 +525,7 @@ foreach ($submissions as $sub) {
                                 <th>Student</th>
                                 <th>Project Topic</th>
                                 <th>Report (PDF)</th>
-                                <th>Source Code (ZIP)</th>
+                                <th>Source Code</th>
                                 <th style="text-align: right;">Validation Actions</th>
                             </tr>
                         </thead>
@@ -573,9 +573,7 @@ foreach ($submissions as $sub) {
                                     <td>
                                         <div class="sub-block">
                                             <?php if (!empty($sub['source_code_path'])): ?>
-                                                <a href="<?= pv_file_url($sub['source_code_path']) ?>" download class="file-link file-link-zip">
-                                                    <i class="fas fa-file-zipper"></i> Download ZIP
-                                                </a>
+                                                <?= pv_source_code_html($sub['source_code_path'], 'file-link file-link-zip') ?>
                                             <?php else: ?>
                                                 <span style="color: var(--text-muted); font-size: 13px; font-style: italic;">Not uploaded</span>
                                             <?php endif; ?>
@@ -706,9 +704,9 @@ foreach ($submissions as $sub) {
                 document.getElementById('feedbackText').placeholder = 'Explain why the PDF report is being rejected and what the student needs to revise...';
             } else {
                 document.getElementById('modalTitle').innerHTML = '<i class="fas fa-file-zipper"></i> Reject Source Code';
-                document.getElementById('submissionTypeLabel').innerText = 'Source Code (ZIP)';
+                document.getElementById('submissionTypeLabel').innerText = 'Source Code';
                 document.getElementById('modalAction').value = 'reject_code';
-                document.getElementById('feedbackText').placeholder = 'Explain why the source code ZIP is incomplete, defective, or rejected...';
+                document.getElementById('feedbackText').placeholder = 'Explain why the source code is incomplete, defective, inaccessible, or rejected...';
             }
 
             document.getElementById('rejectModal').style.display = 'flex';

@@ -75,8 +75,10 @@ if (sl_student_is_closed($conn, $student_id)) {
     $deadline_info = sl_closed_message($conn, $student_id);
 }
 
-// Handle file uploads (Report PDF and/or Source Code ZIP)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || isset($_FILES['source_code_file']))) {
+// Handle submissions: Report PDF upload and/or source code link
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || isset($_POST['source_code_link']))) {
+    $report_locked_now = (($approved_topic['report_status'] ?? '') === 'approved');
+    $code_locked_now = (($approved_topic['source_code_status'] ?? '') === 'approved');
     if (!$can_submit) {
         $message = "Report submission window is currently closed.";
         $status = "error";
@@ -86,14 +88,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
     } else {
         $uploaded_items = [];
         $errors = [];
+        $max_mb = PV_REPORT_MAX_MB;
 
         // 1. Process Report PDF
-        if (isset($_FILES['report_file']) && $_FILES['report_file']['error'] === UPLOAD_ERR_OK) {
+        $report_error = $_FILES['report_file']['error'] ?? UPLOAD_ERR_NO_FILE;
+        if ($report_error === UPLOAD_ERR_INI_SIZE || $report_error === UPLOAD_ERR_FORM_SIZE) {
+            $errors[] = "Project Report is larger than {$max_mb}MB. Please compress the PDF and try again.";
+        } elseif ($report_error === UPLOAD_ERR_OK && $report_locked_now) {
+            $errors[] = "Your report has already been approved and can no longer be replaced.";
+        } elseif ($report_error === UPLOAD_ERR_OK) {
             $report_ext = strtolower(pathinfo($_FILES['report_file']['name'], PATHINFO_EXTENSION));
             if ($report_ext !== 'pdf') {
                 $errors[] = "Project Report must be a PDF document.";
-            } elseif ($_FILES['report_file']['size'] > 25 * 1024 * 1024) {
-                $errors[] = "Project Report size exceeds 25MB limit.";
+            } elseif ($_FILES['report_file']['size'] > $max_mb * 1024 * 1024) {
+                $errors[] = "Project Report is larger than {$max_mb}MB. Please compress the PDF and try again.";
             } else {
                 $report_dir = __DIR__ . '/../assets/uploads/student_reports/';
                 if (!is_dir($report_dir)) {
@@ -121,53 +129,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
             }
         }
 
-        // 2. Process Source Code ZIP
-        if (isset($_FILES['source_code_file']) && $_FILES['source_code_file']['error'] === UPLOAD_ERR_OK) {
-            $code_ext = strtolower(pathinfo($_FILES['source_code_file']['name'], PATHINFO_EXTENSION));
-            if ($code_ext !== 'zip') {
-                $errors[] = "Source Code file must be a ZIP archive (.zip).";
-            } elseif ($_FILES['source_code_file']['size'] > 50 * 1024 * 1024) {
-                $errors[] = "Source Code ZIP file size exceeds 50MB limit.";
+        // 2. Process the source code link (GitHub, GitLab, Google Drive, ...): nothing is stored on the server
+        $raw_link = trim((string)($_POST['source_code_link'] ?? ''));
+        $old_code = (string)($approved_topic['source_code_path'] ?? '');
+        if ($raw_link !== '' && $raw_link !== $old_code) {
+            $link = pv_clean_code_link($raw_link);
+            if ($code_locked_now) {
+                $errors[] = "Your source code has already been approved and can no longer be changed.";
+            } elseif ($link === null) {
+                $errors[] = "Source code link must be a full web address starting with https:// (for example a GitHub or Google Drive link), up to 255 characters.";
             } else {
-                $code_dir = __DIR__ . '/../assets/uploads/student_source_code/';
-                if (!is_dir($code_dir)) {
-                    mkdir($code_dir, 0755, true);
+                $update_stmt = $conn->prepare("UPDATE project_topics SET source_code_path = ?, source_code_status = 'pending', source_code_feedback = NULL WHERE id = ?");
+                $update_stmt->execute([$link, $approved_topic['id']]);
+                $approved_topic['source_code_path'] = $link;
+                $approved_topic['source_code_status'] = 'pending';
+                // A ZIP uploaded before links were introduced is no longer needed: free its space
+                if (strpos($old_code, 'assets/uploads/student_source_code/') === 0 && is_file(__DIR__ . '/../' . $old_code)) {
+                    @unlink(__DIR__ . '/../' . $old_code);
                 }
-
-                $new_code_name = 'source_code_' . $approved_topic['id'] . '_' . time() . '.zip';
-                $code_target_path = $code_dir . $new_code_name;
-                $code_db_path = 'assets/uploads/student_source_code/' . $new_code_name;
-
-                if (move_uploaded_file($_FILES['source_code_file']['tmp_name'], $code_target_path)) {
-                    $old_file = (string)($approved_topic['source_code_path'] ?? '');
-                    $update_stmt = $conn->prepare("UPDATE project_topics SET source_code_path = ?, source_code_status = 'pending', source_code_feedback = NULL WHERE id = ?");
-                    $update_stmt->execute([$code_db_path, $approved_topic['id']]);
-                    $approved_topic['source_code_path'] = $code_db_path;
-                    // Remove the file this upload replaced (it is no longer referenced anywhere)
-                    if (strpos($old_file, 'assets/uploads/student_source_code/') === 0 && is_file(__DIR__ . '/../' . $old_file)) {
-                        @unlink(__DIR__ . '/../' . $old_file);
-                    }
-                    $approved_topic['source_code_status'] = 'pending';
-                    $uploaded_items[] = "Source Code (ZIP)";
-                } else {
-                    $errors[] = "Failed to save the uploaded source code ZIP file.";
-                }
+                $uploaded_items[] = "Source Code link";
             }
         }
 
         if (!empty($errors)) {
-            $message = implode("<br>", $errors);
+            $message = implode("<br>", array_map('htmlspecialchars', $errors));
             $status = "error";
         } elseif (!empty($uploaded_items)) {
-            $message = "Successfully uploaded: " . implode(" and ", $uploaded_items) . ". Your supervisor has been notified for validation.";
+            $message = "Successfully submitted: " . implode(" and ", $uploaded_items) . ". Your supervisor has been notified for validation.";
             $status = "success";
         } else {
-            $message = "Please select at least one file to upload (PDF Report or Source Code ZIP).";
+            $message = "Please choose a PDF report to upload or enter a new source code link.";
             $status = "error";
         }
     }
 }
-
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -483,7 +478,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
         <div class="card">
             <div class="header-title">
                 <h1><i class="fas fa-cloud-arrow-up" style="color: var(--primary);"></i> Project Final Submissions</h1>
-                <p>Upload your Final Project Report (PDF) and Complete Source Code (ZIP) for supervisor review and validation.</p>
+                <p>Upload your Final Project Report (PDF, max <?= PV_REPORT_MAX_MB ?>MB) and share a link to your complete source code for supervisor review and validation.</p>
             </div>
 
             <?php if ($message): ?>
@@ -560,7 +555,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                 <!-- 2. Source Code Status -->
                 <div class="submission-status-card">
                     <div class="status-header">
-                        <h4><i class="fas fa-file-zipper" style="color: #7c3aed;"></i> Source Code (ZIP)</h4>
+                        <h4><i class="fas fa-code" style="color: #7c3aed;"></i> Source Code (Link)</h4>
                         <?php 
                             $cs = $approved_topic['source_code_status'] ?? 'not_submitted';
                             if (empty($approved_topic['source_code_path'])) $cs = 'not_submitted';
@@ -573,12 +568,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                     </div>
                     <?php if (!empty($approved_topic['source_code_path'])): ?>
                         <div>
-                            <a href="<?= pv_file_url($approved_topic['source_code_path']) ?>" download class="file-preview-link">
-                                <i class="fas fa-download"></i> Download Submitted ZIP
-                            </a>
+                            <?= pv_source_code_html($approved_topic['source_code_path'], 'file-preview-link') ?>
                         </div>
                     <?php else: ?>
-                        <div style="font-size: 13px; color: var(--text-muted); font-style: italic;">No source code ZIP uploaded yet.</div>
+                        <div style="font-size: 13px; color: var(--text-muted); font-style: italic;">No source code link submitted yet.</div>
                     <?php endif; ?>
 
                     <?php if ($cs === 'rejected' && !empty($approved_topic['source_code_feedback'])): ?>
@@ -607,7 +600,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                     
                     <div class="upload-section-title">
                         <i class="fas fa-arrow-up-from-bracket" style="color: var(--primary);"></i>
-                        <span>Upload or Replace Files</span>
+                        <span>Upload Report / Submit Source Code Link</span>
                     </div>
 
                     <div class="upload-grid">
@@ -617,20 +610,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                              style="<?= (!$can_submit || $report_locked) ? 'cursor: not-allowed; opacity: 0.6;' : '' ?>">
                             <i class="fas fa-file-pdf main-icon" style="color: #dc2626;"></i>
                             <h4>Project Report (.PDF)</h4>
-                            <p><?= $report_locked ? 'Report already approved (Locked)' : ($can_submit ? 'Click to select PDF file (Max 25MB)' : 'Submissions Closed') ?></p>
+                            <p><?= $report_locked ? 'Report already approved (Locked)' : ($can_submit ? 'Click to select PDF file (Max ' . PV_REPORT_MAX_MB . 'MB)' : 'Submissions Closed') ?></p>
                             <div class="file-selected-name" id="pdfFileName"></div>
                             <input type="file" name="report_file" id="report_file" class="file-input-hidden" accept=".pdf" onchange="handlePdfSelect(this)" <?= (!$can_submit || $report_locked) ? 'disabled' : '' ?>>
                         </div>
 
-                        <!-- Source Code ZIP Upload Box -->
-                        <div class="upload-box" id="zipUploadBox" 
-                             <?= ($can_submit && !$code_locked) ? 'onclick="document.getElementById(\'source_code_file\').click()"' : '' ?>
-                             style="<?= (!$can_submit || $code_locked) ? 'cursor: not-allowed; opacity: 0.6;' : '' ?>">
-                            <i class="fas fa-file-zipper main-icon" style="color: #7c3aed;"></i>
-                            <h4>Source Code (.ZIP)</h4>
-                            <p><?= $code_locked ? 'Code already approved (Locked)' : ($can_submit ? 'Click to select ZIP archive (Max 50MB)' : 'Submissions Closed') ?></p>
-                            <div class="file-selected-name" id="zipFileName"></div>
-                            <input type="file" name="source_code_file" id="source_code_file" class="file-input-hidden" accept=".zip,application/zip,application/x-zip-compressed" onchange="handleZipSelect(this)" <?= (!$can_submit || $code_locked) ? 'disabled' : '' ?>>
+                        <!-- Source Code Link Box (no files are stored on the server) -->
+                        <?php $current_link = pv_is_code_link($approved_topic['source_code_path'] ?? '') ? (string)$approved_topic['source_code_path'] : ''; ?>
+                        <div class="upload-box" id="linkBox" style="cursor: default;<?= (!$can_submit || $code_locked) ? ' opacity: 0.6;' : '' ?>">
+                            <i class="fas fa-code main-icon" style="color: #7c3aed;"></i>
+                            <h4>Source Code (Link)</h4>
+                            <p><?= $code_locked ? 'Code already approved (Locked)' : ($can_submit ? 'Paste a link to your GitHub, GitLab or Google Drive folder' : 'Submissions Closed') ?></p>
+                            <input type="url" name="source_code_link" id="source_code_link" maxlength="255"
+                                   placeholder="https://github.com/your-name/your-project"
+                                   value="<?= htmlspecialchars($current_link) ?>" data-original="<?= htmlspecialchars($current_link) ?>"
+                                   oninput="handleLinkInput(this)"
+                                   style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; margin-top: 8px;"
+                                   <?= (!$can_submit || $code_locked) ? 'disabled' : '' ?>>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">Make sure the link opens without asking your supervisor for permission (public repository, or "Anyone with the link can view").</div>
                         </div>
                     </div>
 
@@ -649,12 +646,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
 
     <script>
         let hasPdf = false;
-        let hasZip = false;
+        let hasLink = false;
 
         function checkSubmitButton() {
             const submitBtn = document.getElementById('submitBtn');
             if (submitBtn) {
-                submitBtn.disabled = !(hasPdf || hasZip);
+                submitBtn.disabled = !(hasPdf || hasLink);
             }
         }
 
@@ -672,8 +669,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                     display.innerText = '';
                     box.classList.remove('active-file');
                     hasPdf = false;
-                } else if (file.size > 25 * 1024 * 1024) {
-                    alert('File size exceeds 25MB limit.');
+                } else if (file.size > <?= PV_REPORT_MAX_MB ?> * 1024 * 1024) {
+                    alert('File size exceeds <?= PV_REPORT_MAX_MB ?>MB limit. Please compress the PDF (for example, Word: Save As PDF > Minimum size) and try again.');
                     input.value = '';
                     display.innerText = '';
                     box.classList.remove('active-file');
@@ -691,36 +688,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
             checkSubmitButton();
         }
 
-        function handleZipSelect(input) {
-            const display = document.getElementById('zipFileName');
-            const box = document.getElementById('zipUploadBox');
-
-            if (input.files && input.files[0]) {
-                const file = input.files[0];
-                const ext = file.name.split('.').pop().toLowerCase();
-
-                if (ext !== 'zip') {
-                    alert('Invalid file format. Please select a ZIP archive (.zip).');
-                    input.value = '';
-                    display.innerText = '';
-                    box.classList.remove('active-file');
-                    hasZip = false;
-                } else if (file.size > 50 * 1024 * 1024) {
-                    alert('ZIP file size exceeds 50MB limit.');
-                    input.value = '';
-                    display.innerText = '';
-                    box.classList.remove('active-file');
-                    hasZip = false;
-                } else {
-                    display.innerText = 'Selected: ' + file.name + ' (' + (file.size / (1024*1024)).toFixed(2) + ' MB)';
-                    box.classList.add('active-file');
-                    hasZip = true;
-                }
-            } else {
-                display.innerText = '';
-                box.classList.remove('active-file');
-                hasZip = false;
-            }
+        function handleLinkInput(input) {
+            const value = input.value.trim();
+            hasLink = value !== '' && value !== (input.dataset.original || '');
+            document.getElementById('linkBox').classList.toggle('active-file', hasLink);
             checkSubmitButton();
         }
     </script>

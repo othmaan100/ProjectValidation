@@ -177,7 +177,7 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <th>Student</th>
                             <th>Topic & Supervisor</th>
                             <th>Report (PDF)</th>
-                            <th>Source Code (ZIP)</th>
+                            <th>Source Code</th>
                             <th style="text-align: right;">Actions</th>
                         </tr>
                     </thead>
@@ -210,11 +210,9 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <?= str_replace('_', ' ', ucfirst($rs)) ?>
                                     </span>
                                 </td>
-                                <td data-label="Source Code (ZIP)">
+                                <td data-label="Source Code">
                                     <?php if ($sub['source_code_path']): ?>
-                                        <a href="<?= pv_file_url($sub['source_code_path']) ?>" download class="file-link" style="color: #7c3aed; font-weight: 700; text-decoration: none; display: block; margin-bottom: 5px;">
-                                            <i class="fas fa-file-zipper"></i> Download ZIP
-                                        </a>
+                                        <?= pv_source_code_html($sub['source_code_path'], 'file-link', 'color: #7c3aed; font-weight: 700; text-decoration: none; display: block; margin-bottom: 5px;') ?>
                                     <?php else: ?>
                                         <span style="color: var(--text-muted); font-style: italic; display: block; margin-bottom: 5px;">Not uploaded</span>
                                     <?php endif; ?>

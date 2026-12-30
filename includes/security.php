@@ -344,6 +344,51 @@ if (!function_exists('pv_file_url')) {
     }
 }
 
+if (!function_exists('pv_source_code_html')) {
+    /** Largest accepted project report PDF, in megabytes. */
+    define('PV_REPORT_MAX_MB', 10);
+
+    /** True if a source_code_path value is a link (students now submit a link, not a ZIP). */
+    function pv_is_code_link($value)
+    {
+        return (bool)preg_match('#^https?://#i', (string)$value);
+    }
+
+    /** Clean up a submitted source-code link; returns the link, or null if it is not a valid http(s) address. */
+    function pv_clean_code_link($url)
+    {
+        $url = trim((string)$url);
+        if ($url === '' || strlen($url) > 255 || !preg_match('#^https?://#i', $url) || preg_match('/[\s"\'<>\\\\`{}|^]/', $url)) {
+            return null;
+        }
+        if (filter_var($url, FILTER_VALIDATE_URL) === false || !parse_url($url, PHP_URL_HOST)) {
+            return null;
+        }
+        return $url;
+    }
+
+    /**
+     * HTML for a student's source code: an "Open link" for a submitted link, a download for a ZIP
+     * uploaded before links were introduced, or a note if that old ZIP has been removed from the server.
+     */
+    function pv_source_code_html($path, $class = '', $style = '')
+    {
+        $path = (string)$path;
+        $attr = ($class !== '' ? ' class="' . htmlspecialchars($class, ENT_QUOTES, 'UTF-8') . '"' : '')
+              . ($style !== '' ? ' style="' . htmlspecialchars($style, ENT_QUOTES, 'UTF-8') . '"' : '');
+        if (pv_is_code_link($path)) {
+            $host = (string)parse_url($path, PHP_URL_HOST);
+            return '<a href="' . htmlspecialchars($path, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener noreferrer nofollow"' . $attr
+                 . ' title="' . htmlspecialchars($path, ENT_QUOTES, 'UTF-8') . '"><i class="fas fa-link"></i> Open source code'
+                 . ($host !== '' ? ' <small>(' . htmlspecialchars(preg_replace('/^www\./i', '', $host), ENT_QUOTES, 'UTF-8') . ')</small>' : '') . '</a>';
+        }
+        if (is_file(dirname(__DIR__) . '/' . ltrim($path, '/'))) {
+            return '<a href="' . pv_file_url($path) . '" download' . $attr . '><i class="fas fa-file-zipper"></i> Download ZIP (old upload)</a>';
+        }
+        return '<span style="color: #64748b; font-size: 13px; font-style: italic;"><i class="fas fa-box-archive"></i> Old ZIP upload (removed from server)</span>';
+    }
+}
+
 if (!function_exists('pv_random_code')) {
     /** Random code from a cryptographically secure source, without look-alike characters. */
     function pv_random_code($length = 8)
