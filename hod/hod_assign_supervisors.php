@@ -265,7 +265,7 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
         .container { padding: 0 !important; }
         .header-card { background: var(--glass); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
         .header-card h1 { color: var(--primary); font-size: 28px; }
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 20px; margin-bottom: 30px; }
         .stat-card { background: var(--glass); padding: 25px; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 20px; }
         .stat-icon { width: 60px; height: 60px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; }
         .stat-info h3 { font-size: 28px; color: #2d3436; }
@@ -366,7 +366,7 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
                 <p style="color: #636e72; margin-top: 5px;">Department of <?= htmlspecialchars($dept_name) ?></p>
             </div>
             <div class="header-actions">
-                <button onclick="window.print()" class="btn btn-primary no-print" style="margin-right: 10px; background: #2d3436;"><i class="fas fa-print"></i> Print List</button>
+                <button onclick="window.print()" class="btn btn-primary no-print" style="margin-right: 10px; background: var(--fud-green-dark);"><i class="fas fa-print"></i> Print List</button>
                 <?php if ($stats['unassigned_count'] > 0 && $stats['available_sup'] > 0): ?>
                     <form method="POST" style="display: inline-block;">
                         <button type="submit" name="auto_allocate" class="btn btn-success"><i class="fas fa-magic"></i> Auto Allocate</button>

@@ -100,7 +100,7 @@ foreach ($panels as $panel) {
             letter-spacing: 1px; font-weight: 700; margin-bottom: 20px;
         }
 
-        .members-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; }
+        .members-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 15px; }
         .member-item { 
             background: #fff; padding: 15px; border-radius: 12px; 
             display: flex; align-items: center; gap: 15px; border: 1px solid #eaecf4;

@@ -138,7 +138,7 @@ if ($total_count === 0) $lowest = 0;
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=2">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Official Final Result Broadsheet - <?= htmlspecialchars($dept_name) ?></title>

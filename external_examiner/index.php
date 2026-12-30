@@ -47,7 +47,7 @@ $panels = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .welcome-card { background: linear-gradient(135deg, var(--primary) 0%, #312e81 100%); color: white; padding: 40px; border-radius: 30px; margin-bottom: 30px; box-shadow: 0 10px 25px rgba(15, 107, 58, 0.2); }
         .welcome-card h1 { font-size: 32px; margin-bottom: 10px; }
         .welcome-card p { opacity: 0.9; font-size: 18px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(350px, 100%), 1fr)); gap: 20px; }
         .panel-card { background: white; border-radius: 20px; padding: 30px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; transition: transform 0.3s; }
         .panel-card:hover { transform: translateY(-5px); }
         .panel-name { font-size: 20px; font-weight: 700; color: var(--primary); margin-bottom: 15px; }

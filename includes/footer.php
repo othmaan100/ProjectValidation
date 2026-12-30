@@ -1,7 +1,7 @@
         </div> <!-- Close .container -->
         <footer>
             <div class="footer-content">
-                <p>© 2025: Faculty of Computing</p>
+                <p>&copy; <?php echo date('Y'); ?> Federal University Dutse &middot; Project Validation System</p>
             </div>
         </footer>
     </div> <!-- Close .main-wrapper -->

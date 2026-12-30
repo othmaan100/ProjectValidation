@@ -86,7 +86,7 @@ try {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=2">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Library Catalog | Guest Access</title>
@@ -117,7 +117,7 @@ try {
         .form-control:focus { outline: none; border-color: var(--primary); }
         .btn-search { background: var(--primary); color: white; border: none; border-radius: 12px; padding: 0 30px; font-weight: 600; cursor: pointer; height: 100%; }
 
-        .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px; }
+        .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(350px, 100%), 1fr)); gap: 25px; }
         .project-card { background: white; padding: 25px; border-radius: 18px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #f1f5f9; transition: transform 0.3s; display: flex; flex-direction: column; }
         .project-card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
         

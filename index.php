@@ -160,337 +160,299 @@ if ($is_logged_in) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="stylesheet" href="assets/css/theme.css?v=2">
+    <link rel="stylesheet" href="assets/css/theme.css?v=3">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Project Validation System | Welcome</title>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
+    <meta name="theme-color" content="#0a4d2a">
+    <title>Sign in | Project Validation System | Federal University Dutse</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root {
-            --primary: var(--fud-green);
-            --primary-dark: var(--fud-green);
-            --secondary: #ec4899;
-            --glass: rgba(255, 255, 255, 0.9);
-            --text-dark: #1e293b;
-            --text-light: #64748b;
-        }
-
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'Outfit', sans-serif;
-            background: radial-gradient(circle at top right, #f8fafc, #e2e8f0);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            overflow-x: hidden;
+            padding: 24px;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(212, 167, 44, 0.12), transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(15, 107, 58, 0.12), transparent 45%),
+                var(--bg-body);
         }
 
-        /* Animated Background Shapes */
-        .shape {
-            position: fixed;
-            z-index: -1;
-            filter: blur(80px);
-            border-radius: 50%;
-            opacity: 0.4;
-            animation: move 20s infinite alternate;
-        }
-
-        .shape-1 {
-            width: 400px;
-            height: 400px;
-            background: var(--primary);
-            top: -10%;
-            right: -5%;
-        }
-
-        .shape-2 {
-            width: 300px;
-            height: 300px;
-            background: var(--secondary);
-            bottom: -5%;
-            left: -5%;
-            animation-delay: -5s;
-        }
-
-        @keyframes move {
-            from { transform: translate(0, 0); }
-            to { transform: translate(50px, 100px); }
-        }
-
-        .container {
+        .login-shell {
             width: 100%;
-            max-width: 1000px;
+            max-width: 980px;
             display: grid;
-            grid-template-columns: 1fr 1.2fr;
-            background: var(--glass);
-            backdrop-filter: blur(10px);
-            border-radius: 30px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+            grid-template-columns: 1fr 1.1fr;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(7, 54, 29, 0.18);
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            margin: 20px;
+            border-top: 5px solid var(--fud-gold);
         }
 
-        /* Left Side: Info */
-        .info-panel {
-            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--fud-green) 100%);
-            padding: 60px 40px;
-            color: white;
+        /* ---------- Left: university panel ---------- */
+        .brand-panel {
+            background: linear-gradient(160deg, var(--fud-green) 0%, var(--fud-green-dark) 60%, var(--fud-green-darker) 100%);
+            color: #fff;
+            padding: 48px 40px;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            position: relative;
+            gap: 28px;
         }
 
-        .info-panel h1 {
-            font-size: 36px;
-            font-weight: 700;
-            margin-bottom: 20px;
-            line-height: 1.2;
+        .brand-head { display: flex; align-items: center; gap: 14px; }
+        .brand-mark {
+            width: 56px; height: 56px; flex-shrink: 0;
+            border-radius: 14px;
+            background: var(--fud-gold);
+            color: var(--fud-green-darker);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 18px; letter-spacing: 0.5px;
         }
+        .brand-name { font-size: 20px; font-weight: 700; line-height: 1.2; }
+        .brand-sub { font-size: 13px; opacity: 0.85; margin-top: 2px; }
 
-        .info-panel p {
-            font-size: 18px;
-            opacity: 0.9;
-            margin-bottom: 40px;
-            line-height: 1.6;
-        }
+        .brand-panel h1 { font-size: 28px; line-height: 1.25; font-weight: 700; }
+        .brand-panel h1 span { color: var(--fud-gold); }
+        .brand-panel p { font-size: 15px; line-height: 1.6; opacity: 0.9; }
 
-        .feature-list {
-            list-style: none;
-        }
-
-        .feature-item {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 20px;
-            font-size: 16px;
-        }
-
+        .feature-list { list-style: none; display: grid; gap: 14px; margin-top: auto; }
+        .feature-item { display: flex; align-items: center; gap: 12px; font-size: 14.5px; }
         .feature-item i {
-            width: 35px;
-            height: 35px;
-            background: rgba(255, 255, 255, 0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            width: 34px; height: 34px; flex-shrink: 0;
             border-radius: 10px;
+            background: rgba(212, 167, 44, 0.18);
+            color: var(--fud-gold);
+            display: flex; align-items: center; justify-content: center;
             font-size: 14px;
         }
 
-        /* Right Side: Form */
-        .form-panel {
-            padding: 60px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
+        /* ---------- Right: sign-in form ---------- */
+        .form-panel { padding: 48px 48px 36px; display: flex; flex-direction: column; justify-content: center; }
 
-        .form-header {
-            margin-bottom: 40px;
-        }
+        /* Compact brand shown only on small screens, where the left panel is hidden */
+        .mobile-brand { display: none; }
 
-        .form-header h2 {
-            font-size: 28px;
-            color: var(--text-dark);
-            margin-bottom: 10px;
-        }
+        .form-header { margin-bottom: 28px; }
+        .form-header h2 { font-size: 26px; color: var(--fud-green-darker); margin-bottom: 6px; }
+        .form-header p { color: var(--text-muted); font-size: 15px; }
 
-        .form-header p {
-            color: var(--text-light);
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            font-size: 14px; font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 7px;
         }
-
-        .form-group {
-            margin-bottom: 25px;
-            position: relative;
-        }
-
-        .form-group i {
-            position: absolute;
-            left: 20px;
-            top: 50%;
+        .input-wrap { position: relative; }
+        .input-wrap > i {
+            position: absolute; left: 16px; top: 50%;
             transform: translateY(-50%);
-            color: var(--text-light);
-            transition: color 0.3s;
+            color: var(--text-muted);
+            pointer-events: none;
         }
-
-        .form-group input {
+        .input-wrap input {
             width: 100%;
-            padding: 18px 20px 18px 55px;
-            border: 2px solid #eef2f6;
-            border-radius: 15px;
-            font-size: 16px;
+            padding: 14px 16px 14px 46px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 16px; /* 16px stops iPhones zooming in on focus */
             font-family: inherit;
-            color: var(--text-dark);
-            transition: all 0.3s;
-            background: #f8fafc;
+            color: var(--text-main);
+            background: #f9fbfa;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
         }
-
-        .form-group input:focus {
+        .input-wrap input:focus {
             outline: none;
-            border-color: var(--primary);
-            background: white;
-            box-shadow: 0 0 0 4px rgba(15, 107, 58, 0.1);
+            border-color: var(--fud-green);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(15, 107, 58, 0.12);
         }
+        .input-wrap input.has-toggle { padding-right: 52px; }
 
-        .form-group input:focus + i {
-            color: var(--primary);
+        .toggle-pass {
+            position: absolute; right: 6px; top: 50%;
+            transform: translateY(-50%);
+            width: 42px; height: 42px;
+            border: none; background: transparent;
+            border-radius: 10px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 16px;
         }
+        .toggle-pass:hover { color: var(--fud-green); background: var(--fud-green-soft); }
 
         .btn-login {
             width: 100%;
-            padding: 18px;
-            background: var(--primary);
-            color: white;
+            margin-top: 6px;
+            padding: 15px;
+            background: var(--fud-green);
+            color: #fff;
             border: none;
-            border-radius: 15px;
-            font-size: 18px;
-            font-weight: 600;
+            border-radius: 12px;
+            font-size: 17px; font-weight: 600;
+            font-family: inherit;
             cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 10px 15px -3px rgba(15, 107, 58, 0.3);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 10px 18px -6px rgba(15, 107, 58, 0.45);
+            transition: background 0.2s, transform 0.2s;
         }
-
-        .btn-login:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
-            box-shadow: 0 20px 25px -5px rgba(15, 107, 58, 0.4);
-        }
+        .btn-login:hover { background: var(--fud-green-dark); transform: translateY(-1px); }
+        .btn-login:disabled { opacity: 0.75; cursor: wait; transform: none; }
 
         .alert {
-            padding: 15px 20px;
+            padding: 13px 16px;
             border-radius: 12px;
-            margin-bottom: 30px;
-            font-size: 15px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
+            margin-bottom: 22px;
+            font-size: 14.5px;
+            display: flex; align-items: flex-start; gap: 10px;
+            line-height: 1.45;
         }
+        .alert i { margin-top: 2px; }
+        .alert-error { background: #fef2f2; color: var(--fud-danger); border-left: 4px solid var(--fud-danger); }
+        .alert-success { background: #f0fdf4; color: var(--fud-success); border-left: 4px solid var(--fud-success); }
 
-        .alert-error {
-            background: #fee2e2;
-            color: #b91c1c;
-            border-left: 4px solid var(--fud-danger);
-        }
-
-        .alert-success {
-            background: #dcfce7;
-            color: #15803d;
-            border-left: 4px solid #22c55e;
-        }
-
-        /* Logged In View */
-        .logged-view {
+        .help-note {
+            margin-top: 26px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+            font-size: 13.5px;
+            color: var(--text-muted);
             text-align: center;
-            padding: 60px;
+            line-height: 1.5;
         }
 
-        .logged-view h2 { font-size: 32px; margin-bottom: 20px; color: var(--text-dark); }
-        .user-card {
-            background: #f8fafc;
-            padding: 30px;
-            border-radius: 20px;
-            display: inline-block;
-            margin-bottom: 30px;
-            border: 1px solid #e2e8f0;
-        }
-
-        .role-badge {
-            background: var(--primary);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 50px;
-            font-size: 14px;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-        .dash-links {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-        }
-
-        .btn-secondary {
-            text-decoration: none;
-            padding: 15px 30px;
-            background: white;
-            color: var(--text-dark);
-            border: 2px solid #e2e8f0;
-            border-radius: 15px;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-
-        .btn-secondary:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        @media (max-width: 850px) {
-            .container { grid-template-columns: 1fr; }
-            .info-panel { display: none; }
-            .form-panel { padding: 40px; }
+        @media (max-width: 860px) {
+            body { padding: 0; align-items: stretch; background: #fff; }
+            .login-shell {
+                grid-template-columns: 1fr;
+                border-radius: 0;
+                box-shadow: none;
+                border-top: none;
+                min-height: 100vh;
+            }
+            .brand-panel { display: none; }
+            .form-panel { padding: 0 22px 28px; justify-content: flex-start; }
+            .mobile-brand {
+                display: flex; align-items: center; gap: 12px;
+                margin: 0 -22px 28px;
+                padding: 18px 22px;
+                background: linear-gradient(160deg, var(--fud-green), var(--fud-green-dark));
+                border-bottom: 4px solid var(--fud-gold);
+                color: #fff;
+            }
+            .mobile-brand .brand-mark { width: 44px; height: 44px; font-size: 15px; border-radius: 11px; }
+            .mobile-brand .brand-name { font-size: 17px; }
+            .mobile-brand .brand-sub { font-size: 12.5px; }
+            .form-header h2 { font-size: 23px; }
         }
     </style>
 </head>
 <body>
-    <div class="shape shape-1"></div>
-    <div class="shape shape-2"></div>
-
-    <div class="container">
-            <div class="info-panel">
-                <h1>Smart Project Topic Validation</h1>
-                <p>Ensuring academic originality through advanced similarity detection and streamlined coordination.</p>
-                <ul class="feature-list">
-                    <li class="feature-item"><i class="fas fa-microscope"></i> AI-Powered Origin Check</li>
-                    <li class="feature-item"><i class="fas fa-layer-group"></i> Multi-tier Review System</li>
-                    <li class="feature-item"><i class="fas fa-bolt"></i> Real-time Coordination</li>
-                    <li class="feature-item"><i class="fas fa-shield-halved"></i> Role-based Access</li>
-                </ul>
-            </div>
-            <div class="form-panel">
-                <div class="form-header">
-                    <h2>Secure Access</h2>
-                    <p>Enter your credentials to continue</p>
+    <main class="login-shell">
+        <section class="brand-panel" aria-label="Federal University Dutse">
+            <div class="brand-head">
+                <div class="brand-mark" aria-hidden="true">FUD</div>
+                <div>
+                    <div class="brand-name">Federal University Dutse</div>
+                    <div class="brand-sub">Final-Year Project Management</div>
                 </div>
-
-                <?php if (isset($error_message)): ?>
-                    <div class="alert alert-error">
-                        <i class="fas fa-exclamation-circle"></i> <?php echo $error_message; ?>
-                    </div>
-                <?php endif; ?>
-
-                <?php if (isset($_GET['logged_out'])): ?>
-                    <div class="alert alert-success">
-                        <i class="fas fa-check-circle"></i> Successfully logged out.
-                    </div>
-                <?php endif; ?>
-
-                <form method="POST">
-                    <?php echo csrf_field(); ?>
-                    <input type="hidden" name="action" value="login">
-                    <div class="form-group">
-                        <input type="text" name="username" placeholder="Username" required autofocus>
-                        <i class="fas fa-user"></i>
-                    </div>
-                    <div class="form-group">
-                        <input type="password" name="password" placeholder="Password" required>
-                        <i class="fas fa-lock"></i>
-                    </div>
-                    <button type="submit" class="btn-login">Login to System</button>
-                    
-                    <p style="text-align: center; margin-top: 30px; font-size: 14px; color: var(--text-light);">
-                        Need assistance? Contact the <a href="#" style="color: var(--primary); text-decoration: none; font-weight: 600;">System Administrator</a>
-                    </p>
-                </form>
             </div>
-    </div>
+            <div>
+                <h1>Project Topic <span>Validation</span> System</h1>
+                <p style="margin-top: 12px;">Every final-year topic is checked against this session's approved topics and past projects, so each student's work is original.</p>
+            </div>
+            <ul class="feature-list">
+                <li class="feature-item"><i class="fas fa-magnifying-glass"></i> Originality check on every topic</li>
+                <li class="feature-item"><i class="fas fa-user-check"></i> Supervisor and coordinator approval</li>
+                <li class="feature-item"><i class="fas fa-file-arrow-up"></i> Report submission and review</li>
+                <li class="feature-item"><i class="fas fa-award"></i> Defense scoring and final results</li>
+            </ul>
+        </section>
+
+        <section class="form-panel">
+            <div class="mobile-brand">
+                <div class="brand-mark" aria-hidden="true">FUD</div>
+                <div>
+                    <div class="brand-name">Federal University Dutse</div>
+                    <div class="brand-sub">Project Validation System</div>
+                </div>
+            </div>
+
+            <div class="form-header">
+                <h2>Sign in</h2>
+                <p>Use the username and password given to you by your department.</p>
+            </div>
+
+            <?php if (isset($error_message)): ?>
+                <div class="alert alert-error" role="alert">
+                    <i class="fas fa-circle-exclamation"></i> <span><?php echo htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8'); ?></span>
+                </div>
+            <?php endif; ?>
+
+            <?php if (isset($_GET['logged_out'])): ?>
+                <div class="alert alert-success" role="status">
+                    <i class="fas fa-circle-check"></i> <span>You have been signed out.</span>
+                </div>
+            <?php endif; ?>
+
+            <form method="POST" id="loginForm">
+                <?php echo csrf_field(); ?>
+                <input type="hidden" name="action" value="login">
+                <div class="form-group">
+                    <label for="username">Username or registration number</label>
+                    <div class="input-wrap">
+                        <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+                        <i class="fas fa-user" aria-hidden="true"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrap">
+                        <input type="password" id="password" name="password" class="has-toggle" autocomplete="current-password" required>
+                        <i class="fas fa-lock" aria-hidden="true"></i>
+                        <button type="button" class="toggle-pass" id="togglePass" aria-label="Show password" aria-pressed="false">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-login" id="loginBtn">
+                    <i class="fas fa-right-to-bracket"></i> <span>Sign in</span>
+                </button>
+            </form>
+
+            <p class="help-note">
+                Forgotten your password or locked out? Ask your Department Project Coordinator or the System Administrator to reset it.
+            </p>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            var pass = document.getElementById('password');
+            var toggle = document.getElementById('togglePass');
+            toggle.addEventListener('click', function () {
+                var show = pass.type === 'password';
+                pass.type = show ? 'text' : 'password';
+                toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+                toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                toggle.firstElementChild.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+            });
+            document.getElementById('loginForm').addEventListener('submit', function () {
+                var btn = document.getElementById('loginBtn');
+                btn.disabled = true;
+                btn.lastElementChild.textContent = 'Signing in…';
+            });
+            // Coming back with the browser's Back button must not leave the button stuck.
+            window.addEventListener('pageshow', function () {
+                var btn = document.getElementById('loginBtn');
+                btn.disabled = false;
+                btn.lastElementChild.textContent = 'Sign in';
+            });
+        })();
+    </script>
 </body>
 </html>

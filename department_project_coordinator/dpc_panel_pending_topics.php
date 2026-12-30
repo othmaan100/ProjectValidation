@@ -160,7 +160,7 @@ if (!empty($studentRows)) {
                 <h1><i class="fas fa-clock"></i> Panel Updates: Pending Topics</h1>
                 <p style="color: #636e72; margin-top: 5px;">View, modify, and approve topics that are pending Panel decision.</p>
             </div>
-            <a href="dpc_panel_approved_topics.php" class="btn" style="background:#2d3436; text-decoration:none;"><i class="fas fa-arrow-left"></i> Go to Approved Topics</a>
+            <a href="dpc_panel_approved_topics.php" class="btn" style="background: var(--fud-green-dark); text-decoration:none;"><i class="fas fa-arrow-left"></i> Go to Approved Topics</a>
         </div>
 
         <div class="main-card">
@@ -179,7 +179,7 @@ if (!empty($studentRows)) {
 
             <form method="GET" class="search-container">
                 <input type="text" name="search" class="search-input" placeholder="Search students or topics..." value="<?= htmlspecialchars($search) ?>">
-                <button type="submit" class="btn" style="background: #2d3436; color:white;"><i class="fas fa-search"></i> Search</button>
+                <button type="submit" class="btn" style="background: var(--fud-green); color:white;"><i class="fas fa-search"></i> Search</button>
             </form>
 
             <table>

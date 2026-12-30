@@ -113,7 +113,7 @@ $topics = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <h1><i class="fas fa-check-double"></i> Panel Updates: Approved Topics</h1>
                 <p style="color: #636e72; margin-top: 5px;">View and modify topics that have already been approved based on Panel decision.</p>
             </div>
-            <a href="hod_panel_pending_topics.php" class="btn" style="background:#2d3436; text-decoration:none;"><i class="fas fa-arrow-right"></i> Go to Pending Topics</a>
+            <a href="hod_panel_pending_topics.php" class="btn" style="background: var(--fud-green-dark); text-decoration:none;"><i class="fas fa-arrow-right"></i> Go to Pending Topics</a>
         </div>
 
         <div class="main-card">
@@ -126,7 +126,7 @@ $topics = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             <form method="GET" class="search-container">
                 <input type="text" name="search" class="search-input" placeholder="Search students or topics..." value="<?= htmlspecialchars($search) ?>">
-                <button type="submit" class="btn" style="background: #2d3436; color:white;"><i class="fas fa-search"></i> Search</button>
+                <button type="submit" class="btn" style="background: var(--fud-green); color:white;"><i class="fas fa-search"></i> Search</button>
             </form>
 
             <table>

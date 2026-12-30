@@ -268,7 +268,7 @@ $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
         <div class="main-card">
             <form method="GET" class="search-container">
                 <input type="text" name="search" class="search-input" placeholder="Search students or topics..." value="<?= $e($search) ?>">
-                <button type="submit" class="btn" style="background: #2d3436; color:white;"><i class="fas fa-search"></i> Search</button>
+                <button type="submit" class="btn" style="background: var(--fud-green); color:white;"><i class="fas fa-search"></i> Search</button>
             </form>
 
             <table>

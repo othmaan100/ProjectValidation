@@ -11,7 +11,7 @@ if (!defined('PROJECT_ROOT')) {
 <!-- Core CSS & Icons -->
 <link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/styles.css">
 <!-- University theme: loaded after every page's own styles so its palette applies everywhere -->
-<link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/theme.css?v=2">
+<link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/theme.css?v=3">
 <?php
 $pv_role_labels = [
     'stu' => 'Student', 'sup' => 'Supervisor', 'dpc' => 'Dept. Project Coordinator', 'hod' => 'Head of Department',
@@ -66,6 +66,21 @@ $pv_role_label = $pv_role_labels[$_SESSION['role'] ?? ''] ?? strtoupper((string)
         if (overlay) {
             overlay.addEventListener("click", closeSidebar);
         }
+
+        // A table wider than the screen (mostly on phones) scrolls sideways inside
+        // its own box instead of pushing the whole page, top bar included, off screen.
+        document.querySelectorAll(".main-wrapper table").forEach(function (table) {
+            if (table.classList.contains("datatable") || table.classList.contains("stack-on-phone")) return;
+            for (var el = table.parentElement; el && el !== document.body; el = el.parentElement) {
+                var ox = getComputedStyle(el).overflowX;
+                if (ox === "auto" || ox === "scroll") return;
+                if (el.classList.contains("main-wrapper")) break;
+            }
+            var box = document.createElement("div");
+            box.className = "table-scroll";
+            table.parentNode.insertBefore(box, table);
+            box.appendChild(table);
+        });
     });
 </script>
 

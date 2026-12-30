@@ -107,7 +107,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
         .section-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
         .actions-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
             gap: 25px;
         }
         .action-card {

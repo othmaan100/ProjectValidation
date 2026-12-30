@@ -42,6 +42,7 @@ $supervisor = $stmt->fetch();
         body { font-family: 'Segoe UI', sans-serif; background: #f4f7fe; margin: 0; padding-bottom: 50px; }
         .page-container { max-width: 900px; margin: 40px auto; padding: 20px; }
         .main-card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        @media (max-width: 640px) { .main-card { padding: 18px; border-radius: 16px; } .main-card h1 { font-size: 20px; margin-bottom: 18px; } }
         .main-card h1 { margin-top: 0; font-size: 24px; color: #2d3436; margin-bottom: 30px; display: flex; align-items: center; gap: 12px; }
         
         table { width: 100%; border-collapse: collapse; }
@@ -104,7 +105,7 @@ $supervisor = $stmt->fetch();
             <?php endif; ?>
             
             <?php if (count($topics) > 0): ?>
-                <table>
+                <table class="stack-on-phone">
                     <thead>
                         <tr>
                             <th>Project Topic</th>
@@ -115,13 +116,13 @@ $supervisor = $stmt->fetch();
                     <tbody>
                         <?php foreach ($topics as $t): ?>
                             <tr>
-                                <td style="font-weight: 500; font-size: 14px;"><?= htmlspecialchars($t['topic']) ?></td>
-                                <td>
+                                <td data-label="Project Topic" style="font-weight: 500; font-size: 14px;"><?= htmlspecialchars($t['topic']) ?></td>
+                                <td data-label="Status">
                                     <span class="status-badge status-<?= htmlspecialchars($t['status']) ?>">
                                         <?= htmlspecialchars($t['status']) ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="Actions">
                                     <?php if ($t['status'] === 'rejected' && $can_revise): ?>
                                         <a href="stu_update_topic.php?id=<?= $t['id'] ?>" class="btn-update">
                                             <i class="fas fa-edit"></i> Update

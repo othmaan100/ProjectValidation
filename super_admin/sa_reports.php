@@ -97,7 +97,7 @@ $recent_approved = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .container { max-width: 1200px; margin: 0 auto; }
         .header { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
         
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 20px; margin-bottom: 40px; }
         .stat-card { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center; }
         .stat-card h3 { font-size: 32px; color: var(--primary); margin-bottom: 5px; }
         .stat-card p { color: #64748b; font-weight: 600; text-transform: uppercase; font-size: 13px; }
@@ -112,7 +112,7 @@ $recent_approved = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
         .progress-bar { height: 8px; background: #f1f5f9; border-radius: 10px; overflow: hidden; margin-top: 10px; }
         .progress-fill { height: 100%; background: var(--success); }
-        .btn-print { padding: 12px 24px; background: #1e293b; color: white; border-radius: 12px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-print { padding: 12px 24px; background: var(--fud-green-dark); color: white; border-radius: 12px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
 
         /* DataTables overrides to match theme */
         .dataTables_wrapper { padding: 20px 35px; }

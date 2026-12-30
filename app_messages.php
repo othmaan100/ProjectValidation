@@ -412,7 +412,8 @@ if ($selected_contact_id) {
 
         /* Responsive */
         @media (max-width: 768px) {
-            .msg-wrapper { height: calc(100vh - 100px); margin: 0; border-radius: 0; }
+            /* position: relative keeps the waiting chat panel inside the clipped box */
+            .msg-wrapper { height: calc(100vh - 100px); margin: 0; border-radius: 0; position: relative; }
             .msg-sidebar { width: 100%; border-right: none; }
             .msg-main { width: 100%; position: absolute; top: 0; left: 0; height: 100%; z-index: 100; transform: translateX(100%); }
             

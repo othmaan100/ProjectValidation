@@ -205,8 +205,75 @@ select:focus, textarea:focus {
 table th { background-color: var(--fud-green-soft); color: var(--fud-green-darker); }
 
 /* ---------- Printing: never print the app chrome ---------- */
+/* ---------- Footer ---------- */
+footer {
+    background: transparent;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-color);
+    font-size: 13px;
+    padding: 14px 0;
+}
+footer p { margin: 0; }
+
+/* Some pages close one <div> too many, which drops the footer out of the
+   content column and beside it, squeezing the page. Put it on its own row. */
+.app-layout { flex-wrap: wrap; }
+.app-layout > .main-wrapper { flex: 1 0 calc(100% - 280px); min-width: 0; }
+.app-layout > footer { flex: 0 0 calc(100% - 280px); margin-left: 280px; }
+@media (max-width: 992px) {
+    .app-layout > .main-wrapper, .app-layout > footer { flex-basis: 100%; margin-left: 0; }
+}
+/* Page-number links wrap onto a second line instead of running off a phone screen. */
+.pagination, .pagination-controls { flex-wrap: wrap; row-gap: 6px; }
+
+@media (max-width: 640px) {
+    /* Rows of header buttons wrap instead of running off the screen */
+    .header-actions, .page-header, .header-card, .card-header, .section-header { flex-wrap: wrap; gap: 10px; }
+    /* Form fields never grow wider than their box (date pickers do by default) */
+    .main-wrapper input, .main-wrapper select, .main-wrapper textarea { max-width: 100%; min-width: 0; }
+    /* Side-by-side form columns written inline stack into one column */
+    .main-wrapper [style*="grid-template-columns: 1fr 1fr"],
+    .main-wrapper [style*="grid-template-columns:1fr 1fr"] { grid-template-columns: 1fr !important; }
+    /* Grid columns shrink to the screen; wide content inside scrolls on its own */
+    .main-wrapper [class*="grid"] > *, .main-wrapper [style*="grid-template-columns"] > * { min-width: 0; }
+    /* Rows of buttons written inline wrap, and a long button label wraps inside the button */
+    .main-wrapper [style*="display: flex"], .main-wrapper [style*="display:flex"] { flex-wrap: wrap; }
+    .main-wrapper .btn { max-width: 100%; white-space: normal; }
+}
+
+/* Nothing inside the content column may be wider than the column itself. */
+.main-wrapper > * { max-width: 100%; box-sizing: border-box; }
+
+/* ---------- Tables that turn into cards on phones ----------
+   Give the table class="stack-on-phone" and each cell data-label="Column". */
+@media (max-width: 640px) {
+    table.stack-on-phone, table.stack-on-phone tbody, table.stack-on-phone tr, table.stack-on-phone td { display: block; width: 100%; box-sizing: border-box; }
+    table.stack-on-phone thead { display: none; }
+    table.stack-on-phone tr {
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 6px 14px;
+        margin-bottom: 12px;
+        background: #fff;
+    }
+    table.stack-on-phone td { border: none !important; padding: 8px 0 !important; }
+    table.stack-on-phone td + td { border-top: 1px dashed var(--border-color) !important; }
+    table.stack-on-phone td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+    }
+}
+
 @media print {
     .sidebar, .sidebar-overlay, .top-navbar, .sidebar-toggle { display: none !important; }
+    .table-scroll { overflow: visible !important; }
+    footer { display: none !important; }
     .main-wrapper { margin: 0 !important; width: 100% !important; }
     body { background: #fff !important; }
 }
@@ -216,8 +283,14 @@ table th { background-color: var(--fud-green-soft); color: var(--fud-green-darke
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+/* The closed sidebar sits just off screen on tablets and phones: hide its shadow. */
+@media (max-width: 992px) {
+    .sidebar:not(.open) { box-shadow: none; }
+}
+
 /* ---------- Small screens ---------- */
 @media (max-width: 640px) {
+    .page-container { margin-top: 0 !important; padding: 14px !important; }
     .top-navbar { gap: 8px; }
     .top-navbar-title small { display: none; }
     .top-navbar-title strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

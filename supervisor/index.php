@@ -141,7 +141,7 @@ $current_session = $active_session;
         .bg-sup { background: var(--fud-green); }
         .bg-none { background: #eaecf4; color: #858796; }
 
-        .tasks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+        .tasks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 25px; }
         .task-card {
             background: white; padding: 30px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 15px; transition: 0.3s; border: 1px solid transparent;
         }

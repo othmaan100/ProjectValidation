@@ -116,7 +116,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'schedule_closed') {
         .hero-text h1 { margin: 0; font-size: 28px; }
         .hero-text p { margin: 10px 0 0; opacity: 0.9; font-size: 16px; }
 
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 20px; margin-bottom: 30px; }
         .stat-card { 
             background: white; padding: 25px; border-radius: 20px; 
             box-shadow: 0 4px 15px rgba(0,0,0,0.05);
@@ -154,6 +154,22 @@ if (isset($_GET['error']) && $_GET['error'] === 'schedule_closed') {
         .supervisor-card i { color: var(--primary); margin-right: 8px; }
 
         @media (max-width: 992px) { .main-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 640px) {
+            .hero { padding: 22px; border-radius: 16px; margin-bottom: 18px; }
+            .hero-text h1 { font-size: 22px; }
+            .hero-text p { font-size: 14px; }
+            .hero > i { display: none; }
+            /* The three counts sit side by side instead of filling a whole screen */
+            .stats-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+            .stat-card { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; border-radius: 14px; }
+            .stat-icon { width: 36px; height: 36px; font-size: 15px; border-radius: 10px; }
+            .stat-info h3 { font-size: 20px; }
+            .stat-info p { font-size: 10.5px; letter-spacing: 0.2px; }
+            .main-grid { gap: 18px; }
+            .content-card { padding: 20px; border-radius: 16px; }
+            .content-card h2 { margin-bottom: 16px; font-size: 18px; }
+            th, td { padding: 12px 10px; }
+        }
     </style>
 </head>
 <body>
@@ -282,7 +298,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'schedule_closed') {
                     </p>
                    <a href="stu_view_panels.php" 
                         class="btn-action" 
-                        style="display: block; width: 100%; text-align: center; box-sizing: border-box; background: #007BFF; color: #fff; padding: 10px; border-radius: 5px;">
+                        style="display: block; width: 100%; text-align: center; box-sizing: border-box; background: var(--primary); color: #fff;">
                         <i class="fas fa-eye"></i> View My Panels
                         </a>
 
