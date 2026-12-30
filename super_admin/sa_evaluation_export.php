@@ -43,9 +43,9 @@ if ($format === 'wide') {
 
         $meta_headers = ['Evaluation ID', 'Respondent Name', 'Username', 'Respondent Role', 'Department', 'Faculty', 'Academic Session', 'Submitted At', 'Years/Period of Experience'];
         $col = 1;
-        foreach ($meta_headers as $h) { $sheet->setCellValueByColumnAndRow($col, 1, $h); $col++; }
+        foreach ($meta_headers as $h) { $sheet->setCellValue([$col, 1], $h); $col++; }
         $question_start_col = $col;
-        foreach ($question_cols as $no => $label_text) { $sheet->setCellValueByColumnAndRow($col, 1, $label_text); $col++; }
+        foreach ($question_cols as $no => $label_text) { $sheet->setCellValue([$col, 1], $label_text); $col++; }
 
         $header_range = 'A1:' . \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col - 1) . '1';
         $sheet->getStyle($header_range)->getFill()->applyFromArray($header_fill);
@@ -72,9 +72,9 @@ if ($format === 'wide') {
 
             $col = 1;
             $meta_values = [$ev['id'], $ev['name'], $ev['username'], strtoupper($ev['respondent_role']), $ev['department_name'], $ev['faculty_name'], $ev['academic_session'], $ev['submitted_at'], $years_experience];
-            foreach ($meta_values as $v) { $sheet->setCellValueByColumnAndRow($col, $row_num, $v); $col++; }
+            foreach ($meta_values as $v) { $sheet->setCellValue([$col, $row_num], $v); $col++; }
             foreach ($question_cols as $no => $label_text) {
-                $sheet->setCellValueByColumnAndRow($col, $row_num, $answers[$no] ?? '');
+                $sheet->setCellValue([$col, $row_num], $answers[$no] ?? '');
                 $col++;
             }
             $row_num++;
