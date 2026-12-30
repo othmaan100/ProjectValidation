@@ -128,6 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_students'])) {
                 $del = $conn->prepare("DELETE FROM student_panel_assignments WHERE student_id = ? AND panel_type = ? AND academic_session = ?");
                 $del->execute([$stu_id, $panel['panel_type'], $active_session]);
                 $stmt->execute([$stu_id, $panel_id, $panel['panel_type'], $active_session]);
+                pv_notify_panel_assignment($conn, $stu_id, $panel_id);
             }
             $conn->commit();
             $message = count($student_ids) . " students added to panel successfully!";

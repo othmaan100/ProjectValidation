@@ -74,6 +74,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['assign_students'])) {
             $stmt = $conn->prepare("INSERT INTO student_panel_assignments (student_id, panel_id, panel_type, academic_session) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE panel_id = VALUES(panel_id)");
             foreach ($student_ids as $stu_id) {
                 $stmt->execute([$stu_id, $panel_id, $panel_type, $active_session]);
+                if ($stmt->rowCount() > 0) { // 0 = already on this panel
+                    pv_notify_panel_assignment($conn, $stu_id, $panel_id);
+                }
             }
 
             $conn->commit();
@@ -149,6 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['auto_allocate'])) {
                 $insert_stmt->execute([$stu_id, $panel['id'], $panel['panel_type'], $active_session]);
                 if ($insert_stmt->rowCount() === 1) {
                     $assigned_count++;
+                    pv_notify_panel_assignment($conn, $stu_id, $panel['id']);
                 }
             }
 

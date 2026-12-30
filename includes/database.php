@@ -17,3 +17,7 @@ if (isset($conn) && $conn instanceof PDO) {
         error_log('Could not set the MySQL session time zone: ' . $e->getMessage());
     }
 }
+
+// Email notifications: queued messages are sent in small batches after pages are delivered.
+require_once __DIR__ . '/notify.php';
+pv_mail_register_background();

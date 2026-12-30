@@ -293,11 +293,35 @@ foreach ($wanted_indexes as [$tbl, $name, $cols, $why]) {
     ];
 }
 
+$steps[] = [
+    'label' => 'Table email_queue (email notifications waiting to be sent, and what was sent)',
+    'done'  => fn($c) => dbu_table_exists($c, 'email_queue'),
+    'sql'   => "CREATE TABLE email_queue (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    to_email VARCHAR(190) NOT NULL,
+                    to_name VARCHAR(190) NOT NULL DEFAULT '',
+                    subject VARCHAR(255) NOT NULL,
+                    body_html MEDIUMTEXT NOT NULL,
+                    event_key VARCHAR(120) NULL,
+                    status ENUM('pending','sending','sent','failed') NOT NULL DEFAULT 'pending',
+                    attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+                    last_error VARCHAR(500) NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    next_attempt_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    sent_at TIMESTAMP NULL DEFAULT NULL,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    KEY idx_status_next (status, next_attempt_at),
+                    KEY idx_event (event_key)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+];
+
 $default_settings = [
     'ai_validation_enabled'          => '1',
     'ai_daily_check_limit'           => '300',
     'similarity_review_threshold'    => '60',
     'similarity_duplicate_threshold' => '92',
+    'mail_enabled'                   => '0',
+    'notify_allocations'             => '1',
 ];
 foreach ($default_settings as $key => $value) {
     $steps[] = [

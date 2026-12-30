@@ -265,7 +265,13 @@ if ($action === 'export_csv') {
         if ($columns) {
             $conn->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
             $stmt = $conn->query("SELECT " . implode(', ', array_map(function ($c) { return '`' . str_replace('`', '``', $c) . '`'; }, $columns)) . " FROM $qt");
+            // Secrets kept as settings (such as the email account password) are not exported.
+            $key_col = $table === 'system_settings' ? array_search('setting_key', $columns, true) : false;
+            $val_col = $table === 'system_settings' ? array_search('setting_value', $columns, true) : false;
             while ($row = $stmt->fetch(PDO::FETCH_NUM)) {
+                if ($key_col !== false && $val_col !== false && preg_match('/pass|secret|key/i', (string)$row[$key_col]) && (string)$row[$val_col] !== '') {
+                    $row[$val_col] = '(hidden)';
+                }
                 foreach ($row as &$v) {
                     // A cell starting with = + - @ would run as a formula in Excel.
                     if (is_string($v) && $v !== '' && strpos('=+-@', $v[0]) !== false && !is_numeric($v)) {

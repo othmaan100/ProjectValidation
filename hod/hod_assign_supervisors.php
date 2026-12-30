@@ -79,6 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['auto_allocate'])) {
                     // Create allocation - Removed project_id
                     $stmt = $conn->prepare("INSERT INTO supervision (supervisor_id, student_id, allocation_date, status) VALUES (?, ?, ?, 'active')");
                     $stmt->execute([$supervisor['id'], $student['id'], $currentDate]);
+                    pv_notify_supervision($conn, $student['id'], $supervisor['id']);
                     
                     // Update supervisor load
                     $stmt = $conn->prepare("UPDATE supervisors SET current_load = current_load + 1 WHERE id = ?");
@@ -134,6 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['manual_allocate'])) {
 
         $stmt = $conn->prepare("INSERT INTO supervision (supervisor_id, student_id, allocation_date, status) VALUES (?, ?, ?, 'active')");
         $stmt->execute([$supervisorId, $studentId, $currentDate]);
+        pv_notify_supervision($conn, $studentId, $supervisorId);
         
         $stmt = $conn->prepare("UPDATE supervisors SET current_load = current_load + 1 WHERE id = ?");
         $stmt->execute([$supervisorId]);
@@ -169,6 +171,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['reassign'])) {
         // Update allocation
         $stmt = $conn->prepare("UPDATE supervision SET supervisor_id = ? WHERE allocation_id = ?");
         $stmt->execute([$newSupervisorId, $allocationId]);
+        $stmt = $conn->prepare("SELECT student_id FROM supervision WHERE allocation_id = ?");
+        $stmt->execute([$allocationId]);
+        pv_notify_supervision($conn, $stmt->fetchColumn(), $newSupervisorId, true);
         
         // Update loads
         $stmt = $conn->prepare("UPDATE supervisors SET current_load = current_load - 1 WHERE id = ?");

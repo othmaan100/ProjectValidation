@@ -3,11 +3,11 @@
         'name' => 'fud/project-validation',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => 'd33dfc95a79346a5ec718e4cda39a2af01789e5e',
+        'reference' => '17498725ef27ab885f7cf62d47d864816c2e24a9',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'dev' => false,
+        'dev' => true,
     ),
     'versions' => array(
         'composer/pcre' => array(
@@ -31,7 +31,7 @@
         'fud/project-validation' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => 'd33dfc95a79346a5ec718e4cda39a2af01789e5e',
+            'reference' => '17498725ef27ab885f7cf62d47d864816c2e24a9',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -61,6 +61,15 @@
             'reference' => '728434227fe21be27ff6d86621a1b13107a2562c',
             'type' => 'library',
             'install_path' => __DIR__ . '/../markbaker/matrix',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'phpmailer/phpmailer' => array(
+            'pretty_version' => 'v7.5.3',
+            'version' => '7.5.3.0',
+            'reference' => '8329e383f55ed60ac0b877fcc8d319ac0c7ceb44',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../phpmailer/phpmailer',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
