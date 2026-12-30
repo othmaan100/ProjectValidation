@@ -26,7 +26,7 @@ try {
             SUM(CASE WHEN pdf_path IS NULL OR pdf_path = '' THEN 1 ELSE 0 END) as without_pdf,
             COUNT(*) as total
         FROM (
-            SELECT pdf_path FROM project_topics WHERE status = 'approved'
+            SELECT CASE WHEN report_status = 'approved' THEN pdf_path END AS pdf_path FROM project_topics WHERE status = 'approved'
             UNION ALL
             SELECT pdf_path FROM past_projects
         ) as combined_projects

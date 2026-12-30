@@ -15,7 +15,7 @@ $projects = [];
 
 try {
     // Current Approved Projects
-    $sql1 = "SELECT pt.id, pt.topic, pt.student_id as reg_no, pt.student_name, pt.session, pt.pdf_path, 'Active' as type, f.faculty as faculty_name
+    $sql1 = "SELECT pt.id, pt.topic, s.reg_no, pt.student_name, pt.session, CASE WHEN pt.report_status = 'approved' THEN pt.pdf_path END AS pdf_path, 'Active' as type, f.faculty as faculty_name
              FROM project_topics pt
              JOIN students s ON pt.student_id = s.id
              JOIN faculty f ON s.faculty_id = f.id
@@ -33,7 +33,7 @@ try {
     $params = [];
 
     if ($search) {
-        $filter1 .= " AND (pt.topic LIKE :s OR pt.student_name LIKE :s OR pt.student_id LIKE :s)";
+        $filter1 .= " AND (pt.topic LIKE :s OR pt.student_name LIKE :s OR s.reg_no LIKE :s)";
         $filter2 .= " AND (pp.topic LIKE :s OR pp.student_name LIKE :s OR pp.reg_no LIKE :s)";
         $params[':s'] = "%$search%";
     }
@@ -48,10 +48,10 @@ try {
     $pdf_clause1 = "";
     $pdf_clause2 = "";
     if ($pdf_filter === 'yes') {
-        $pdf_clause1 = " AND (pt.pdf_path IS NOT NULL AND pt.pdf_path != '')";
+        $pdf_clause1 = " AND (pt.pdf_path IS NOT NULL AND pt.pdf_path != '' AND pt.report_status = 'approved')";
         $pdf_clause2 = " AND (pp.pdf_path IS NOT NULL AND pp.pdf_path != '')";
     } elseif ($pdf_filter === 'no') {
-        $pdf_clause1 = " AND (pt.pdf_path IS NULL OR pt.pdf_path = '')";
+        $pdf_clause1 = " AND (pt.pdf_path IS NULL OR pt.pdf_path = '' OR pt.report_status <> 'approved' OR pt.report_status IS NULL)";
         $pdf_clause2 = " AND (pp.pdf_path IS NULL OR pp.pdf_path = '')";
     }
 
@@ -182,7 +182,7 @@ $sessions = $conn->query("SELECT DISTINCT session FROM (SELECT session FROM proj
                                 </td>
                                 <td>
                                     <div style="font-weight: 600; color: var(--primary);"><?= htmlspecialchars($p['student_name']) ?></div>
-                                    <div style="font-size: 13px; color: #64748b; margin-top: 2px;">ID: <?= htmlspecialchars($p['reg_no']) ?></div>
+                                    <div style="font-size: 13px; color: #64748b; margin-top: 2px;">Reg. No: <?= htmlspecialchars($p['reg_no']) ?></div>
                                 </td>
                                 <td><span style="font-size: 14px; font-weight: 500;"><?= htmlspecialchars($p['faculty_name']) ?></span></td>
                                 <td><div class="badge" style="background: #eff6ff; color: var(--fud-green); border: 1px solid #dbeafe;"><?= htmlspecialchars($p['session']) ?></div></td>

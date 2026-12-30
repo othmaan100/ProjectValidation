@@ -75,8 +75,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
                 $user_id = $conn->lastInsertId();
 
                 // Insert into students using the same ID - Removed password column
-                $stmt = $conn->prepare("INSERT INTO students (id, reg_no, name, phone, email, department, session, first_login) VALUES (?, ?, ?, ?, ?, ?, ?, 1)");
-                $stmt->execute([$user_id, $reg_no, $name, $phone, $email, $dept_id, $current_session]);
+                $stmt = $conn->prepare("INSERT INTO students (id, reg_no, name, phone, email, department, faculty_id, session, first_login) VALUES (?, ?, ?, ?, ?, ?, (SELECT d.faculty_id FROM departments d WHERE d.id = ?), ?, 1)");
+                $stmt->execute([$user_id, $reg_no, $name, $phone, $email, $dept_id, $dept_id, $current_session]);
                 
                 $conn->commit();
                 $response['success'] = true;
@@ -241,8 +241,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
                     $user_id = $conn->lastInsertId();
 
                     // Insert into students using the same ID - Removed password column
-                    $stmt = $conn->prepare("INSERT INTO students (id, reg_no, name, phone, email, department, session, first_login) VALUES (?, ?, ?, ?, ?, ?, ?, 1)");
-                    $stmt->execute([$user_id, $reg_no, $name, $phone, $email, $dept_id, $current_session]);
+                    $stmt = $conn->prepare("INSERT INTO students (id, reg_no, name, phone, email, department, faculty_id, session, first_login) VALUES (?, ?, ?, ?, ?, ?, (SELECT d.faculty_id FROM departments d WHERE d.id = ?), ?, 1)");
+                    $stmt->execute([$user_id, $reg_no, $name, $phone, $email, $dept_id, $dept_id, $current_session]);
 
                     $successCount++;
                 } catch (Exception $e) {

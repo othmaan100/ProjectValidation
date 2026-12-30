@@ -315,6 +315,14 @@ $steps[] = [
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
 ];
 
+// Students were created without a faculty (faculty_id 0), which hid them from the library and the
+// Faculty Project Coordinator. Each student takes the faculty of their department.
+$steps[] = [
+    'label' => 'Students: set each student\'s faculty from their department (library and FPC pages)',
+    'done'  => fn($c) => (int)$c->query("SELECT COUNT(*) FROM students s JOIN departments d ON d.id = s.department WHERE (s.faculty_id IS NULL OR s.faculty_id = 0) AND d.faculty_id > 0")->fetchColumn() === 0,
+    'sql'   => "UPDATE students s JOIN departments d ON d.id = s.department SET s.faculty_id = d.faculty_id WHERE (s.faculty_id IS NULL OR s.faculty_id = 0) AND d.faculty_id > 0",
+];
+
 $default_settings = [
     'ai_validation_enabled'          => '1',
     'ai_daily_check_limit'           => '300',

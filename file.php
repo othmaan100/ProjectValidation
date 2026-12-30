@@ -43,7 +43,7 @@ if ($base === false || $full === false || strpos($full, $base . DIRECTORY_SEPARA
 // Which student does this file belong to? (Files no longer referenced, e.g. replaced uploads, are not served.)
 $col = $is_code ? 'source_code_path' : 'pdf_path';
 $stmt = $conn->prepare("
-    SELECT pt.student_id, pt.status, s.department, s.faculty_id
+    SELECT pt.student_id, pt.status, pt.report_status, s.department, s.faculty_id
     FROM project_topics pt
     JOIN students s ON s.id = pt.student_id
     WHERE pt.$col = ?
@@ -90,7 +90,8 @@ switch ($role) {
         break;
     case 'lib':
     case 'guest':
-        $allowed = !$is_code && $owner['status'] === 'approved';
+        // The library and guests only see final reports the supervisor has approved
+        $allowed = !$is_code && $owner['status'] === 'approved' && $owner['report_status'] === 'approved';
         break;
     default:
         $allowed = false;

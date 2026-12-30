@@ -60,6 +60,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_panel'])) {
     if (!empty($panel_name) && $max_students > 0) {
         try {
             $conn->beginTransaction();
+            // The same examiner cannot sit on two panels at the same date and time
+            if ($clashes = sl_panel_clashes($conn, $panel_date, $panel_time, $member_ids, $panel_id)) {
+                throw new Exception(sl_panel_clash_message($clashes, $panel_date, $panel_time));
+            }
+
             
             // Update panel details
             $stmt = $conn->prepare("UPDATE defense_panels SET panel_name = ? , max_students = ?, venue = ?, panel_date = ?, panel_time = ? WHERE id = ?");

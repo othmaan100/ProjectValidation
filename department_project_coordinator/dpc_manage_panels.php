@@ -47,6 +47,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_panel'])) {
     if (!empty($panel_name) && !empty($panel_type) && !empty($member_ids) && $max_students > 0) {
         try {
             $conn->beginTransaction();
+            // The same examiner cannot sit on two panels at the same date and time
+            if ($clashes = sl_panel_clashes($conn, $panel_date, $panel_time, $member_ids)) {
+                throw new Exception(sl_panel_clash_message($clashes, $panel_date, $panel_time));
+            }
+
             
             if ($panel_sessions_on) {
                 $stmt = $conn->prepare("INSERT INTO defense_panels (panel_name, panel_type, department_id, session, max_students, venue, panel_date, panel_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
@@ -132,6 +137,7 @@ $panel_stmt = $conn->prepare("
 ");
 $panel_stmt->execute([$dept_id]);
 $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
+$existing_clashes = sl_department_panel_clashes($conn, $dept_id);
 
 ?>
 <!DOCTYPE html>
@@ -250,6 +256,17 @@ $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <a href="dpc_assign_panels.php" class="btn btn-primary" style="width: auto;"><i class="fas fa-user-plus"></i> Assign Students to Panels</a>
             </div>
         </div>
+
+        <?php if (!empty($existing_clashes)): ?>
+            <div class="alert alert-error" style="text-align: left; display: block; line-height: 1.6;">
+                <i class="fas fa-triangle-exclamation"></i> <strong>Examiner clashes:</strong> these examiners are on two panels at the same date and time. Edit one of the panels to change its time or members.
+                <ul style="margin: 8px 0 0 18px; padding: 0;">
+                    <?php foreach ($existing_clashes as $c): ?>
+                        <li><?= htmlspecialchars($c['member']) ?>: <?= htmlspecialchars($c['panel_a']) ?> and <?= htmlspecialchars($c['panel_b']) ?>, <?= htmlspecialchars(date('j M Y', strtotime($c['panel_date'])) . ' at ' . date('g:i a', strtotime($c['panel_time']))) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endif; ?>
 
         <?php if ($message): ?>
             <div class="alert alert-<?= $message_type ?>">

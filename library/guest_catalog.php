@@ -25,7 +25,7 @@ $session_filter = $_GET['session'] ?? '';
 try {
     // Fetch projects (Combine Approved and Past)
     $sql = "
-        (SELECT pt.topic, pt.student_name, pt.session, pt.pdf_path, f.faculty as faculty_name
+        (SELECT pt.topic, pt.student_name, pt.session, CASE WHEN pt.report_status = 'approved' THEN pt.pdf_path END AS pdf_path, f.faculty as faculty_name
          FROM project_topics pt
          JOIN students s ON pt.student_id = s.id
          JOIN faculty f ON s.faculty_id = f.id
@@ -41,7 +41,7 @@ try {
     // Let's rebuild query with filters
     $sql = "
         SELECT * FROM (
-            SELECT pt.topic, pt.student_name, pt.session, pt.pdf_path, f.faculty as faculty_name
+            SELECT pt.topic, pt.student_name, pt.session, CASE WHEN pt.report_status = 'approved' THEN pt.pdf_path END AS pdf_path, f.faculty as faculty_name
             FROM project_topics pt
             JOIN students s ON pt.student_id = s.id
             JOIN faculty f ON s.faculty_id = f.id
@@ -74,7 +74,7 @@ try {
         SELECT 
             (SELECT COUNT(*) FROM project_topics WHERE status = 'approved') as active_count,
             (SELECT COUNT(*) FROM past_projects) as archive_count,
-            (SELECT COUNT(*) FROM (SELECT pdf_path FROM project_topics WHERE pdf_path IS NOT NULL AND status='approved' UNION ALL SELECT pdf_path FROM past_projects WHERE pdf_path IS NOT NULL) as p) as pdf_count
+            (SELECT COUNT(*) FROM (SELECT pdf_path FROM project_topics WHERE pdf_path IS NOT NULL AND status='approved' AND report_status='approved' UNION ALL SELECT pdf_path FROM past_projects WHERE pdf_path IS NOT NULL) as p) as pdf_count
     ")->fetch(PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {

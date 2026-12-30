@@ -23,7 +23,7 @@ try {
     
     $stmt = $conn->query("
         SELECT 
-            (SELECT COUNT(*) FROM project_topics WHERE pdf_path IS NOT NULL AND status = 'approved') + 
+            (SELECT COUNT(*) FROM project_topics WHERE pdf_path IS NOT NULL AND status = 'approved' AND report_status = 'approved') + 
             (SELECT COUNT(*) FROM past_projects WHERE pdf_path IS NOT NULL)
     ");
     $stats['with_pdf'] = $stmt->fetchColumn();

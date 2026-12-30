@@ -337,3 +337,71 @@ function sl_copy_panels(PDO $conn, $deptId, $fromSession)
         return ['ok' => false, 'message' => 'Copy failed: ' . safe_error($e)];
     }
 }
+
+/* ------------------------------------------------------------------ */
+/*  Examiner clashes                                                   */
+/* ------------------------------------------------------------------ */
+/*
+ * An examiner cannot sit on two panels that start at the same date and time. Panels of every
+ * department are checked, since one examiner can serve more than one department.
+ */
+
+/**
+ * Other panels at this date and time that share any of these members.
+ * Returns [['member', 'panel', 'panel_type', 'department'], ...]; empty when date or time is not set.
+ */
+function sl_panel_clashes(PDO $conn, $date, $time, array $memberIds, $excludePanelId = null)
+{
+    $memberIds = array_values(array_unique(array_filter(array_map('intval', $memberIds))));
+    if (!$date || !$time || !$memberIds) {
+        return [];
+    }
+    $in = implode(',', array_fill(0, count($memberIds), '?'));
+    $sql = "SELECT u.name AS member, dp.panel_name AS panel, dp.panel_type, d.department_name AS department
+            FROM panel_members pm
+            JOIN defense_panels dp ON dp.id = pm.panel_id
+            JOIN users u ON u.id = pm.supervisor_id
+            LEFT JOIN departments d ON d.id = dp.department_id
+            WHERE dp.panel_date = ? AND dp.panel_time = ? AND pm.supervisor_id IN ($in)";
+    $params = array_merge([$date, $time], $memberIds);
+    if ($excludePanelId) {
+        $sql .= " AND dp.id <> ?";
+        $params[] = (int)$excludePanelId;
+    }
+    $stmt = $conn->prepare($sql . " ORDER BY u.name, dp.panel_name");
+    $stmt->execute($params);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/** One sentence per clash, for the coordinator. */
+function sl_panel_clash_message(array $clashes, $date, $time)
+{
+    $when = date('j M Y', strtotime($date)) . ' at ' . date('g:i a', strtotime($time));
+    $lines = [];
+    foreach ($clashes as $c) {
+        $lines[] = $c['member'] . ' is already on ' . $c['panel'] . ' (' . ucfirst($c['panel_type'])
+            . ($c['department'] ? ', ' . $c['department'] : '') . ')';
+    }
+    return 'Examiner clash on ' . $when . ': ' . implode('; ', array_unique($lines))
+        . '. Choose another date or time, or change the panel members. Nothing was saved.';
+}
+
+/**
+ * Clashes that already exist for a department's panels (for a warning on Manage Panels).
+ * Returns [['member', 'panel_a', 'panel_b', 'panel_date', 'panel_time'], ...].
+ */
+function sl_department_panel_clashes(PDO $conn, $deptId)
+{
+    $scope = sl_panels_per_session($conn) ? " AND a.session = " . $conn->quote(sl_current_session()) : '';
+    $stmt = $conn->prepare("SELECT DISTINCT u.name AS member, a.panel_name AS panel_a, b.panel_name AS panel_b, a.panel_date, a.panel_time
+            FROM defense_panels a
+            JOIN panel_members ma ON ma.panel_id = a.id
+            JOIN panel_members mb ON mb.supervisor_id = ma.supervisor_id AND mb.panel_id <> a.id
+            JOIN defense_panels b ON b.id = mb.panel_id AND b.panel_date = a.panel_date AND b.panel_time = a.panel_time
+            JOIN users u ON u.id = ma.supervisor_id
+            WHERE a.department_id = ? AND a.panel_date IS NOT NULL AND a.panel_time IS NOT NULL
+              AND (b.department_id <> a.department_id OR a.id < b.id)" . $scope . "
+            ORDER BY a.panel_date, a.panel_time, u.name");
+    $stmt->execute([$deptId]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
