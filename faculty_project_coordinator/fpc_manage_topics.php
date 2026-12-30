@@ -52,6 +52,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
     try {
         $action = $_POST['action'] ?? '';
 
+        // New students may only be put in a department of this FPC's own faculty.
+        $deptInFaculty = function ($deptId) use ($conn) {
+            $q = $conn->prepare("SELECT 1 FROM departments WHERE id = ? AND faculty_id = ?");
+            $q->execute([$deptId, $_SESSION['faculty_id']]);
+            return (bool) $q->fetchColumn();
+        };
+
         // CREATE/ADD TOPIC
         if ($action === 'add_topic') {
             $topic = trim($_POST['topic']);
@@ -66,13 +73,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
             }
 
             // Find student ID by Reg No, within the current session
-            $stmt = $conn->prepare("SELECT id FROM students WHERE reg_no = ? AND session = ?");
+            $stmt = $conn->prepare("SELECT id, faculty_id FROM students WHERE reg_no = ? AND session = ?");
             $stmt->execute([$student_reg_no, $current_session]);
             $student = $stmt->fetch();
+
+            if ($student && (int) $student['faculty_id'] !== (int) $_SESSION['faculty_id']) {
+                throw new Exception("Reg No $student_reg_no belongs to a student of another faculty.");
+            }
 
             if (!$student) {
                 // If student doesn't exist this session, create them
                 if (!$departmentId) throw new Exception("Department is required for new students.");
+                if (!$deptInFaculty($departmentId)) throw new Exception("Please choose a department of your faculty.");
 
                 $faculty_id = $_SESSION['faculty_id'];
                 // Create user account first
@@ -135,12 +147,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
                 throw new Exception("Error uploading file.");
             }
 
+            $batchDept = intval($_POST['department_id'] ?? 0);
+            if (!$batchDept || !$deptInFaculty($batchDept)) {
+                throw new Exception("Please choose the department for new students (a department of your faculty).");
+            }
+
             $file = $_FILES['csv_file']['tmp_name'];
             $handle = fopen($file, 'r');
             fgetcsv($handle); // skip header
 
             $successCount = 0;
             $errorCount = 0;
+            $otherFaculty = [];
 
             $conn->beginTransaction();
             while (($data = fgetcsv($handle)) !== FALSE) {
@@ -150,21 +168,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
                 $name = trim($data[2] ?? '');
                 $sessionStr = trim($data[3] ?? $currentSessionYear);
 
-                $stmt = $conn->prepare("SELECT id FROM students WHERE reg_no = ? AND session = ?");
+                $stmt = $conn->prepare("SELECT id, faculty_id FROM students WHERE reg_no = ? AND session = ?");
                 $stmt->execute([$regNo, $current_session]);
                 $student = $stmt->fetch();
+
+                if ($student && (int) $student['faculty_id'] !== (int) $_SESSION['faculty_id']) {
+                    $otherFaculty[] = $regNo;   // another faculty's student: leave them alone
+                    $errorCount++;
+                    continue;
+                }
 
                 if (!$student) {
                     $faculty_id = $_SESSION['faculty_id'];
                     // Create user account first
                     $hashed_pw = password_hash($regNo, PASSWORD_DEFAULT);
-                    $stmt = $conn->prepare("INSERT INTO users (username, password, role, name, department, faculty_id, is_active) VALUES (?, ?, 'stu', ?, 1, ?, 1)");
-                    $stmt->execute([$regNo, $hashed_pw, $name, $faculty_id]);
+                    $stmt = $conn->prepare("INSERT INTO users (username, password, role, name, department, faculty_id, is_active) VALUES (?, ?, 'stu', ?, ?, ?, 1)");
+                    $stmt->execute([$regNo, $hashed_pw, $name, $batchDept, $faculty_id]);
                     $student_id = $conn->lastInsertId();
 
                     // Create student profile
-                    $stmt = $conn->prepare("INSERT INTO students (id, reg_no, name, department, faculty_id, session, first_login) VALUES (?, ?, ?, 1, ?, ?, 1)");
-                    $stmt->execute([$student_id, $regNo, $name, $faculty_id, $current_session]);
+                    $stmt = $conn->prepare("INSERT INTO students (id, reg_no, name, department, faculty_id, session, first_login) VALUES (?, ?, ?, ?, ?, ?, 1)");
+                    $stmt->execute([$student_id, $regNo, $name, $batchDept, $faculty_id, $current_session]);
                 } else {
                     $student_id = $student['id'];
                 }
@@ -177,7 +201,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
             fclose($handle);
 
             $response['success'] = true;
-            $response['message'] = "Batch upload completed. $successCount added, $errorCount errors.";
+            $response['message'] = "Batch upload completed. $successCount added, $errorCount not added.";
+            if ($otherFaculty) {
+                $response['message'] .= ' Skipped (registered in another faculty): ' . implode(', ', array_slice($otherFaculty, 0, 10))
+                    . (count($otherFaculty) > 10 ? ' and ' . (count($otherFaculty) - 10) . ' more' : '') . '.';
+            }
         }
 
         // UPLOAD PDF
@@ -380,6 +408,16 @@ $faculty_departments = $featDeptsStmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="modal-header"><h2>Import CSV</h2><span onclick="closeModal('batchModal')" style="cursor:pointer">&times;</span></div>
         <div class="modal-body"><form id="batchForm"><input type="hidden" name="ajax" value="1"><input type="hidden" name="action" value="batch_upload">
             <div class="form-group"><label>CSV File</label><input type="file" name="csv_file" accept=".csv" class="form-control" required></div>
+            <div class="form-group">
+                <label>Department for new students</label>
+                <select name="department_id" class="form-control" required>
+                    <option value="">Select Department</option>
+                    <?php foreach ($faculty_departments as $d): ?>
+                        <option value="<?php echo $d['id']; ?>"><?php echo htmlspecialchars($d['department_name']); ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <small style="color: #636e72;">Students not yet registered this session are added to this department. Import one department per file.</small>
+            </div>
             <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; background: var(--fud-green-soft); padding: 10px; border-radius: 8px; border: 1px dashed var(--fud-green);">
                 <small style="color: #636e72;">Format: Topic, Reg_No, Name, Session</small>
                 <a href="../assets/topic_template.csv" download class="btn" style="padding: 5px 12px; font-size: 11px; background: #eee; color: #333; height: auto;"><i class="fas fa-download"></i> Template</a>
