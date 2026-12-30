@@ -1,6 +1,7 @@
 <?php
 include_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/database.php';
+include_once __DIR__ . '/../includes/print_letterhead.php';
 
 // Authentication check
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'hod') {
@@ -76,7 +77,7 @@ $assessments = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </div>
 
     <div class="header">
-        <h1>Federal University of Technology</h1>
+        <?php pv_print_letterhead($conn, $dept_id); ?>
         <h2>Department of <?= htmlspecialchars($dept_name) ?></h2>
         <h3>Project Defense Assessment Score Sheet</h3>
         <p>Academic Session: <?= $active_session ?></p>

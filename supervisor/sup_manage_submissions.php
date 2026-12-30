@@ -355,8 +355,19 @@ foreach ($submissions as $sub) {
         }
         .action-row {
             display: flex;
+            flex-direction: column;
             gap: 6px;
-            align-items: center;
+            align-items: stretch;
+        }
+        .action-row .btn, .action-row form { width: 100%; }
+        .action-row form { display: block !important; }
+        #subTable { white-space: normal; }
+        #subTable .student-name { white-space: nowrap; }
+        .action-row .btn { justify-content: center; }
+        @media (max-width: 640px) {
+            #subTable { white-space: normal; }
+            #subTable .action-cell { align-items: stretch; }
+            #subTable td[style*="text-align: right"] { text-align: left !important; }
         }
 
         /* Modal Styles */
@@ -519,7 +530,7 @@ foreach ($submissions as $sub) {
 
             <?php if (count($submissions) > 0): ?>
                 <div class="table-responsive">
-                    <table id="subTable" class="<?= $view_previous ? 'readonly-view' : '' ?>">
+                    <table id="subTable" class="stack-on-phone <?= $view_previous ? 'readonly-view' : '' ?>">
                         <thead>
                             <tr>
                                 <th>Student</th>
@@ -535,18 +546,18 @@ foreach ($submissions as $sub) {
                                 $code_status = !empty($sub['source_code_path']) ? $sub['source_code_status'] : 'not_submitted';
                             ?>
                                 <tr class="sub-row" data-search="<?= strtolower(htmlspecialchars($sub['student_name'] . ' ' . $sub['reg_no'] . ' ' . $sub['topic'])) ?>">
-                                    <td>
+                                    <td data-label="Student">
                                         <div class="student-cell">
                                             <span class="student-name"><?= htmlspecialchars($sub['student_name']) ?></span>
                                             <span class="student-reg"><?= htmlspecialchars($sub['reg_no']) ?><?= $view_previous ? ' &middot; ' . htmlspecialchars($sub['student_session']) : '' ?></span>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Project Topic">
                                         <div class="topic-cell"><?= htmlspecialchars($sub['topic']) ?></div>
                                     </td>
 
                                     <!-- 1. Report Status & Link -->
-                                    <td>
+                                    <td data-label="Report (PDF)">
                                         <div class="sub-block">
                                             <?php if (!empty($sub['pdf_path'])): ?>
                                                 <a href="<?= pv_file_url($sub['pdf_path']) ?>" target="_blank" class="file-link file-link-pdf">
@@ -570,7 +581,7 @@ foreach ($submissions as $sub) {
                                     </td>
 
                                     <!-- 2. Source Code Status & Link -->
-                                    <td>
+                                    <td data-label="Source Code">
                                         <div class="sub-block">
                                             <?php if (!empty($sub['source_code_path'])): ?>
                                                 <?= pv_source_code_html($sub['source_code_path'], 'file-link file-link-zip') ?>
@@ -592,7 +603,7 @@ foreach ($submissions as $sub) {
                                     </td>
 
                                     <!-- Validation Action Controls -->
-                                    <td style="text-align: right;">
+                                    <td data-label="Actions" style="text-align: right;">
                                         <div class="action-cell">
                                             <!-- Report Action Controls -->
                                             <?php if (!empty($sub['pdf_path']) && $sub['report_status'] === 'pending'): ?>

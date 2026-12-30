@@ -205,6 +205,53 @@ select:focus, textarea:focus {
 table th { background-color: var(--fud-green-soft); color: var(--fud-green-darker); }
 
 /* ---------- Printing: never print the app chrome ---------- */
+/* ---------- Dashboard "Needs your attention" panel ---------- */
+.attention-panel {
+    background: #fff;
+    border: 1px solid var(--border-color);
+    border-left: 5px solid var(--fud-gold);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 26px;
+    box-shadow: var(--shadow-sm, 0 4px 14px rgba(0,0,0,0.04));
+}
+.attention-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.attention-head h2 { font-size: 18px; margin: 0; color: var(--fud-green-darker); display: flex; align-items: center; gap: 10px; }
+.attention-head h2 i { color: var(--fud-gold-dark); }
+.attention-allclear { color: var(--fud-success); font-weight: 600; font-size: 14px; }
+.attention-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.attention-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--fud-gold-soft);
+}
+.attention-item.is-info { background: var(--fud-green-soft); }
+.attention-icon {
+    width: 38px; height: 38px; flex-shrink: 0;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; color: var(--fud-gold-dark);
+}
+.attention-item.is-info .attention-icon { color: var(--fud-green); }
+.attention-text { flex: 1; min-width: 0; color: var(--text-main); font-size: 15px; }
+.attention-text strong { font-size: 18px; color: var(--fud-green-darker); margin-right: 2px; }
+.attention-action {
+    flex-shrink: 0;
+    background: var(--fud-green); color: #fff !important;
+    padding: 8px 14px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; text-decoration: none;
+    white-space: nowrap;
+}
+.attention-action:hover { background: var(--fud-green-dark); }
+.attention-done { margin: 12px 0 0; font-size: 13px; color: var(--text-muted); }
+.attention-done i { color: var(--fud-success); }
+@media (max-width: 640px) {
+    .attention-panel { padding: 16px; }
+    .attention-item { flex-wrap: wrap; }
+    .attention-action { width: 100%; text-align: center; }
+}
+
 /* ---------- Footer ---------- */
 footer {
     background: transparent;
@@ -256,7 +303,7 @@ footer p { margin: 0; }
         margin-bottom: 12px;
         background: #fff;
     }
-    table.stack-on-phone td { border: none !important; padding: 8px 0 !important; }
+    table.stack-on-phone td { border: none !important; padding: 8px 0 !important; text-align: left !important; }
     table.stack-on-phone td + td { border-top: 1px dashed var(--border-color) !important; }
     table.stack-on-phone td[data-label]::before {
         content: attr(data-label);

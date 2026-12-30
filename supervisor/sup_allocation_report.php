@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/session.php'; pv_session_start();
 require_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/database.php';
+include_once __DIR__ . '/../includes/print_letterhead.php';
 
 // Auth check
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'sup') {
@@ -55,7 +56,7 @@ $date = date("d F Y");
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=3">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=4">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Allocation Report - <?= htmlspecialchars($supervisor_name) ?></title>
@@ -108,6 +109,7 @@ $date = date("d F Y");
     
     <div class="page">
         <div class="header">
+            <?php pv_print_letterhead($conn, $department_id); ?>
             <?php if ($dept_name): ?>
             <h1>Department of <?= htmlspecialchars($dept_name) ?></h1>
             <?php else: ?>

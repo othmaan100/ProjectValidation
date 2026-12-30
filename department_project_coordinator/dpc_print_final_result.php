@@ -1,6 +1,7 @@
 <?php
 include_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/database.php';
+include_once __DIR__ . '/../includes/print_letterhead.php';
 include_once __DIR__ . '/../includes/session_lifecycle.php';
 // Defense scores count only from panels of the student's own session (a carried-over student's
 // earlier scores are kept but not mixed in). Empty until the Database Upgrade has been run.
@@ -138,7 +139,7 @@ if ($total_count === 0) $lowest = 0;
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=3">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=4">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Official Final Result Broadsheet - <?= htmlspecialchars($dept_name) ?></title>
@@ -288,7 +289,7 @@ if ($total_count === 0) $lowest = 0;
     </div>
 
     <div class="header">
-        <h1>PROJECT VALIDATION & ASSESSMENT SYSTEM</h1>
+        <?php pv_print_letterhead($conn, $dept_id); ?>
         <h2>Department of <?= htmlspecialchars($dept_name) ?></h2>
         <h3>Final Project Result Template & Broadsheet</h3>
         <div class="header-meta">

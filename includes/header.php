@@ -11,7 +11,7 @@ if (!defined('PROJECT_ROOT')) {
 <!-- Core CSS & Icons -->
 <link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/styles.css">
 <!-- University theme: loaded after every page's own styles so its palette applies everywhere -->
-<link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/theme.css?v=3">
+<link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/theme.css?v=4">
 <?php
 $pv_role_labels = [
     'stu' => 'Student', 'sup' => 'Supervisor', 'dpc' => 'Dept. Project Coordinator', 'hod' => 'Head of Department',

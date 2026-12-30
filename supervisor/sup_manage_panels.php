@@ -236,7 +236,7 @@ foreach ($panels as $panel) {
                     <?php if (empty($data['students'])): ?>
                         <div style="padding: 40px; text-align: center; color: #888;">No students assigned to this panel yet.</div>
                     <?php else: ?>
-                        <table>
+                        <table class="stack-on-phone">
                             <thead>
                                 <tr>
                                     <th>Student</th>
@@ -249,26 +249,26 @@ foreach ($panels as $panel) {
                             <tbody>
                                 <?php foreach ($data['students'] as $stu): ?>
                                     <tr>
-                                        <td>
+                                        <td data-label="Student">
                                             <div class="student-info">
                                                 <span class="student-name"><?= htmlspecialchars($stu['student_name']) ?></span>
                                                 <span class="student-reg"><?= htmlspecialchars($stu['reg_no']) ?></span>
                                             </div>
                                         </td>
-                                        <td>
+                                        <td data-label="Approved Project Title">
                                             <div class="project-title"><?= htmlspecialchars($stu['project_title'] ?: 'No approved project yet') ?></div>
                                         </td>
-                                        <td>
+                                        <td data-label="Assessed">
                                             <?php if ($stu['score'] !== null): ?>
                                                 <span class="score-badge score-yes"><i class="fas fa-check"></i> Yes</span>
                                             <?php else: ?>
                                                 <span class="score-badge score-no"><i class="fas fa-times"></i> No</span>
                                             <?php endif; ?>
                                         </td>
-                                        <td>
+                                        <td data-label="Score">
                                             <strong><?= $stu['score'] !== null ? $stu['score'] . ' / ' . ($panel_score_max[$data['panel_type']] ?? 100) : '--' ?></strong>
                                         </td>
-                                        <td style="text-align: right;">
+                                        <td data-label="Action" style="text-align: right;">
                                             <?php if ($view_previous): ?>
                                                 <span style="color: #858796; font-size: 13px;"><i class="fas fa-lock"></i> Closed session</span>
                                             <?php else: ?>

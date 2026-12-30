@@ -1,6 +1,7 @@
 <?php
 include_once __DIR__ .'/../includes/auth.php';
 include_once __DIR__ .'/../includes/database.php';
+include_once __DIR__ .'/../includes/dashboard_attention.php';
 
 // Redirect if user is not HOD
 if ($_SESSION['role'] !== 'hod') {
@@ -93,7 +94,7 @@ $approved_topics = $stmt->fetchColumn();
         /* Stats Grid */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 20px;
             margin-bottom: 30px;
         }
@@ -194,6 +195,8 @@ $approved_topics = $stmt->fetchColumn();
             <p>Departmental Project Coordinator | <strong><?php echo htmlspecialchars($dept_name); ?></strong> | Session <strong><?php echo htmlspecialchars($current_session); ?></strong></p>
         </div>
 
+        <?php pv_render_attention(pv_dept_attention_items($conn, $dept_id, $current_session, 'hod')); ?>
+
         <!-- Stats Grid -->
         <div class="stats-grid">
             <div class="stat-card">
@@ -202,7 +205,7 @@ $approved_topics = $stmt->fetchColumn();
             </div>
             <div class="stat-card">
                 <div class="stat-icon icon-yellow"><i class="fas fa-clock"></i></div>
-                <div class="stat-info"><h3><?php echo $pending_topics; ?></h3><p>Pending Review</p></div>
+                <div class="stat-info"><h3><?php echo $pending_topics; ?></h3><p>Topics Pending</p></div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon icon-green"><i class="fas fa-check-double"></i></div>

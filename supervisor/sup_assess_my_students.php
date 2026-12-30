@@ -154,7 +154,7 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <?php if (empty($students)): ?>
                 <div style="padding: 40px; text-align: center; color: #888;">You don't have any students assigned to you for supervision yet.</div>
             <?php else: ?>
-                <table>
+                <table class="stack-on-phone">
                     <thead>
                         <tr>
                             <th>Student</th>
@@ -167,26 +167,26 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <tbody>
                         <?php foreach ($students as $stu): ?>
                             <tr>
-                                <td>
+                                <td data-label="Student">
                                     <div class="student-info">
                                         <span class="student-name"><?= htmlspecialchars($stu['student_name']) ?></span>
                                         <span class="student-reg"><?= htmlspecialchars($stu['reg_no']) ?></span>
                                     </div>
                                 </td>
-                                <td>
+                                <td data-label="Approved Topic">
                                     <div class="project-title"><?= htmlspecialchars($stu['project_title'] ?: 'No approved topic yet') ?></div>
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     <?php if ($stu['score'] !== null): ?>
                                         <span class="score-badge score-yes"><i class="fas fa-check"></i> Graded</span>
                                     <?php else: ?>
                                         <span class="score-badge score-no"><i class="fas fa-times"></i> Pending</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Score">
                                     <strong><?= $stu['score'] !== null ? $stu['score'] . ' / ' . $supervisor_score_max : '--' ?></strong>
                                 </td>
-                                <td style="text-align: right;">
+                                <td data-label="Action" style="text-align: right;">
                                     <button class="btn btn-assess" onclick="openAssessmentModal(
                                         '<?= $stu['student_id'] ?>', 
                                         '<?= htmlspecialchars($stu['student_name']) ?>', 

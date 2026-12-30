@@ -3,6 +3,7 @@ require_once __DIR__ . '/../includes/session.php'; pv_session_start();
 require_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/database.php';
 include_once __DIR__ . '/../includes/session_lifecycle.php';
+include_once __DIR__ . '/../includes/dashboard_attention.php';
 // Defense scores count only from panels of the student's own session (a carried-over student's
 // earlier scores are kept but not mixed in). Empty until the Database Upgrade has been run.
 $pv_panel_cond = sl_panel_result_cond($conn);
@@ -29,18 +30,7 @@ $stmt = $conn->prepare("SELECT COUNT(*) FROM supervision sp JOIN students s ON s
 $stmt->execute([$supervisor_id, $active_session]);
 $total_students = $stmt->fetchColumn();
 
-// 2. Pending Topic Reviews
-$stmt = $conn->prepare("
-    SELECT COUNT(DISTINCT s.id) 
-    FROM students s
-    JOIN supervision sp ON s.id = sp.student_id
-    JOIN project_topics pt ON s.id = pt.student_id
-    WHERE sp.supervisor_id = ? AND pt.status = 'pending' AND sp.status = 'active' AND s.session = ?
-");
-$stmt->execute([$supervisor_id, $active_session]);
-$pending_reviews = $stmt->fetchColumn();
-
-// 3. Approved Projects
+// 2. Approved Projects
 $stmt = $conn->prepare("
     SELECT COUNT(*) 
     FROM supervision sp
@@ -51,30 +41,7 @@ $stmt = $conn->prepare("
 $stmt->execute([$supervisor_id, $active_session]);
 $approved_projects = $stmt->fetchColumn();
 
-// 4. Panel Assessments Needed
-$stmt = $conn->prepare("
-    SELECT COUNT(spa.student_id)
-    FROM student_panel_assignments spa
-    JOIN panel_members pm ON spa.panel_id = pm.panel_id
-    JOIN defense_panels dp ON dp.id = spa.panel_id
-    LEFT JOIN defense_scores ds ON spa.student_id = ds.student_id AND pm.supervisor_id = ds.supervisor_id AND spa.panel_id = ds.panel_id
-    WHERE pm.supervisor_id = ? AND ds.score IS NULL AND spa.academic_session = ?" . sl_panel_scope($conn) . "
-");
-$stmt->execute([$supervisor_id, $active_session]);
-$pending_assessments = $stmt->fetchColumn();
-
-// 5. Project Reports Pending Approval
-$stmt = $conn->prepare("
-    SELECT COUNT(*) 
-    FROM supervision sp
-    JOIN project_topics pt ON sp.student_id = pt.student_id
-    JOIN students s ON s.id = sp.student_id
-    WHERE sp.supervisor_id = ? AND pt.report_status = 'pending' AND sp.status = 'active' AND s.session = ?
-");
-$stmt->execute([$supervisor_id, $active_session]);
-$pending_reports = $stmt->fetchColumn();
-
-// 6. Fetch student defense results summary for my students
+// 3. Student defense results summary for my students
 $results_stmt = $conn->prepare("
     SELECT s.name, s.reg_no,
            AVG(CASE WHEN dp.panel_type = 'proposal' THEN ds.score END) as proposal_score,
@@ -164,26 +131,16 @@ $current_session = $active_session;
             <p>Project Supervisor | Manage your students and validate their project progress.</p>
         </div>
 
+        <?php pv_render_attention(pv_sup_attention_items($conn, $supervisor_id, $active_session, sl_panel_scope($conn))); ?>
+
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-icon icon-blue"><i class="fas fa-user-friends"></i></div>
                 <div class="stat-info"><h3><?php echo $total_students; ?></h3><p>My Students</p></div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon icon-yellow"><i class="fas fa-clock"></i></div>
-                <div class="stat-info"><h3><?php echo $pending_reviews; ?></h3><p>Pending Topics</p></div>
-            </div>
-            <div class="stat-card">
                 <div class="stat-icon icon-green"><i class="fas fa-check-double"></i></div>
                 <div class="stat-info"><h3><?php echo $approved_projects; ?></h3><p>Approved Projects</p></div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon" style="background: var(--info);"><i class="fas fa-vial"></i></div>
-                <div class="stat-info"><h3><?php echo $pending_assessments; ?></h3><p>Assessments Needed</p></div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon" style="background: var(--danger);"><i class="fas fa-file-upload"></i></div>
-                <div class="stat-info"><h3><?php echo $pending_reports; ?></h3><p>Pending Reports</p></div>
             </div>
         </div>
 

@@ -35,7 +35,7 @@ foreach ($rows as $row) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=3">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=4">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Evaluation Response - Admin</title>
