@@ -19,7 +19,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     exit();
 }
 
-const BK_LOG_FILE = __DIR__ . '/../storage/backup_log.json';
+require_once __DIR__ . '/../includes/backup_lib.php';
 
 /** Readable names for the tables people will look for. Other tables show their own name. */
 $bk_labels = [
@@ -54,142 +54,6 @@ function bk_hidden_column($table, $column)
         || strpos($c, 'token') !== false
         || strpos($c, 'api_key') !== false
         || ($table === 'users' && $c === 'session');
-}
-
-/** Base tables of this database with exact row counts. */
-function bk_tables(PDO $conn)
-{
-    $out = [];
-    foreach ($conn->query("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'")->fetchAll(PDO::FETCH_NUM) as $row) {
-        $name = $row[0];
-        $out[$name] = (int)$conn->query("SELECT COUNT(*) FROM `" . str_replace('`', '``', $name) . "`")->fetchColumn();
-    }
-    ksort($out);
-    return $out;
-}
-
-function bk_log_read()
-{
-    if (!is_file(BK_LOG_FILE)) {
-        return [];
-    }
-    $data = json_decode((string)@file_get_contents(BK_LOG_FILE), true);
-    return is_array($data) ? $data : [];
-}
-
-function bk_log_add(array $entry)
-{
-    $dir = dirname(BK_LOG_FILE);
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0755, true);
-    }
-    if (!is_file($dir . '/.htaccess')) {
-        @file_put_contents($dir . '/.htaccess', "Require all denied\n");
-    }
-    $log = bk_log_read();
-    array_unshift($log, $entry);
-    @file_put_contents(BK_LOG_FILE, json_encode(array_slice($log, 0, 50), JSON_PRETTY_PRINT), LOCK_EX);
-}
-
-/** Stops every output buffer (the CSRF filter included) so a download streams as it is written. */
-function bk_begin_download($filename, $type, $length = null)
-{
-    while (ob_get_level() > 0) {
-        ob_end_clean();
-    }
-    header('Content-Type: ' . $type);
-    header('Content-Disposition: attachment; filename="' . $filename . '"');
-    header('Cache-Control: no-store, no-cache, must-revalidate');
-    header('X-Content-Type-Options: nosniff');
-    if ($length !== null) {
-        header('Content-Length: ' . $length);
-    }
-}
-
-/** Writes the full SQL backup through $write. Returns [table count, row count]. */
-function bk_write_sql(PDO $conn, callable $write)
-{
-    $q = function ($name) { return '`' . str_replace('`', '``', $name) . '`'; };
-    $db = (string)$conn->query("SELECT DATABASE()")->fetchColumn();
-
-    // Read and write TIMESTAMP values in UTC, as mysqldump does, so a restore on a server
-    // with a different time zone keeps the same moments in time.
-    $conn->exec("SET time_zone = '+00:00'");
-
-    $write("-- Project Validation System: full database backup\n");
-    $write("-- Database: " . $db . "\n");
-    $write("-- Created: " . date('Y-m-d H:i:s T') . " by " . ($_SESSION['username'] ?? 'admin') . "\n");
-    $write("-- Restore: import this file into an empty database (phpMyAdmin > Import, or: mysql dbname < file.sql)\n\n");
-    $write("SET NAMES utf8mb4;\nSET time_zone = '+00:00';\nSET FOREIGN_KEY_CHECKS = 0;\nSET UNIQUE_CHECKS = 0;\nSET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';\n\n");
-
-    // Binary columns are written as hex so their bytes survive any character set.
-    $binary = [];
-    $cols = $conn->query("SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()");
-    foreach ($cols->fetchAll(PDO::FETCH_ASSOC) as $c) {
-        if (preg_match('/blob|binary/i', $c['DATA_TYPE'])) {
-            $binary[$c['TABLE_NAME']][$c['COLUMN_NAME']] = true;
-        }
-    }
-
-    $tables = $conn->query("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'")->fetchAll(PDO::FETCH_NUM);
-    $total_rows = 0;
-    foreach ($tables as $t) {
-        $table = $t[0];
-        $create = $conn->query("SHOW CREATE TABLE " . $q($table))->fetch(PDO::FETCH_NUM)[1];
-        $write("--\n-- Table " . $table . "\n--\nDROP TABLE IF EXISTS " . $q($table) . ";\n" . $create . ";\n\n");
-
-        // Unbuffered: rows stream from MySQL one at a time, so large tables don't fill memory.
-        $conn->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
-        $stmt = $conn->query("SELECT * FROM " . $q($table));
-        $columns = null;
-        $batch = [];
-        $flush = function () use (&$batch, &$columns, $write, $q, $table) {
-            if ($batch) {
-                $write("INSERT INTO " . $q($table) . " (" . implode(', ', array_map($q, $columns)) . ") VALUES\n" . implode(",\n", $batch) . ";\n");
-                $batch = [];
-            }
-        };
-        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            if ($columns === null) {
-                $columns = array_keys($row);
-            }
-            $values = [];
-            foreach ($row as $col => $v) {
-                if ($v === null) {
-                    $values[] = 'NULL';
-                } elseif (isset($binary[$table][$col])) {
-                    $values[] = $v === '' ? "''" : '0x' . bin2hex($v);
-                } else {
-                    $values[] = $conn->quote($v);
-                }
-            }
-            $batch[] = '(' . implode(', ', $values) . ')';
-            $total_rows++;
-            if (count($batch) >= 200) {
-                $flush();
-            }
-        }
-        $flush();
-        $stmt->closeCursor();
-        $conn->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, true);
-        $write("\n");
-    }
-
-    foreach ($conn->query("SHOW FULL TABLES WHERE Table_type = 'VIEW'")->fetchAll(PDO::FETCH_NUM) as $v) {
-        $create = $conn->query("SHOW CREATE VIEW " . $q($v[0]))->fetch(PDO::FETCH_NUM)[1];
-        $create = preg_replace('/DEFINER=`[^`]*`@`[^`]*`\s*/', '', $create);
-        $write("DROP VIEW IF EXISTS " . $q($v[0]) . ";\n" . $create . ";\n\n");
-    }
-    foreach ($conn->query("SHOW TRIGGERS")->fetchAll(PDO::FETCH_ASSOC) as $tr) {
-        $create = $conn->query("SHOW CREATE TRIGGER " . $q($tr['Trigger']))->fetch(PDO::FETCH_ASSOC)['SQL Original Statement'] ?? '';
-        if ($create !== '') {
-            $create = preg_replace('/DEFINER=`[^`]*`@`[^`]*`\s*/', '', $create);
-            $write("DROP TRIGGER IF EXISTS " . $q($tr['Trigger']) . ";\nDELIMITER ;;\n" . $create . ";;\nDELIMITER ;\n\n");
-        }
-    }
-
-    $write("SET FOREIGN_KEY_CHECKS = 1;\nSET UNIQUE_CHECKS = 1;\n-- End of backup\n");
-    return [count($tables), $total_rows];
 }
 
 $error = '';
@@ -349,7 +213,7 @@ $fmt_size = function ($b) {
 <div class="bk-page">
     <div class="bk-title">
         <h1><i class="fas fa-database"></i> Backup &amp; Export</h1>
-        <p>Download a full copy of the database, or export any table to open in Excel.</p>
+        <p>Download a full copy of the database, or export any table to open in Excel. To put a backup back, use <a href="sa_restore.php" style="color:var(--fud-green)">Restore Backup</a>.</p>
     </div>
 
     <?php if ($error): ?>
@@ -385,7 +249,7 @@ $fmt_size = function ($b) {
             <li>The backup includes everyone's password hashes and personal details. Keep it somewhere safe, such as an encrypted drive, and don't email it or share it.</li>
             <li>Take one before switching to a new session, before a big import, and at least once a week during the session.</li>
             <li>Uploaded files (report PDFs, guidelines) are not inside the database. Back up the <code>assets/uploads</code> folder from cPanel's File Manager.</li>
-            <li>To restore, import the file into an empty database with phpMyAdmin (Import tab) or <code>mysql dbname &lt; backup.sql</code>. Restoring replaces every table in that database.</li>
+            <li>To put a backup back, use <a href="sa_restore.php">Restore Backup</a>. It checks the file first, saves a safety copy of the current data, and asks for your password before replacing anything.</li>
         </ul>
     </section>
 
@@ -424,7 +288,7 @@ $fmt_size = function ($b) {
 
     <?php if ($log): ?>
     <section class="bk-card">
-        <h2><i class="fas fa-clock-rotate-left"></i> Recent downloads</h2>
+        <h2><i class="fas fa-clock-rotate-left"></i> Recent backups, exports and restores</h2>
         <table class="bk-table">
             <thead><tr><th>When</th><th>What</th><th>By</th><th>Details</th></tr></thead>
             <tbody>
