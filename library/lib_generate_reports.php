@@ -72,10 +72,10 @@ try {
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #5b21b6;
-            --secondary: #0ea5e9;
-            --success: #10b981;
-            --danger: #ef4444;
+            --primary: var(--fud-green);
+            --secondary: var(--fud-info);
+            --success: var(--fud-success);
+            --danger: var(--fud-danger);
             --bg: #f8fafc;
             --card: #ffffff;
             --text: #0f172a;

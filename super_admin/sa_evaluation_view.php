@@ -35,12 +35,13 @@ foreach ($rows as $row) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="stylesheet" href="../assets/css/theme.css?v=2">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Evaluation Response - Admin</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #667eea; }
+        :root { --primary: var(--fud-green); }
         body { font-family: 'Segoe UI', sans-serif; background: #f4f7fe; margin: 0; padding-bottom: 50px; }
         .page-container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
         .back-btn { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); text-decoration: none; font-weight: 600; margin-bottom: 20px; }
@@ -53,7 +54,7 @@ foreach ($rows as $row) {
         .qa-row:last-child { border-bottom: none; }
         .qa-q { font-size: 13px; color: #2d3436; font-weight: 600; margin-bottom: 6px; }
         .qa-a { font-size: 14px; color: #2e7d32; font-weight: 700; }
-        .qa-a.text { color: #2d3436; font-weight: 400; font-style: italic; background: #f8faff; padding: 10px 14px; border-radius: 8px; }
+        .qa-a.text { color: #2d3436; font-weight: 400; font-style: italic; background: var(--fud-green-soft); padding: 10px 14px; border-radius: 8px; }
     </style>
 </head>
 <body>

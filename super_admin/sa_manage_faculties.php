@@ -79,7 +79,7 @@ $faculties = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #4338ca; --secondary: #db2777; --success: #059669; --danger: #dc2626; }
+        :root { --primary: var(--fud-green); --secondary: #db2777; --success: var(--fud-success); --danger: var(--fud-danger); }
         body { font-family: 'Outfit', sans-serif; background: #f1f5f9; padding: 20px; }
         .container { max-width: 1000px; margin: 0 auto; }
         .header { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }

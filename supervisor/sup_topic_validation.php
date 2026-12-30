@@ -127,7 +127,7 @@ $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 ?>
 <?php include_once __DIR__ . '/../includes/header.php'; ?>
 <style>
-    :root { --primary: #4e73df; --success: #1cc88a; --danger: #e74a3b; --warning: #f6c23e; --glass: rgba(255, 255, 255, 0.95); }
+    :root { --primary: var(--fud-green); --success: var(--fud-success); --danger: var(--fud-danger); --warning: var(--fud-gold); --glass: rgba(255, 255, 255, 0.95); }
     body { font-family: 'Segoe UI', sans-serif; background: #f8f9fc; margin: 0; color: #2d3436; }
     .page-container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
 

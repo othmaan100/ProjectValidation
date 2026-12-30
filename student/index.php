@@ -103,14 +103,14 @@ if (isset($_GET['error']) && $_GET['error'] === 'schedule_closed') {
     <title>Student Dashboard | Project Pro</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #667eea; --secondary: #764ba2; --success: #1cc88a; --danger: #e74a3b; --warning: #f6c23e; --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --success: var(--fud-success); --danger: var(--fud-danger); --warning: var(--fud-gold); --glass: rgba(255, 255, 255, 0.95); }
         body { font-family: 'Segoe UI', sans-serif; background: #f4f7fe; margin: 0; color: #2d3436; }
         .page-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
         
         .hero { 
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%); 
             padding: 40px; border-radius: 20px; color: white; margin-bottom: 30px;
-            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.25);
+            box-shadow: 0 10px 25px rgba(15, 107, 58, 0.25);
             display: flex; justify-content: space-between; align-items: center;
         }
         .hero-text h1 { margin: 0; font-size: 28px; }
@@ -140,17 +140,17 @@ if (isset($_GET['error']) && $_GET['error'] === 'schedule_closed') {
         .status-rejected { background: #ffebee; color: #c62828; }
 
         .action-card { 
-            background: linear-gradient(135deg, #1cc88a 0%, #13855c 100%); 
+            background: linear-gradient(135deg, var(--fud-success) 0%, #13855c 100%); 
             padding: 30px; border-radius: 20px; color: white; text-align: center;
             display: flex; flex-direction: column; align-items: center; gap: 15px;
         }
         .btn-action { 
-            background: white; color: #1cc88a; padding: 12px 25px; border-radius: 12px; 
+            background: white; color: var(--fud-success); padding: 12px 25px; border-radius: 12px; 
             text-decoration: none; font-weight: 700; transition: 0.3s;
         }
         .btn-action:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
 
-        .supervisor-card { background: #f8faff; border: 1px dashed #667eea; padding: 20px; border-radius: 15px; margin-top: 20px; }
+        .supervisor-card { background: var(--fud-green-soft); border: 1px dashed var(--fud-green); padding: 20px; border-radius: 15px; margin-top: 20px; }
         .supervisor-card i { color: var(--primary); margin-right: 8px; }
 
         @media (max-width: 992px) { .main-grid { grid-template-columns: 1fr; } }

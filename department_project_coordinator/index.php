@@ -66,7 +66,7 @@ $approved_topics = $stmt->fetchColumn();
 
         /* Hero Section */
         .hero {
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            background: linear-gradient(135deg, var(--fud-green-dark) 0%, var(--fud-green) 100%);
             padding: 40px;
             border-radius: 20px;
             color: white;
@@ -122,10 +122,10 @@ $approved_topics = $stmt->fetchColumn();
             color: white;
         }
 
-        .icon-blue { background: #4e73df; }
-        .icon-yellow { background: #f6c23e; }
-        .icon-green { background: #1cc88a; }
-        .icon-purple { background: #6f42c1; }
+        .icon-blue { background: var(--fud-green); }
+        .icon-yellow { background: var(--fud-gold); }
+        .icon-green { background: var(--fud-success); }
+        .icon-purple { background: var(--fud-gold-dark); }
 
         .stat-info h3 { font-size: 28px; color: #333; margin-bottom: 2px; }
         .stat-info p { font-size: 14px; color: #777; font-weight: 600; text-transform: uppercase; }
@@ -155,7 +155,7 @@ $approved_topics = $stmt->fetchColumn();
 
         .action-card i {
             font-size: 40px;
-            color: #4e73df;
+            color: var(--fud-green);
             margin-bottom: 10px;
         }
 
@@ -168,7 +168,7 @@ $approved_topics = $stmt->fetchColumn();
             align-items: center;
             gap: 10px;
             padding: 12px 25px;
-            background: #4e73df;
+            background: var(--fud-green);
             color: white;
             text-decoration: none;
             border-radius: 10px;
@@ -176,7 +176,7 @@ $approved_topics = $stmt->fetchColumn();
             transition: background 0.3s;
         }
 
-        .action-btn:hover { background: #2e59d9; }
+        .action-btn:hover { background: var(--fud-green-dark); }
 
         @media (max-width: 768px) {
             .hero { padding: 30px 20px; }
@@ -244,61 +244,61 @@ $approved_topics = $stmt->fetchColumn();
                 <i class="fas fa-calendar-alt"></i>
                 <h2>Submission Schedule</h2>
                 <p>Define the start and end dates for project topic submissions. Control when students can access the submission portal.</p>
-                <a href="dpc_submission_schedule.php" class="action-btn" style="background: #6f42c1;">Manage Schedule <i class="fas fa-clock"></i></a>
+                <a href="dpc_submission_schedule.php" class="action-btn" style="background: var(--fud-gold-dark);">Manage Schedule <i class="fas fa-clock"></i></a>
             </div>
             <div class="action-card">
                 <i class="fas fa-users-rectangle"></i>
                 <h2>Manage Panels</h2>
                 <p>Create project defense panels, assign supervisors as members, and view detailed allocation lists.</p>
-                <a href="dpc_manage_panels.php" class="action-btn" style="background: #1cc88a;">Launch Panel Manager <i class="fas fa-arrow-right"></i></a>
+                <a href="dpc_manage_panels.php" class="action-btn" style="background: var(--fud-success);">Launch Panel Manager <i class="fas fa-arrow-right"></i></a>
             </div>
             <div class="action-card">
                 <i class="fas fa-vial"></i>
                 <h2>View Assessments</h2>
                 <p>Monitor student defense scores given by panel members. View performance averages and print assessment reports.</p>
-                <a href="dpc_view_assessments.php" class="action-btn" style="background: #36b9cc;">View All Scores <i class="fas fa-arrow-right"></i></a>
+                <a href="dpc_view_assessments.php" class="action-btn" style="background: var(--fud-info);">View All Scores <i class="fas fa-arrow-right"></i></a>
             </div>
             <div class="action-card">
-                <i class="fas fa-file-pdf" style="color: #27ae60;"></i>
+                <i class="fas fa-file-pdf" style="color: var(--fud-success);"></i>
                 <h2>Project Submissions</h2>
                 <p>Review and approve final project report uploads from all students in your department. Oversight of supervisor approvals.</p>
-                <a href="dpc_manage_submissions.php" class="action-btn" style="background: #27ae60;">Review Submissions <i class="fas fa-file-upload"></i></a>
+                <a href="dpc_manage_submissions.php" class="action-btn" style="background: var(--fud-success);">Review Submissions <i class="fas fa-file-upload"></i></a>
             </div>
             <div class="action-card">
-                <i class="fas fa-file-signature" style="color: #4338ca;"></i>
+                <i class="fas fa-file-signature" style="color: var(--fud-green);"></i>
                 <h2>Final Result Template</h2>
                 <p>View complete student result template with weighted calculations: 30% CA (External Defense) and 70% Exam (Proposal, Internal & Supervisor). Export to CSV and print broadsheets.</p>
-                <a href="dpc_final_result_template.php" class="action-btn" style="background: #4338ca;">Open Result Template <i class="fas fa-arrow-right"></i></a>
+                <a href="dpc_final_result_template.php" class="action-btn" style="background: var(--fud-green);">Open Result Template <i class="fas fa-arrow-right"></i></a>
             </div>
             <div class="action-card">
-                <i class="fas fa-book-open" style="color: #6c5ce7;"></i>
+                <i class="fas fa-book-open" style="color: var(--fud-gold-dark);"></i>
                 <h2>Project Guideline</h2>
                 <p>Upload the official PDF project guideline for your department students to download.</p>
-                <a href="dpc_upload_guideline.php" class="action-btn" style="background: #6c5ce7;">Upload Guideline <i class="fas fa-upload"></i></a>
+                <a href="dpc_upload_guideline.php" class="action-btn" style="background: var(--fud-gold-dark);">Upload Guideline <i class="fas fa-upload"></i></a>
             </div>
             <div class="action-card">
-                <i class="fas fa-tasks" style="color: #f39c12;"></i>
+                <i class="fas fa-tasks" style="color: var(--fud-gold);"></i>
                 <h2>Chapter Settings</h2>
                 <p>Define the number of chapters required for projects in your department. Default is usually 5.</p>
-                <a href="dpc_chapter_settings.php" class="action-btn" style="background: #f39c12;">Set Chapters <i class="fas fa-cog"></i></a>
+                <a href="dpc_chapter_settings.php" class="action-btn" style="background: var(--fud-gold);">Set Chapters <i class="fas fa-cog"></i></a>
             </div>
             <div class="action-card">
-                <i class="fas fa-chart-line" style="color: #d35400;"></i>
+                <i class="fas fa-chart-line" style="color: var(--fud-warning);"></i>
                 <h2>Chapter Progress</h2>
                 <p>Track the chapter approval status for all students. Monitor which students are falling behind and print completion reports.</p>
-                <a href="dpc_chapter_reports.php" class="action-btn" style="background: #d35400;">View Progress <i class="fas fa-print"></i></a>
+                <a href="dpc_chapter_reports.php" class="action-btn" style="background: var(--fud-warning);">View Progress <i class="fas fa-print"></i></a>
             </div>
             <div class="action-card">
-                <i class="fas fa-envelope-open-text" style="color: #4e73df;"></i>
+                <i class="fas fa-envelope-open-text" style="color: var(--fud-green);"></i>
                 <h2>In-App Messaging</h2>
                 <p>Communicate directly with departmental supervisors. Send instructions, feedback, and project-wide announcements.</p>
-                <a href="../app_messages.php" class="action-btn" style="background: #4e73df;">Open Conversations <i class="fas fa-comments"></i></a>
+                <a href="../app_messages.php" class="action-btn" style="background: var(--fud-green);">Open Conversations <i class="fas fa-comments"></i></a>
             </div>
             <div class="action-card">
                 <i class="fas fa-user-shield"></i>
                 <h2>Security Settings</h2>
                 <p>Maintain your account security by updating your password regularly.</p>
-                <a href="dpc_change_password.php" class="action-btn" style="background: #e74a3b;">Change Password <i class="fas fa-key"></i></a>
+                <a href="dpc_change_password.php" class="action-btn" style="background: var(--fud-danger);">Change Password <i class="fas fa-key"></i></a>
             </div>
         </div>
     </div>

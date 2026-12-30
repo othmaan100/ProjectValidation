@@ -99,9 +99,9 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4338ca;
-            --success: #059669;
-            --info: #36b9cc;
+            --primary: var(--fud-green);
+            --success: var(--fud-success);
+            --info: var(--fud-info);
             --bg: #f1f5f9;
         }
         body { font-family: 'Outfit', sans-serif; background: var(--bg); margin: 0; color: #1e293b; }

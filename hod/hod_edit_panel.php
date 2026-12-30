@@ -206,10 +206,10 @@ $unassigned_students = $unassigned_stmt->fetchAll(PDO::FETCH_ASSOC);
         * { box-sizing: border-box; }
         
         :root {
-            --primary: #4338ca;
-            --primary-light: #6366f1;
-            --success: #059669;
-            --danger: #dc2626;
+            --primary: var(--fud-green);
+            --primary-light: var(--fud-green);
+            --success: var(--fud-success);
+            --danger: var(--fud-danger);
             --bg-body: #f1f5f9;
             --card-bg: #ffffff;
             --text-main: #1e293b;
@@ -223,8 +223,8 @@ $unassigned_students = $unassigned_stmt->fetchAll(PDO::FETCH_ASSOC);
         .header h1 { font-size: 24px; font-weight: 700; color: var(--primary); margin: 0; }
 
         .alert { padding: 15px 25px; border-radius: 12px; margin-bottom: 25px; display: flex; align-items: center; gap: 15px; font-weight: 600; }
-        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #10b981; }
-        .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #ef4444; }
+        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid var(--fud-success); }
+        .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid var(--fud-danger); }
 
         .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; }
         .card { background: white; padding: 30px; border-radius: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
@@ -239,7 +239,7 @@ $unassigned_students = $unassigned_stmt->fetchAll(PDO::FETCH_ASSOC);
 
         .btn { padding: 12px 20px; border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
         .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: #3730a3; transform: translateY(-2px); }
+        .btn-primary:hover { background: var(--fud-green-dark); transform: translateY(-2px); }
         .btn-danger { background: #fee2e2; color: var(--danger); font-size: 13px; }
         .btn-danger:hover { background: var(--danger); color: white; }
         .btn-secondary { background: #f1f5f9; color: var(--text-main); }

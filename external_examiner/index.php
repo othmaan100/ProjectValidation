@@ -40,11 +40,11 @@ $panels = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #4f46e5; --secondary: #ec4899; --glass: rgba(255, 255, 255, 0.95); --text-main: #1e293b; --text-muted: #64748b; }
+        :root { --primary: var(--fud-green); --secondary: #ec4899; --glass: rgba(255, 255, 255, 0.95); --text-main: #1e293b; --text-muted: #64748b; }
         * { margin:0; padding:0; box-sizing: border-box; }
         body { font-family: 'Outfit', sans-serif; background: #f1f5f9; color: var(--text-main); }
         .dashboard-container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
-        .welcome-card { background: linear-gradient(135deg, var(--primary) 0%, #312e81 100%); color: white; padding: 40px; border-radius: 30px; margin-bottom: 30px; box-shadow: 0 10px 25px rgba(79, 70, 229, 0.2); }
+        .welcome-card { background: linear-gradient(135deg, var(--primary) 0%, #312e81 100%); color: white; padding: 40px; border-radius: 30px; margin-bottom: 30px; box-shadow: 0 10px 25px rgba(15, 107, 58, 0.2); }
         .welcome-card h1 { font-size: 32px; margin-bottom: 10px; }
         .welcome-card p { opacity: 0.9; font-size: 18px; }
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; }
@@ -53,8 +53,8 @@ $panels = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .panel-name { font-size: 20px; font-weight: 700; color: var(--primary); margin-bottom: 15px; }
         .panel-info { display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 15px; margin-bottom: 20px; }
         .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--primary); color: white; padding: 12px 24px; border-radius: 12px; text-decoration: none; font-weight: 600; transition: 0.3s; }
-        .btn:hover { background: #4338ca; box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.2); }
-        .stats-badge { background: #e0e7ff; color: var(--primary); padding: 5px 15px; border-radius: 50px; font-size: 13px; font-weight: 700; }
+        .btn:hover { background: var(--fud-green); box-shadow: 0 10px 15px -3px rgba(15, 107, 58, 0.2); }
+        .stats-badge { background: var(--fud-green-soft); color: var(--primary); padding: 5px 15px; border-radius: 50px; font-size: 13px; font-weight: 700; }
     </style>
 </head>
 <body>

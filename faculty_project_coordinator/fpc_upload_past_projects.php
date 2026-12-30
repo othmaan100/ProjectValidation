@@ -159,6 +159,7 @@ function handleUploadPdf($conn) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="stylesheet" href="../assets/css/theme.css?v=2">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Past Projects - Project Validation System</title>
@@ -172,7 +173,7 @@ function handleUploadPdf($conn) {
         
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%);
             min-height: 100vh;
             padding: 20px;
             color: #333;
@@ -202,7 +203,7 @@ function handleUploadPdf($conn) {
             left: 0;
             right: 0;
             height: 5px;
-            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #667eea);
+            background: linear-gradient(90deg, var(--fud-green), var(--fud-green-dark), #f093fb, var(--fud-green));
             background-size: 200% 100%;
             animation: gradientShift 3s ease infinite;
         }
@@ -213,11 +214,11 @@ function handleUploadPdf($conn) {
         }
         
         .page-title {
-            color: #667eea;
+            color: var(--fud-green);
             font-size: 36px;
             font-weight: 700;
             margin-bottom: 10px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -293,7 +294,7 @@ function handleUploadPdf($conn) {
         
         .tab-btn.active {
             background: white;
-            color: #667eea;
+            color: var(--fud-green);
             box-shadow: 0 4px 12px rgba(0,0,0,0.05);
         }
         
@@ -352,13 +353,13 @@ function handleUploadPdf($conn) {
         
         input:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: var(--fud-green);
             background: white;
-            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            box-shadow: 0 0 0 4px rgba(15, 107, 58, 0.1);
         }
 
         .file-upload-wrapper {
-            border: 2px dashed #667eea;
+            border: 2px dashed var(--fud-green);
             padding: 30px;
             border-radius: 15px;
             text-align: center;
@@ -369,12 +370,12 @@ function handleUploadPdf($conn) {
         
         .file-upload-wrapper:hover {
             background: #eff2ff;
-            border-color: #764ba2;
+            border-color: var(--fud-green-dark);
         }
         
         .file-upload-wrapper i {
             font-size: 40px;
-            color: #667eea;
+            color: var(--fud-green);
             margin-bottom: 15px;
         }
         
@@ -387,7 +388,7 @@ function handleUploadPdf($conn) {
         .submit-btn {
             width: 100%;
             padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%);
             color: white;
             border: none;
             border-radius: 12px;
@@ -404,7 +405,7 @@ function handleUploadPdf($conn) {
         
         .submit-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 8px 25px rgba(15, 107, 58, 0.4);
         }
 
         /* Recent Activity Table */
@@ -459,8 +460,8 @@ function handleUploadPdf($conn) {
             border-radius: 6px;
             font-size: 11px;
             font-weight: 700;
-            background: #eef2ff;
-            color: #667eea;
+            background: var(--fud-green-soft);
+            color: var(--fud-green);
         }
 
         .btn-back {
@@ -550,7 +551,7 @@ function handleUploadPdf($conn) {
                 <!-- Batch Upload Mode -->
                 <div id="section_batch_upload" class="mode-section">
                     <div style="margin-bottom: 20px; text-align: right;">
-                        <a href="?download_template=1" class="tab-btn" style="display: inline-flex; width: auto; background: #eef2ff; color: #667eea; border: 1px solid #667eea;">
+                        <a href="?download_template=1" class="tab-btn" style="display: inline-flex; width: auto; background: var(--fud-green-soft); color: var(--fud-green); border: 1px solid var(--fud-green);">
                             <i class="fas fa-download"></i> Download CSV Template
                         </a>
                     </div>

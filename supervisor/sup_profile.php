@@ -64,17 +64,17 @@ $supervisor = $stmt->fetch();
     <title>My Profile | Supervisor</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #4e73df; --success: #1cc88a; --danger: #e74a3b; }
+        :root { --primary: var(--fud-green); --success: var(--fud-success); --danger: var(--fud-danger); }
         body { font-family: 'Segoe UI', sans-serif; background: #f8f9fc; margin: 0; }
         .page-container { max-width: 600px; margin: 50px auto; padding: 20px; }
         .card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
         .card h1 { margin-top: 0; color: #2c3e50; font-size: 24px; text-align: center; margin-bottom: 30px; }
         .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #4e73df; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--fud-green); }
         .form-control { width: 100%; padding: 12px; border: 1px solid #d1d3e2; border-radius: 10px; box-sizing: border-box; }
         .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.3s; }
         .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: #224abe; }
+        .btn-primary:hover { background: var(--fud-green-dark); }
         .alert { padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center; }
         .alert-success { background: #e8f5e9; color: #2e7d32; }
         .alert-danger { background: #ffebee; color: #c62828; }

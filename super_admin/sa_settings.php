@@ -114,12 +114,12 @@ if (!in_array($current_session_value, $known_sessions, true)) {
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4338ca;
-            --primary-light: #6366f1;
+            --primary: var(--fud-green);
+            --primary-light: var(--fud-green);
             --secondary: #db2777;
-            --success: #059669;
+            --success: var(--fud-success);
             --warning: #d97706;
-            --danger: #dc2626;
+            --danger: var(--fud-danger);
             --bg-body: #f1f5f9;
             --card-bg: #ffffff;
             --text-main: #1e293b;
@@ -151,8 +151,8 @@ if (!in_array($current_session_value, $known_sessions, true)) {
             gap: 15px;
             font-weight: 600;
         }
-        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #10b981; }
-        .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #ef4444; }
+        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid var(--fud-success); }
+        .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid var(--fud-danger); }
 
         .settings-card {
             background: white;
@@ -198,7 +198,7 @@ if (!in_array($current_session_value, $known_sessions, true)) {
             outline: none;
         }
         
-        input:focus, textarea:focus { border-color: var(--primary-light); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+        input:focus, textarea:focus { border-color: var(--primary-light); box-shadow: 0 0 0 4px rgba(15, 107, 58, 0.1); }
         
         .toggle-switch {
             display: flex;
@@ -250,7 +250,7 @@ if (!in_array($current_session_value, $known_sessions, true)) {
             justify-content: center;
             margin-top: 20px;
         }
-        .btn-save:hover { background: #3730a3; transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(67, 56, 202, 0.3); }
+        .btn-save:hover { background: var(--fud-green-dark); transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(15, 107, 58, 0.3); }
         
         .help-text { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
 

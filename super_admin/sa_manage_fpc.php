@@ -81,7 +81,7 @@ $faculties = $conn->query("SELECT id, faculty FROM faculty ORDER BY faculty ASC"
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #4338ca; --secondary: #db2777; --success: #059669; --danger: #dc2626; --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --secondary: #db2777; --success: var(--fud-success); --danger: var(--fud-danger); --glass: rgba(255, 255, 255, 0.95); }
         body { font-family: 'Outfit', sans-serif; background: #f1f5f9; padding: 20px; }
         .container { max-width: 1200px; margin: 0 auto; }
         .header { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
@@ -105,7 +105,7 @@ $faculties = $conn->query("SELECT id, faculty FROM faculty ORDER BY faculty ASC"
         .form-group.full-width { grid-column: span 2; }
         .form-group label { display: block; margin-bottom: 10px; font-weight: 700; color: #475569; font-size: 15px; letter-spacing: 0.3px; }
         .form-control { width: 100%; padding: 18px 20px; border: 2px solid #e2e8f0; border-radius: 14px; font-family: inherit; box-sizing: border-box; font-size: 16px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); background-color: #f8fafc; color: #1e293b; }
-        .form-control:focus { outline: none; border-color: #6366f1; background-color: white; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+        .form-control:focus { outline: none; border-color: var(--fud-green); background-color: white; box-shadow: 0 0 0 4px rgba(15, 107, 58, 0.1); }
         
         .toast { position: fixed; bottom: 20px; right: 20px; padding: 15px 25px; border-radius: 10px; background: #333; color: white; display: none; z-index: 1001; }
     </style>
@@ -147,7 +147,7 @@ $faculties = $conn->query("SELECT id, faculty FROM faculty ORDER BY faculty ASC"
                             <tr>
                                 <td><strong><?= htmlspecialchars($f['username']) ?></strong></td>
                                 <td><?= htmlspecialchars($f['name']) ?></td>
-                                <td><span class="btn" style="background: #eef2ff; color: #4338ca; padding: 4px 12px; font-size: 12px;"><?= htmlspecialchars($f['faculty_name']) ?></span></td>
+                                <td><span class="btn" style="background: var(--fud-green-soft); color: var(--fud-green); padding: 4px 12px; font-size: 12px;"><?= htmlspecialchars($f['faculty_name']) ?></span></td>
                                 <td><?= htmlspecialchars($f['email']) ?></td>
                                 <td style="text-align: right;">
                                     <button class="btn" style="background: #f1f5f9; padding: 8px;" onclick='openEditModal(<?= json_encode($f) ?>)'><i class="fas fa-edit"></i></button>

@@ -55,8 +55,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_chapters'])) {
         .form-group { margin-bottom: 25px; }
         .form-group label { display: block; margin-bottom: 10px; font-weight: 600; color: #2d3436; }
         .form-control { width: 100%; padding: 15px; border: 2px solid #eee; border-radius: 12px; font-size: 16px; }
-        .btn { padding: 15px 30px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; background: #4e73df; color: white; width: 100%; font-size: 16px; }
-        .btn:hover { background: #2e59d9; transform: translateY(-2px); }
+        .btn { padding: 15px 30px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; background: var(--fud-green); color: white; width: 100%; font-size: 16px; }
+        .btn:hover { background: var(--fud-green-dark); transform: translateY(-2px); }
         .alert { padding: 15px; border-radius: 10px; margin-bottom: 20px; font-weight: 600; }
         .alert-success { background: #d4edda; color: #155724; border-left: 5px solid #28a745; }
         .alert-error { background: #f8d7da; color: #721c24; border-left: 5px solid #dc3545; }

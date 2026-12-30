@@ -55,6 +55,7 @@ $date = date("d F Y");
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="stylesheet" href="../assets/css/theme.css?v=2">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Allocation Report - <?= htmlspecialchars($supervisor_name) ?></title>
@@ -86,7 +87,7 @@ $date = date("d F Y");
         
         .action-bar { text-align: center; padding: 20px; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
         .btn { padding: 10px 20px; font-size: 16px; color: white; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; margin: 0 10px; display: inline-block; font-family: Arial, sans-serif; }
-        .btn-print { background: #4e73df; }
+        .btn-print { background: var(--fud-green); }
         .btn-back { background: #6c757d; }
         
         .print-only { display: none; }
@@ -141,7 +142,7 @@ $date = date("d F Y");
             <p>Kindly check the box below to indicate your acceptance.</p>
             
             <?php if ($acceptance): ?>
-                <div class="acceptance" style="color: #1cc88a; font-weight: bold; font-family: Arial, sans-serif;">
+                <div class="acceptance" style="color: var(--fud-success); font-weight: bold; font-family: Arial, sans-serif;">
                     <i class="fas fa-check-circle" style="font-size: 24px; margin-right: 10px;"></i>
                     Allocation Accepted on <?= date('d M Y, h:i A', strtotime($acceptance['accepted_at'])) ?>
                 </div>

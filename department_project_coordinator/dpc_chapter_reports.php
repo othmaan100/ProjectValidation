@@ -50,7 +50,7 @@ $report_data = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .report-table th { background: #f8fafc; padding: 12px; border: 1px solid #e2e8f0; text-align: left; font-size: 12px; text-transform: uppercase; color: #64748b; }
         .report-table td { padding: 12px; border: 1px solid #e2e8f0; font-size: 14px; }
         .progress-bar-container { width: 100%; background: #f1f5f9; height: 8px; border-radius: 4px; overflow: hidden; }
-        .progress-bar { height: 100%; background: #10b981; }
+        .progress-bar { height: 100%; background: var(--fud-success); }
         .print-btn { background: #1a202c; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
         
         @media print {
@@ -123,16 +123,16 @@ $report_data = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <td><code><?= htmlspecialchars($row['reg_no']) ?></code></td>
                         <td><?= htmlspecialchars($row['supervisor_name'] ?: 'N/A') ?></td>
                         <td style="text-align: center;">
-                            <?= $row['proposal_status'] == 'approved' ? '<span style="color: #10b981; font-size: 18px;"><i class="fas fa-check-circle"></i></span>' : '<span style="color: #cbd5e1; font-size: 18px;"><i class="fas fa-times-circle"></i></span>' ?>
+                            <?= $row['proposal_status'] == 'approved' ? '<span style="color: var(--fud-success); font-size: 18px;"><i class="fas fa-check-circle"></i></span>' : '<span style="color: #cbd5e1; font-size: 18px;"><i class="fas fa-times-circle"></i></span>' ?>
                         </td>
                         <td style="text-align: center;">
-                            <?= $row['internal_status'] == 'approved' ? '<span style="color: #10b981; font-size: 18px;"><i class="fas fa-check-circle"></i></span>' : '<span style="color: #cbd5e1; font-size: 18px;"><i class="fas fa-times-circle"></i></span>' ?>
+                            <?= $row['internal_status'] == 'approved' ? '<span style="color: var(--fud-success); font-size: 18px;"><i class="fas fa-check-circle"></i></span>' : '<span style="color: #cbd5e1; font-size: 18px;"><i class="fas fa-times-circle"></i></span>' ?>
                         </td>
                         <td style="text-align: center;">
-                            <?= $row['external_status'] == 'approved' ? '<span style="color: #10b981; font-size: 18px;"><i class="fas fa-check-circle"></i></span>' : '<span style="color: #cbd5e1; font-size: 18px;"><i class="fas fa-times-circle"></i></span>' ?>
+                            <?= $row['external_status'] == 'approved' ? '<span style="color: var(--fud-success); font-size: 18px;"><i class="fas fa-check-circle"></i></span>' : '<span style="color: #cbd5e1; font-size: 18px;"><i class="fas fa-times-circle"></i></span>' ?>
                         </td>
                         <td>
-                            <div style="margin-bottom: 4px; font-weight: bold; font-size: 12px; color: #10b981;">
+                            <div style="margin-bottom: 4px; font-weight: bold; font-size: 12px; color: var(--fud-success);">
                                 <?= $percent ?>%
                             </div>
                             <div class="progress-bar-container">

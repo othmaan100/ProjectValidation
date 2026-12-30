@@ -161,8 +161,8 @@ if ($selected_contact_id) {
     <link rel="stylesheet" href="assets/css/styles.css">
     <style>
         :root {
-            --primary: #4e73df;
-            --primary-dark: #224abe;
+            --primary: var(--fud-green);
+            --primary-dark: var(--fud-green-dark);
             --bg-light: #f8fafc;
             --border: #e2e8f0;
             --text-main: #334155;
@@ -221,7 +221,7 @@ if ($selected_contact_id) {
             align-items: center;
             gap: 12px;
             padding: 12px 15px;
-            background: rgba(78, 115, 223, 0.05);
+            background: rgba(15, 107, 58, 0.05);
             color: var(--primary);
             border-radius: 8px;
             text-decoration: none;
@@ -233,7 +233,7 @@ if ($selected_contact_id) {
         }
 
         .broadcast-btn:hover {
-            background: rgba(78, 115, 223, 0.1);
+            background: rgba(15, 107, 58, 0.1);
         }
 
         .contact-card {
@@ -257,7 +257,7 @@ if ($selected_contact_id) {
         .avatar {
             width: 45px;
             height: 45px;
-            background: linear-gradient(135deg, var(--primary), #6366f1);
+            background: linear-gradient(135deg, var(--primary), var(--fud-green));
             color: white;
             border-radius: 50%;
             display: flex;
@@ -402,7 +402,7 @@ if ($selected_contact_id) {
         .btn-send:hover { background: var(--primary-dark); transform: scale(1.05); }
 
         .unread-badge {
-            background: #e74a3b;
+            background: var(--fud-danger);
             color: white;
             font-size: 10px;
             padding: 2px 6px;
@@ -429,7 +429,7 @@ if ($selected_contact_id) {
 
     <div class="container" style="max-width: 1400px; padding: 10px;">
         <?php if(isset($_GET['broadcast_sent'])): ?>
-            <div style="background: #10b981; color: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+            <div style="background: var(--fud-success); color: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
                 <i class="fas fa-check-circle"></i> Broadcast message sent successfully!
             </div>
         <?php endif; ?>
@@ -494,7 +494,7 @@ if ($selected_contact_id) {
                         </div>
                         <div style="flex: 1;">
                             <div style="font-weight: 800; color: var(--text-main);"><?= htmlspecialchars($selected_name) ?></div>
-                            <div style="font-size: 12px; color: #10b981;">
+                            <div style="font-size: 12px; color: var(--fud-success);">
                                 <?php if($selected_broadcast): ?>
                                     System Broadcast Channel
                                 <?php else: ?>
@@ -507,7 +507,7 @@ if ($selected_contact_id) {
                     <div class="chat-body" id="chatBody">
                         <?php if ($selected_broadcast): ?>
                             <div style="text-align: center; padding: 40px;">
-                                <div style="width: 80px; height: 80px; background: rgba(78, 115, 223, 0.1); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 30px;">
+                                <div style="width: 80px; height: 80px; background: rgba(15, 107, 58, 0.1); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 30px;">
                                     <i class="fas fa-bullhorn"></i>
                                 </div>
                                 <h3 style="margin-bottom: 10px;">New Broadcast</h3>

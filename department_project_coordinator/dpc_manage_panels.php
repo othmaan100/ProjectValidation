@@ -147,10 +147,10 @@ $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
         * { box-sizing: border-box; }
         
         :root {
-            --primary: #4338ca;
-            --primary-light: #6366f1;
-            --success: #059669;
-            --danger: #dc2626;
+            --primary: var(--fud-green);
+            --primary-light: var(--fud-green);
+            --success: var(--fud-success);
+            --danger: var(--fud-danger);
             --bg-body: #f1f5f9;
             --card-bg: #ffffff;
             --text-main: #1e293b;
@@ -164,8 +164,8 @@ $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
         .header h1 { font-size: 24px; font-weight: 700; color: var(--primary); }
 
         .alert { padding: 15px 25px; border-radius: 12px; margin-bottom: 25px; display: flex; align-items: center; gap: 15px; font-weight: 600; }
-        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #10b981; }
-        .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #ef4444; }
+        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid var(--fud-success); }
+        .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid var(--fud-danger); }
 
         .grid { display: grid; grid-template-columns: 350px 1fr; gap: 30px; }
 
@@ -181,7 +181,7 @@ $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
 
         .btn { padding: 14px 24px; border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
         .btn-primary { background: var(--primary); color: white; width: 100%; justify-content: center; }
-        .btn-primary:hover { background: #3730a3; transform: translateY(-2px); }
+        .btn-primary:hover { background: var(--fud-green-dark); transform: translateY(-2px); }
         .btn-danger { background: #fee2e2; color: var(--danger); }
         .btn-danger:hover { background: var(--danger); color: white; }
 
@@ -235,7 +235,7 @@ $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                 <?php if ($panel_sessions_on): ?>
                     <?php if ($view_previous): ?>
-                        <a href="dpc_manage_panels.php" class="btn" style="background: #e0e7ff; color: var(--primary); width: auto;"><i class="fas fa-arrow-left"></i> Current Session Panels</a>
+                        <a href="dpc_manage_panels.php" class="btn" style="background: var(--fud-green-soft); color: var(--primary); width: auto;"><i class="fas fa-arrow-left"></i> Current Session Panels</a>
                     <?php else: ?>
                         <a href="dpc_manage_panels.php?view=previous" class="btn" style="background: #f1f5f9; color: #334155; width: auto;"><i class="fas fa-history"></i> Previous Sessions</a>
                         <?php if ($prev_panel_session): ?>
@@ -373,7 +373,7 @@ $panels = $panel_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </div>
                                     </td>
                                     <td data-label="Actions" style="text-align: right; display: flex; gap: 8px; justify-content: flex-end;">
-                                        <a href="dpc_edit_panel.php?id=<?= $panel['id'] ?>" class="btn" style="background: #e0e7ff; color: var(--primary); padding: 8px 12px;">
+                                        <a href="dpc_edit_panel.php?id=<?= $panel['id'] ?>" class="btn" style="background: var(--fud-green-soft); color: var(--primary); padding: 8px 12px;">
                                             <i class="fas fa-<?= $view_previous ? 'eye' : 'edit' ?>"></i> <?= $view_previous ? 'View' : 'Edit' ?>
                                         </a>
                                         <?php if (!$view_previous): ?>

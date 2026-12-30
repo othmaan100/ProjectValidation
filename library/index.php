@@ -44,10 +44,10 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #5b21b6;
-            --primary-light: #7c3aed;
-            --secondary: #0ea5e9;
-            --success: #10b981;
+            --primary: var(--fud-green);
+            --primary-light: var(--fud-gold-dark);
+            --secondary: var(--fud-info);
+            --success: var(--fud-success);
             --accent: #f59e0b;
             --bg-body: #f8fafc;
             --card-bg: #ffffff;
@@ -95,9 +95,9 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
         .stat-icon {
             width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white;
         }
-        .bg-violet { background: #8b5cf6; }
-        .bg-blue { background: #3b82f6; }
-        .bg-emerald { background: #10b981; }
+        .bg-violet { background: var(--fud-gold-dark); }
+        .bg-blue { background: var(--fud-green); }
+        .bg-emerald { background: var(--fud-success); }
         .bg-amber { background: #f59e0b; }
         
         .stat-info h3 { font-size: 28px; font-weight: 700; margin-bottom: 2px; }

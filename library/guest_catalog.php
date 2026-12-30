@@ -86,13 +86,14 @@ try {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="stylesheet" href="../assets/css/theme.css?v=2">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Library Catalog | Guest Access</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #6366f1; --bg: #f8fafc; --text: #1e293b; }
+        :root { --primary: var(--fud-green); --bg: #f8fafc; --text: #1e293b; }
         body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding-bottom: 50px; }
         
         nav { background: white; padding: 20px 40px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
@@ -100,7 +101,7 @@ try {
         nav .user-info { display: flex; align-items: center; gap: 20px; font-size: 14px; }
         .btn-logout { background: #fee2e2; color: #b91c1c; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 13px; }
 
-        .hero { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: white; padding: 60px 40px; text-align: center; }
+        .hero { background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green) 100%); color: white; padding: 60px 40px; text-align: center; }
         .hero h1 { font-size: 36px; margin-bottom: 10px; }
         .hero p { font-size: 18px; opacity: 0.9; margin-bottom: 25px; }
         .hero-stats { display: flex; justify-content: center; gap: 40px; }
@@ -123,10 +124,10 @@ try {
         .project-card h3 { font-size: 18px; margin-bottom: 12px; line-height: 1.4; color: #0f172a; }
         .project-card p.student { color: var(--primary); font-weight: 600; font-size: 14px; margin-bottom: 5px; }
         .project-card .meta { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 20px; }
-        .session-tag { font-size: 12px; background: #eff6ff; color: #2563eb; padding: 4px 10px; border-radius: 50px; font-weight: 700; }
+        .session-tag { font-size: 12px; background: #eff6ff; color: var(--fud-green); padding: 4px 10px; border-radius: 50px; font-weight: 700; }
         
-        .btn-download { background: #10b981; color: white; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-        .btn-download:hover { background: #059669; }
+        .btn-download { background: var(--fud-success); color: white; padding: 10px 18px; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .btn-download:hover { background: var(--fud-success); }
         .no-pdf { color: #94a3b8; font-size: 13px; font-style: italic; }
 
         .empty-state { grid-column: 1 / -1; text-align: center; padding: 80px 20px; color: #94a3b8; }

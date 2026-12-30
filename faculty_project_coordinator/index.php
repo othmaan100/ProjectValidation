@@ -90,7 +90,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
         
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%);
             min-height: 100vh;
             padding: 20px;
         }
@@ -119,7 +119,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
             left: 0;
             right: 0;
             height: 5px;
-            background: linear-gradient(90deg, #667eea, #764ba2, #f093fb, #667eea);
+            background: linear-gradient(90deg, var(--fud-green), var(--fud-green-dark), #f093fb, var(--fud-green));
             background-size: 200% 100%;
             animation: gradientShift 3s ease infinite;
         }
@@ -136,11 +136,11 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
         }
         
         .dashboard-title {
-            color: #667eea;
+            color: var(--fud-green);
             font-size: 42px;
             font-weight: 700;
             margin-bottom: 10px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -180,7 +180,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
             left: 0;
             width: 4px;
             height: 100%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%);
         }
         
         .stat-card:hover {
@@ -201,7 +201,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
         }
         
         .stat-icon.purple {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%);
         }
         
         .stat-icon.pink {
@@ -267,7 +267,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
             left: 0;
             right: 0;
             height: 6px;
-            background: linear-gradient(90deg, #667eea, #764ba2);
+            background: linear-gradient(90deg, var(--fud-green), var(--fud-green-dark));
             transform: scaleX(0);
             transform-origin: left;
             transition: transform 0.3s ease;
@@ -291,9 +291,9 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
             justify-content: center;
             font-size: 36px;
             margin-bottom: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%);
             color: white;
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 5px 15px rgba(15, 107, 58, 0.3);
         }
         
         .action-card h2 {
@@ -315,7 +315,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
             align-items: center;
             gap: 10px;
             padding: 14px 28px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%);
             color: white;
             text-decoration: none;
             border-radius: 10px;
@@ -328,7 +328,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
         
         .button:hover {
             transform: translateX(5px);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 5px 20px rgba(15, 107, 58, 0.4);
         }
         
         .button i {
@@ -354,7 +354,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
         }
         
         .quick-links h3 i {
-            color: #667eea;
+            color: var(--fud-green);
         }
         
         .links-grid {
@@ -378,12 +378,12 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
         
         .quick-link:hover {
             background: white;
-            border-color: #667eea;
+            border-color: var(--fud-green);
             transform: translateX(5px);
         }
         
         .quick-link i {
-            color: #667eea;
+            color: var(--fud-green);
             font-size: 18px;
         }
         
@@ -485,7 +485,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
                 <a href="fpc_view_past_projects.php" class="button"><i class="fas fa-search"></i> View Gallery</a>
             </div>
             <div class="action-card fade-in-up">
-                <div class="card-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"><i class="fas fa-user-shield"></i></div>
+                <div class="card-icon" style="background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%);"><i class="fas fa-user-shield"></i></div>
                 <h2>Profile & Security</h2>
                 <p>Update your personal information and change your login password securely.</p>
                 <a href="fpc_profile.php" class="button"><i class="fas fa-lock"></i> Update Profile</a>

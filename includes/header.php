@@ -10,6 +10,15 @@ if (!defined('PROJECT_ROOT')) {
 ?>
 <!-- Core CSS & Icons -->
 <link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/styles.css">
+<!-- University theme: loaded after every page's own styles so its palette applies everywhere -->
+<link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/theme.css?v=2">
+<?php
+$pv_role_labels = [
+    'stu' => 'Student', 'sup' => 'Supervisor', 'dpc' => 'Dept. Project Coordinator', 'hod' => 'Head of Department',
+    'fpc' => 'Faculty Project Coordinator', 'admin' => 'Super Admin', 'lib' => 'Library', 'ext' => 'External Examiner', 'guest' => 'Guest',
+];
+$pv_role_label = $pv_role_labels[$_SESSION['role'] ?? ''] ?? strtoupper((string)($_SESSION['role'] ?? ''));
+?>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="<?= PROJECT_ROOT ?>assets/js/scripts.js" defer></script>
 
@@ -91,12 +100,12 @@ if (!defined('PROJECT_ROOT')) {
     <!-- Compulsory System Evaluation Gate -->
     <div id="evalGateOverlay" style="position: fixed; inset: 0; z-index: 99999; background: rgba(30,32,50,0.85); display: flex; align-items: center; justify-content: center; padding: 20px;">
         <div style="background: #fff; border-radius: 20px; max-width: 460px; width: 100%; padding: 35px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.3);">
-            <i class="fa-solid fa-clipboard-question" style="font-size: 42px; color: #667eea; margin-bottom: 15px;"></i>
+            <i class="fa-solid fa-clipboard-question" style="font-size: 42px; color: var(--fud-green); margin-bottom: 15px;"></i>
             <h2 style="margin: 0 0 12px; color: #2d3436; font-size: 20px;">System Evaluation Required</h2>
             <p style="color: #636e72; font-size: 14px; line-height: 1.6; margin-bottom: 25px;">
                 Please take a few minutes to complete the short System Evaluation Survey. Your feedback helps improve the Project Topics Validation System.
             </p>
-            <a href="<?= PROJECT_ROOT ?>evaluation/index.php" style="display: block; background: #667eea; color: #fff; text-decoration: none; padding: 14px; border-radius: 12px; font-weight: 700; margin-bottom: 12px;">
+            <a href="<?= PROJECT_ROOT ?>evaluation/index.php" style="display: block; background: var(--fud-green); color: #fff; text-decoration: none; padding: 14px; border-radius: 12px; font-weight: 700; margin-bottom: 12px;">
                 <i class="fa-solid fa-arrow-right"></i> Complete Evaluation Now
             </a>
             <?php if ($eval_can_remind): ?>
@@ -130,7 +139,10 @@ if (!defined('PROJECT_ROOT')) {
     <!-- Sidebar Navigation -->
     <aside class="sidebar" id="appSidebar">
         <div class="sidebar-header">
-            <h2><i class="fas fa-shield-halved" style="color: #3b82f6;"></i> PV-Systems</h2>
+            <a class="sidebar-brand" href="<?= PROJECT_ROOT ?>index.php" title="Federal University Dutse – Project Validation System">
+                <span class="sidebar-brand-mark" aria-hidden="true">FUD</span>
+                <span class="sidebar-brand-text"><strong>Federal University Dutse</strong><small>Project Validation System</small></span>
+            </a>
             <button class="sidebar-close" id="sidebarCloseBtn"><i class="fas fa-times"></i></button>
         </div>
         
@@ -139,7 +151,7 @@ if (!defined('PROJECT_ROOT')) {
                 <i class="fas fa-user-circle"></i>
                 <div class="user-info">
                     <span class="user-name"><?= htmlspecialchars($_SESSION['name'] ?? 'User') ?></span>
-                    <span class="user-role"><?= strtoupper($_SESSION['role']) ?></span>
+                    <span class="user-role"><?= htmlspecialchars($pv_role_label) ?></span>
                 </div>
             </div>
         <?php endif; ?>
@@ -257,7 +269,7 @@ if (!defined('PROJECT_ROOT')) {
                         </div>
                     </div>
                     <a href="<?= PROJECT_ROOT ?>app_messages.php" class="<?= isActive('app_messages.php', $current_page) ?>">
-                        <i class="fa-solid fa-envelope"></i> Messages <?php if($unread_count > 0): ?><span style="background: #e74a3b; color: white; padding: 2px 6px; border-radius: 50%; font-size: 10px;"><?= $unread_count ?></span><?php endif; ?>
+                        <i class="fa-solid fa-envelope"></i> Messages <?php if($unread_count > 0): ?><span style="background: var(--fud-danger); color: white; padding: 2px 6px; border-radius: 50%; font-size: 10px;"><?= $unread_count ?></span><?php endif; ?>
                     </a>
 
                     <?= render_evaluation_nav_link($eval_gate) ?>
@@ -347,7 +359,7 @@ if (!defined('PROJECT_ROOT')) {
                         </div>
                     </div>
                     <a href="<?= PROJECT_ROOT ?>app_messages.php" class="<?= isActive('app_messages.php', $current_page) ?>">
-                        <i class="fa-solid fa-envelope"></i> Messages <?php if($unread_count > 0): ?><span style="background: #e74a3b; color: white; padding: 2px 6px; border-radius: 50%; font-size: 10px;"><?= $unread_count ?></span><?php endif; ?>
+                        <i class="fa-solid fa-envelope"></i> Messages <?php if($unread_count > 0): ?><span style="background: var(--fud-danger); color: white; padding: 2px 6px; border-radius: 50%; font-size: 10px;"><?= $unread_count ?></span><?php endif; ?>
                     </a>
 
                     <?= render_evaluation_nav_link($eval_gate) ?>
@@ -368,7 +380,7 @@ if (!defined('PROJECT_ROOT')) {
                         <i class="fa-solid fa-book-open"></i> Clearances
                     </a>
                     <a href="<?= PROJECT_ROOT ?>app_messages.php" class="<?= isActive('app_messages.php', $current_page) ?>">
-                        <i class="fa-solid fa-envelope"></i> Messages <?php if($unread_count > 0): ?><span style="background: #e74a3b; color: white; padding: 2px 6px; border-radius: 50%; font-size: 10px;"><?= $unread_count ?></span><?php endif; ?>
+                        <i class="fa-solid fa-envelope"></i> Messages <?php if($unread_count > 0): ?><span style="background: var(--fud-danger); color: white; padding: 2px 6px; border-radius: 50%; font-size: 10px;"><?= $unread_count ?></span><?php endif; ?>
                     </a>
                     <a href="<?= PROJECT_ROOT ?>supervisor/sup_manage_panels.php" class="<?= isActive('sup_manage_panels.php', $current_page) ?>">
                         <i class="fa-solid fa-users-rectangle"></i> Panels
@@ -388,7 +400,7 @@ if (!defined('PROJECT_ROOT')) {
                         <i class="fa-solid fa-upload"></i> Upload Report
                     </a>
                     <a href="<?= PROJECT_ROOT ?>app_messages.php" class="<?= isActive('app_messages.php', $current_page) ?>">
-                        <i class="fa-solid fa-envelope"></i> Messages <?php if($unread_count > 0): ?><span style="background: #e74a3b; color: white; padding: 2px 6px; border-radius: 50%; font-size: 10px;"><?= $unread_count ?></span><?php endif; ?>
+                        <i class="fa-solid fa-envelope"></i> Messages <?php if($unread_count > 0): ?><span style="background: var(--fud-danger); color: white; padding: 2px 6px; border-radius: 50%; font-size: 10px;"><?= $unread_count ?></span><?php endif; ?>
                     </a>
                     <?= render_evaluation_nav_link($eval_gate) ?>
                     <a href="<?= PROJECT_ROOT ?>student/stu_change_password.php" class="<?= isActive('stu_change_password.php', $current_page) ?>">
@@ -399,7 +411,7 @@ if (!defined('PROJECT_ROOT')) {
                         <i class="fa-solid fa-chart-pie"></i> Dashboard
                     </a>
                     <a href="<?= PROJECT_ROOT ?>app_messages.php" class="<?= isActive('app_messages.php', $current_page) ?>">
-                        <i class="fa-solid fa-envelope"></i> Messages <?php if($unread_count > 0): ?><span style="background: #e74a3b; color: white; padding: 2px 6px; border-radius: 50%; font-size: 10px;"><?= $unread_count ?></span><?php endif; ?>
+                        <i class="fa-solid fa-envelope"></i> Messages <?php if($unread_count > 0): ?><span style="background: var(--fud-danger); color: white; padding: 2px 6px; border-radius: 50%; font-size: 10px;"><?= $unread_count ?></span><?php endif; ?>
                     </a>
                 <?php elseif ($_SESSION['role'] === 'admin'): ?>
                     <a href="<?= PROJECT_ROOT ?>super_admin/sa_manage_faculties.php" class="<?= isActive('sa_manage_faculties.php', $current_page) ?>">
@@ -429,7 +441,7 @@ if (!defined('PROJECT_ROOT')) {
                     </a>
                 <?php endif; ?>
 
-                <a href="<?php echo PROJECT_ROOT; ?>index.php?logout=1" style="margin-top: auto; background: rgba(231, 74, 59, 0.1); color: #e74a3b;">
+                <a href="<?php echo PROJECT_ROOT; ?>index.php?logout=1" class="sidebar-logout">
                     <i class="fa-solid fa-right-from-bracket"></i> Logout
                 </a>
             <?php endif; ?>
@@ -440,12 +452,19 @@ if (!defined('PROJECT_ROOT')) {
     <div class="main-wrapper">
         <!-- Top Navbar -->
         <header class="top-navbar">
-            <button class="sidebar-toggle" id="sidebarToggleBtn"><i class="fas fa-bars"></i></button>
+            <button class="sidebar-toggle" id="sidebarToggleBtn" aria-label="Open menu"><i class="fas fa-bars"></i></button>
+            <div class="top-navbar-title">
+                <strong>Project Validation System</strong>
+                <small>Federal University Dutse</small>
+            </div>
             <div class="top-navbar-right">
+                <?php if (!empty($current_session)): ?>
+                    <span class="session-pill" title="Active academic session"><i class="fas fa-calendar-days"></i> <span class="session-label"><?= htmlspecialchars($current_session) ?></span></span>
+                <?php endif; ?>
                 <?php if (isset($_SESSION['role'])): ?>
                     <div class="user-badge">
                         <i class="fas fa-user-circle"></i>
-                        <span>Role: <span style="text-transform: uppercase;"><?php echo $_SESSION['role']; ?></span></span>
+                        <span><?= htmlspecialchars($pv_role_label) ?></span>
                     </div>
                 <?php endif; ?>
             </div>

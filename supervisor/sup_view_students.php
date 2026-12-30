@@ -32,7 +32,7 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <title>My Allocated Students | Supervisor</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #4e73df; --success: #1cc88a; --info: #36b9cc; --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --success: var(--fud-success); --info: var(--fud-info); --glass: rgba(255, 255, 255, 0.95); }
         body { font-family: 'Segoe UI', sans-serif; background: #f8f9fc; margin: 0; color: #2d3436; }
         .page-container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
         
@@ -41,13 +41,13 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
         
         .main-card { background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden; }
         table { width: 100%; border-collapse: collapse; }
-        th { background: #f8f9fa; padding: 15px 20px; text-align: left; color: #4e73df; font-size: 13px; text-transform: uppercase; font-weight: 700; border-bottom: 2px solid #eee; }
+        th { background: #f8f9fa; padding: 15px 20px; text-align: left; color: var(--fud-green); font-size: 13px; text-transform: uppercase; font-weight: 700; border-bottom: 2px solid #eee; }
         td { padding: 20px; border-bottom: 1px solid #f1f2f6; vertical-align: middle; }
         
         .student-name { font-weight: 700; color: #2d3436; display: block; }
         .student-reg { color: #6e707e; font-size: 13px; }
         
-        .topic-pill { background: #f0f3ff; color: #4e73df; padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; display: inline-block; border: 1px solid #d1d9ff; }
+        .topic-pill { background: #f0f3ff; color: var(--fud-green); padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; display: inline-block; border: 1px solid #d1d9ff; }
         .topic-none { color: #bdc3c7; font-style: italic; font-size: 13px; }
         
         .btn { padding: 8px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
@@ -69,7 +69,7 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <p>Overview of all students currently assigned to your supervision.</p>
             </div>
             <div style="display: flex; gap: 10px;">
-                <a href="sup_allocation_report.php" class="btn" style="background: #4e73df; color: white;"><i class="fas fa-print"></i> Print Letter</a>
+                <a href="sup_allocation_report.php" class="btn" style="background: var(--fud-green); color: white;"><i class="fas fa-print"></i> Print Letter</a>
                 <a href="sup_dashboard.php" class="btn btn-back"><i class="fas fa-arrow-left"></i> Back</a>
             </div>
         </div>
@@ -116,7 +116,7 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <?php if ($s['approved_topic']): ?>
                                         <span style="color: var(--success); font-weight: bold;"><i class="fas fa-check-circle"></i> Project Active</span>
                                     <?php else: ?>
-                                        <span style="color: #f6c23e; font-weight: bold;"><i class="fas fa-hourglass-half"></i> Topic Pending</span>
+                                        <span style="color: var(--fud-gold); font-weight: bold;"><i class="fas fa-hourglass-half"></i> Topic Pending</span>
                                     <?php endif; ?>
                                 </td>
                             </tr>

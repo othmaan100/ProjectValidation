@@ -65,14 +65,15 @@ $total_steps = 1 + count($questionnaire['sections']); // + respondent info step
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="stylesheet" href="../assets/css/theme.css?v=2">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>System Evaluation | Project Validation System</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #667eea; --secondary: #764ba2; --success: #1cc88a; --danger: #e74a3b; }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --success: var(--fud-success); --danger: var(--fud-danger); }
         * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; margin: 0; padding: 30px 15px 60px; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%); min-height: 100vh; margin: 0; padding: 30px 15px 60px; }
         .eval-container { max-width: 820px; margin: 0 auto; }
         .eval-card { background: #fff; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); padding: 35px; }
         .eval-header h1 { margin: 0 0 5px; color: var(--primary); font-size: 24px; }
@@ -91,7 +92,7 @@ $total_steps = 1 + count($questionnaire['sections']); // + respondent info step
         .form-row { margin-bottom: 18px; }
         .form-row label.field-label { display: block; font-weight: 600; color: #2d3436; margin-bottom: 6px; font-size: 14px; }
         .form-row input[type=text], .form-row select {
-            width: 100%; padding: 12px 14px; border: 2px solid #eef1f8; border-radius: 10px; font-size: 14px; font-family: inherit; background: #f8faff;
+            width: 100%; padding: 12px 14px; border: 2px solid #eef1f8; border-radius: 10px; font-size: 14px; font-family: inherit; background: var(--fud-green-soft);
         }
         .form-row input[readonly] { background: #f1f2f6; color: #636e72; }
 
@@ -108,7 +109,7 @@ $total_steps = 1 + count($questionnaire['sections']); // + respondent info step
         .choice-options label { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #2d3436; cursor: pointer; background: #fff; border: 1px solid #eef1f8; border-radius: 10px; padding: 10px 14px; }
         .choice-options input { width: 16px; height: 16px; }
 
-        textarea { width: 100%; min-height: 100px; padding: 12px 14px; border: 2px solid #eef1f8; border-radius: 10px; font-family: inherit; font-size: 14px; resize: vertical; background: #f8faff; }
+        textarea { width: 100%; min-height: 100px; padding: 12px 14px; border: 2px solid #eef1f8; border-radius: 10px; font-family: inherit; font-size: 14px; resize: vertical; background: var(--fud-green-soft); }
 
         .eval-nav { display: flex; justify-content: space-between; margin-top: 30px; gap: 12px; }
         .btn { padding: 12px 26px; border: none; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; }

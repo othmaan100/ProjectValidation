@@ -131,12 +131,12 @@ $supervisor_loads = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --primary: #4e73df;
-            --success: #1cc88a;
-            --info: #36b9cc;
-            --warning: #f6c23e;
-            --danger: #e74a3b;
-            --blue: #2e59d9;
+            --primary: var(--fud-green);
+            --success: var(--fud-success);
+            --info: var(--fud-info);
+            --warning: var(--fud-gold);
+            --danger: var(--fud-danger);
+            --blue: var(--fud-green-dark);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -249,7 +249,7 @@ $supervisor_loads = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         th {
             background: #f8f9fc;
-            color: #4e73df;
+            color: var(--fud-green);
             text-transform: uppercase;
             font-size: 11px;
             letter-spacing: 1px;

@@ -235,9 +235,9 @@ $supervisors = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <title>Manage Supervisors - <?= htmlspecialchars($dept_name) ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #667eea; --secondary: #764ba2; --success: #1cc88a; --danger: #e74a3b; --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --success: var(--fud-success); --danger: var(--fud-danger); --glass: rgba(255, 255, 255, 0.95); }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding-bottom: 50px; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%); min-height: 100vh; padding-bottom: 50px; }
         .page-container { max-width: 1300px; margin: 0 auto; padding: 20px; }
         .header-card { background: var(--glass); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
         .header-card h1 { color: var(--primary); font-size: 28px; }
@@ -252,7 +252,7 @@ $supervisors = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .search-input { flex: 1; padding: 14px; border: 2px solid #eee; border-radius: 12px; outline: none; transition: 0.3s; }
         .search-input:focus { border-color: var(--primary); }
         table { width: 100%; border-collapse: collapse; background: white; border-radius: 15px; overflow: hidden; }
-        th { background: #f8faff; padding: 18px; text-align: left; color: #747d8c; font-size: 13px; text-transform: uppercase; }
+        th { background: var(--fud-green-soft); padding: 18px; text-align: left; color: #747d8c; font-size: 13px; text-transform: uppercase; }
         td { padding: 16px; border-bottom: 1px solid #eee; font-size: 14px; }
         .name-bold { font-weight: 600; color: var(--primary); }
         .icon-btn { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; transition: 0.3s; }
@@ -325,10 +325,10 @@ $supervisors = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             </td>
                             <td>
                                 <?php if ($s['accepted_at']): ?>
-                                    <span class="status-badge" style="background: #1cc88a; color: white;"><i class="fas fa-check"></i> Accepted</span><br>
+                                    <span class="status-badge" style="background: var(--fud-success); color: white;"><i class="fas fa-check"></i> Accepted</span><br>
                                     <small style="color: #999; font-size: 10px;"><?= date('M j, Y', strtotime($s['accepted_at'])) ?></small>
                                 <?php else: ?>
-                                    <span class="status-badge" style="background: #f6c23e; color: white;"><i class="fas fa-clock"></i> Pending</span>
+                                    <span class="status-badge" style="background: var(--fud-gold); color: white;"><i class="fas fa-clock"></i> Pending</span>
                                 <?php endif; ?>
                             </td>
                             <td>

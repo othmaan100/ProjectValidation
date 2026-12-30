@@ -86,7 +86,7 @@ $fpc = $stmt->fetch();
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #4338ca; --success: #059669; --danger: #dc2626; --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --success: var(--fud-success); --danger: var(--fud-danger); --glass: rgba(255, 255, 255, 0.95); }
         body { font-family: 'Outfit', sans-serif; background: #f1f5f9; padding: 20px; }
         .page-container { max-width: 650px; margin: 40px auto; }
         .card { background: white; padding: 40px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
@@ -97,20 +97,20 @@ $fpc = $stmt->fetch();
         .form-group.full-width { grid-column: span 2; }
         .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #475569; font-size: 14px; }
         .form-control { width: 100%; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; font-family: inherit; box-sizing: border-box; font-size: 16px; transition: 0.3s; background: #f8fafc; }
-        .form-control:focus { outline: none; border-color: var(--primary); background: white; box-shadow: 0 0 0 4px rgba(67, 56, 202, 0.1); }
+        .form-control:focus { outline: none; border-color: var(--primary); background: white; box-shadow: 0 0 0 4px rgba(15, 107, 58, 0.1); }
         
         .divider { height: 1px; background: #e2e8f0; margin: 30px 0; position: relative; }
         .divider span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 0 15px; color: #64748b; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
         
         .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; }
         .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(67, 56, 202, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(15, 107, 58, 0.3); }
         
         .alert { padding: 16px; border-radius: 12px; margin-bottom: 25px; display: flex; align-items: center; gap: 12px; font-weight: 500; }
         .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #d1fae5; }
         .alert-danger { background: #fef2f2; color: #991b1b; border: 1px solid #fee2e2; }
         
-        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: #eef2ff; color: #4338ca; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: var(--fud-green-soft); color: var(--fud-green); }
     </style>
 </head>
 <body>

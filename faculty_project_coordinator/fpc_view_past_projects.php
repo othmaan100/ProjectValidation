@@ -55,8 +55,8 @@ if (isset($_GET['ajax'])) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root { 
-            --primary: #667eea; 
-            --secondary: #764ba2; 
+            --primary: var(--fud-green); 
+            --secondary: var(--fud-green-dark); 
             --success: #10ac84;
             --info: #0984e3;
             --glass: rgba(255, 255, 255, 0.95); 
@@ -64,7 +64,7 @@ if (isset($_GET['ajax'])) {
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { 
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%); 
             min-height: 100vh; 
             color: #333;
         }
@@ -131,7 +131,7 @@ if (isset($_GET['ajax'])) {
             outline: none;
             transition: 0.3s;
         }
-        .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1); }
+        .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(15, 107, 58, 0.1); }
         .search-icon {
             position: absolute;
             left: 15px;
@@ -148,14 +148,14 @@ if (isset($_GET['ajax'])) {
             background: white;
         }
         table { width: 100%; border-collapse: collapse; }
-        th { background: #f8faff; padding: 18px; text-align: left; color: #747d8c; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        th { background: var(--fud-green-soft); padding: 18px; text-align: left; color: #747d8c; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
         td { padding: 16px; border-bottom: 1px solid #edf2f7; font-size: 14px; }
         tr:last-child td { border-bottom: none; }
         tr:hover { background: #fcfdff; }
 
         .project-topic { font-weight: 700; color: #2d3436; margin-bottom: 4px; display: block; }
         .student-info { font-size: 13px; color: #636e72; }
-        .badge { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; background: #eef2ff; color: var(--primary); }
+        .badge { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--fud-green-soft); color: var(--primary); }
         
         .pdf-link {
             color: #ff4757;

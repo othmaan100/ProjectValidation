@@ -93,7 +93,7 @@ $sessions = $conn->query("SELECT DISTINCT session FROM (SELECT session FROM proj
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #5b21b6; --bg: #f8fafc; --text: #0f172a; }
+        :root { --primary: var(--fud-green); --bg: #f8fafc; --text: #0f172a; }
         body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); padding-bottom: 50px; }
         .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
         
@@ -115,8 +115,8 @@ $sessions = $conn->query("SELECT DISTINCT session FROM (SELECT session FROM proj
         .badge-active { background: #dcfce7; color: #166534; }
         .badge-archive { background: #f1f5f9; color: #475569; }
         
-        .btn-pdf { width: 35px; height: 35px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #fee2e2; color: #dc2626; text-decoration: none; transition: 0.3s; }
-        .btn-pdf:hover { background: #dc2626; color: white; }
+        .btn-pdf { width: 35px; height: 35px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #fee2e2; color: var(--fud-danger); text-decoration: none; transition: 0.3s; }
+        .btn-pdf:hover { background: var(--fud-danger); color: white; }
         .no-pdf { color: #cbd5e1; font-size: 14px; font-style: italic; display: flex; align-items: center; gap: 5px; }
         
         .btn-back { display: inline-flex; align-items: center; gap: 8px; color: var(--primary); text-decoration: none; font-weight: 600; margin-bottom: 20px; }
@@ -185,7 +185,7 @@ $sessions = $conn->query("SELECT DISTINCT session FROM (SELECT session FROM proj
                                     <div style="font-size: 13px; color: #64748b; margin-top: 2px;">ID: <?= htmlspecialchars($p['reg_no']) ?></div>
                                 </td>
                                 <td><span style="font-size: 14px; font-weight: 500;"><?= htmlspecialchars($p['faculty_name']) ?></span></td>
-                                <td><div class="badge" style="background: #eff6ff; color: #2563eb; border: 1px solid #dbeafe;"><?= htmlspecialchars($p['session']) ?></div></td>
+                                <td><div class="badge" style="background: #eff6ff; color: var(--fud-green); border: 1px solid #dbeafe;"><?= htmlspecialchars($p['session']) ?></div></td>
                                 <td>
                                     <?php if ($p['pdf_path']): ?>
                                         <a href="<?= pv_file_url($p['pdf_path']) ?>" target="_blank" class="btn-pdf" title="View Documentation"><i class="fas fa-file-pdf"></i></a>

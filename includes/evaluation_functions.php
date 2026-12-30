@@ -49,7 +49,7 @@ function render_evaluation_nav_link($eval_gate) {
     $active = (strpos($_SERVER['PHP_SELF'], '/evaluation/') !== false) ? 'active' : '';
 
     if ($eval_gate['submitted']) {
-        $badge = '<i class="fa-solid fa-circle-check" style="margin-left:auto; color:#1cc88a;" title="Evaluation submitted"></i>';
+        $badge = '<i class="fa-solid fa-circle-check" style="margin-left:auto; color:var(--fud-success);" title="Evaluation submitted"></i>';
     } elseif ($eval_gate['due']) {
         $badge = '<span style="margin-left:auto; background:#fff3cd; color:#856404; padding:2px 9px; border-radius:10px; font-size:10px; font-weight:700;">PENDING</span>';
     } else {

@@ -354,7 +354,7 @@ foreach ($steps as $step) {
     .ok { color: #2e7d32; font-weight: 700; white-space: nowrap; }
     .todo { color: #ef6c00; font-weight: 700; white-space: nowrap; }
     .fail { color: #c62828; font-weight: 700; }
-    .dbu button { background: #4e73df; color: #fff; border: none; padding: 13px 26px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; }
+    .dbu button { background: var(--fud-green); color: #fff; border: none; padding: 13px 26px; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; }
     .banner { padding: 14px 16px; border-radius: 10px; margin-bottom: 16px; font-weight: 600; }
     .banner.good { background: #e8f5e9; color: #2e7d32; }
     .banner.warn { background: #fff3e0; color: #ef6c00; }

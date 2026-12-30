@@ -105,6 +105,7 @@ $total_count = count($rows);
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="stylesheet" href="../assets/css/theme.css?v=2">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Students Grouped by Grade - <?= htmlspecialchars($dept_name) ?></title>
@@ -143,7 +144,7 @@ $total_count = count($rows);
             background: #fff;
             color: #0f172a;
         }
-        .btn-print { background: #4338ca; color: #fff; border-color: #4338ca; }
+        .btn-print { background: var(--fud-green); color: #fff; border-color: var(--fud-green); }
 
         .header {
             text-align: center;
@@ -187,7 +188,7 @@ $total_count = count($rows);
             border-right: 1px solid #000;
         }
         table.grade-table tr.grade-row td {
-            background-color: #eef2ff;
+            background-color: var(--fud-green-soft);
             font-weight: bold;
             text-align: left;
             font-size: 9.5pt;

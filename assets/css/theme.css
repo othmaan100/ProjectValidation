@@ -1,0 +1,231 @@
+/* =====================================================================
+   Federal University Dutse – Project Validation System theme
+   ---------------------------------------------------------------------
+   One palette, one font and consistent components for every page.
+   Loaded after each page's own styles (by includes/header.php, or at the
+   end of <head> on pages without the shared header), so the variables
+   below replace the colours each page used to define for itself.
+   ===================================================================== */
+
+:root {
+    /* Brand: FUD green and gold */
+    --fud-green: #0f6b3a;          /* main colour: white text on it is 6.6:1 */
+    --fud-green-dark: #0a4d2a;
+    --fud-green-darker: #07361d;
+    --fud-green-light: #1f8a50;
+    --fud-green-soft: #e8f4ec;
+    --fud-gold: #d4a72c;           /* accent: use with dark text, or as a line/border */
+    --fud-gold-dark: #8a6a10;      /* gold for text on white (4.9:1) */
+    --fud-gold-soft: #fbf3dc;
+
+    /* Status colours, one set for the whole system */
+    --fud-success: #15803d;
+    --fud-danger: #b91c1c;
+    --fud-warning: #b45309;
+    --fud-info: #0e7490;
+
+    /* Names the existing pages already use, now pointing at the brand */
+    --primary: var(--fud-green);
+    --primary-dark: var(--fud-green-dark);
+    --primary-light: var(--fud-green-light);
+    --primary-soft: var(--fud-green-soft);
+    --secondary: var(--fud-green-dark);
+    --accent: var(--fud-gold);
+    --accent-dark: var(--fud-gold-dark);
+    --accent-soft: var(--fud-gold-soft);
+    --purple: var(--fud-green-dark);
+    --purple-soft: var(--fud-green-soft);
+
+    /* Status colours (kept distinct from the brand green) */
+    --success: #15803d;
+    --success-soft: #dcfce7;
+    --danger: #b91c1c;
+    --danger-soft: #fee2e2;
+    --warning: #b45309;
+    --warning-soft: #fef3c7;
+    --info: #0e7490;
+    --info-soft: #e0f2fe;
+    --blue: #0e7490;
+
+    /* Surfaces and text */
+    --bg-body: #f4f7f5;
+    --bg: #f4f7f5;
+    --card-bg: #ffffff;
+    --text-main: #1f2937;
+    --text: #1f2937;
+    --text-muted: #5b6472;
+    --text-light: #8a93a0;
+    --border-color: #dde5e0;
+
+    /* Shape and depth */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(16, 40, 28, 0.06);
+    --shadow-md: 0 4px 14px rgba(16, 40, 28, 0.08);
+    --shadow-lg: 0 12px 32px rgba(16, 40, 28, 0.12);
+
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+/* ---------- Base ---------- */
+html { -webkit-text-size-adjust: 100%; }
+body {
+    font-family: var(--font);
+    color: var(--text-main);
+    background: var(--bg-body); /* also clears the old full-page gradients */
+    line-height: 1.5;
+}
+h1, h2, h3, h4, h5, h6, button, input, select, textarea, table { font-family: inherit; }
+a { color: var(--primary); }
+a:hover { color: var(--primary-dark); }
+
+/* Visible keyboard focus everywhere (accessibility) */
+:focus-visible {
+    outline: 3px solid var(--fud-gold);
+    outline-offset: 2px;
+}
+
+/* ---------- App shell: sidebar and top bar ---------- */
+.sidebar {
+    background: linear-gradient(180deg, var(--fud-green-darker) 0%, var(--fud-green-dark) 100%);
+    color: #e8f1ec;
+    border-right: 3px solid var(--fud-gold);
+}
+.sidebar-header { border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    text-decoration: none;
+    min-width: 0;
+}
+.sidebar-brand-mark {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--fud-gold);
+    color: var(--fud-green-darker);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+}
+.sidebar-brand-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.sidebar-brand-text strong { font-size: 15px; font-weight: 700; color: #fff; }
+.sidebar-brand-text small { font-size: 11.5px; color: #cfe3d7; letter-spacing: 0.2px; }
+.sidebar-user { background: rgba(255, 255, 255, 0.06); }
+.sidebar-user i { color: var(--fud-gold); }
+.sidebar-user .user-role { color: #cfe3d7; text-transform: none; letter-spacing: 0; }
+.sidebar-nav a { color: #d3e4da; border-left: 3px solid transparent; }
+.sidebar-nav a i { color: #9cc2ad; }
+.sidebar-nav a:hover { background-color: rgba(255, 255, 255, 0.07); color: #fff; }
+.sidebar-nav a:hover i { color: var(--fud-gold); }
+.sidebar-nav a.active {
+    background: rgba(212, 167, 44, 0.16);
+    color: #fff;
+    border-left-color: var(--fud-gold);
+    box-shadow: none;
+}
+.sidebar-nav a.active i { color: var(--fud-gold); }
+.sidebar-nav a.sidebar-logout {
+    margin-top: auto;
+    background: rgba(255, 255, 255, 0.06);
+    color: #fecaca;
+}
+.sidebar-nav a.sidebar-logout i { color: #fca5a5; }
+.sidebar-nav a.sidebar-logout:hover { background: rgba(185, 28, 28, 0.35); color: #fff; }
+.sidebar-nav a.sidebar-logout:hover i { color: #fff; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); }
+
+.top-navbar {
+    background: #fff;
+    border-bottom: 3px solid var(--fud-gold);
+    box-shadow: var(--shadow-sm);
+}
+.top-navbar-title {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    margin-right: auto;
+    min-width: 0;
+}
+.top-navbar-title strong { color: var(--fud-green-dark); font-size: 15px; }
+.top-navbar-title small { color: var(--text-muted); font-size: 12px; }
+.user-badge { background: var(--fud-green-soft); color: var(--fud-green-dark); }
+.user-badge i { color: var(--fud-green); }
+.session-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--fud-gold-soft);
+    color: var(--fud-gold-dark);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- Common components ---------- */
+.btn-primary,
+button.btn-primary,
+a.btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+.btn-primary:hover,
+button.btn-primary:hover,
+a.btn-primary:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: #fff;
+}
+
+input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus,
+input[type="number"]:focus, input[type="url"]:focus, input[type="search"]:focus,
+input[type="date"]:focus, input[type="datetime-local"]:focus, input[type="time"]:focus,
+select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 107, 58, 0.15);
+    outline: none;
+}
+
+
+/* Tables scroll sideways on small screens instead of squeezing the page */
+.table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Replaces the old dark-grey header from styles.css: pages that set only a
+   text colour on their headers stay readable on this light background. */
+table th { background-color: var(--fud-green-soft); color: var(--fud-green-darker); }
+
+/* ---------- Printing: never print the app chrome ---------- */
+@media print {
+    .sidebar, .sidebar-overlay, .top-navbar, .sidebar-toggle { display: none !important; }
+    .main-wrapper { margin: 0 !important; width: 100% !important; }
+    body { background: #fff !important; }
+}
+
+/* ---------- Respect "reduce motion" ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+    .top-navbar { gap: 8px; }
+    .top-navbar-title small { display: none; }
+    .top-navbar-title strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-navbar-right { gap: 8px; }
+    .session-pill { padding: 6px 10px; font-size: 12px; }
+    .user-badge span { display: none; }
+    .user-badge { padding: 8px 10px; }
+}
+@media (max-width: 420px) {
+    .session-pill .session-label { display: none; }
+}

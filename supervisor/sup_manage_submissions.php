@@ -126,14 +126,14 @@ foreach ($submissions as $sub) {
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4338ca;
-            --primary-dark: #3730a3;
-            --primary-light: #6366f1;
-            --primary-soft: #eef2ff;
-            --secondary: #7c3aed;
-            --success: #059669;
+            --primary: var(--fud-green);
+            --primary-dark: var(--fud-green-dark);
+            --primary-light: var(--fud-green);
+            --primary-soft: var(--fud-green-soft);
+            --secondary: var(--fud-gold-dark);
+            --success: var(--fud-success);
             --success-soft: #ecfdf5;
-            --danger: #dc2626;
+            --danger: var(--fud-danger);
             --danger-soft: #fef2f2;
             --warning: #d97706;
             --warning-soft: #fffbeb;
@@ -302,9 +302,9 @@ foreach ($submissions as $sub) {
             width: fit-content;
             transition: all 0.2s;
         }
-        .file-link-pdf { color: #dc2626; }
+        .file-link-pdf { color: var(--fud-danger); }
         .file-link-pdf:hover { background: #fee2e2; }
-        .file-link-zip { color: #7c3aed; }
+        .file-link-zip { color: var(--fud-gold-dark); }
         .file-link-zip:hover { background: #f3e8ff; }
 
         .status-badge {
@@ -345,7 +345,7 @@ foreach ($submissions as $sub) {
         .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
         .btn-outline:hover { background: #f8fafc; border-color: var(--primary); color: var(--primary); }
         .btn-purple { background: var(--secondary); color: white; }
-        .btn-purple:hover { background: #6d28d9; }
+        .btn-purple:hover { background: var(--fud-gold-dark); }
 
         .action-cell {
             display: flex;
@@ -631,7 +631,7 @@ foreach ($submissions as $sub) {
                                                 <form method="POST" style="display: inline; margin-top: 2px;">
                                                     <input type="hidden" name="topic_id" value="<?= $sub['topic_id'] ?>">
                                                     <input type="hidden" name="action" value="approve_both">
-                                                    <button type="submit" class="btn btn-success" style="background: #1e3a8a; border: 1px solid #1e3a8a;" onclick="return confirm('Validate and approve BOTH the Report and Source Code?')">
+                                                    <button type="submit" class="btn btn-success" style="background: var(--fud-green-dark); border: 1px solid var(--fud-green-dark);" onclick="return confirm('Validate and approve BOTH the Report and Source Code?')">
                                                         <i class="fas fa-check-double"></i> Validate & Approve Both
                                                     </button>
                                                 </form>

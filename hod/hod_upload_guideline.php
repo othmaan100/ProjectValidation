@@ -91,13 +91,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['guideline_file'])) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="stylesheet" href="../assets/css/theme.css?v=2">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Upload Guideline - <?= htmlspecialchars($dept_name) ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #667eea; --secondary: #764ba2; --success: #1cc88a; --danger: #e74a3b; --glass: rgba(255, 255, 255, 0.95); }
-        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; margin: 0; padding: 20px; }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --success: var(--fud-success); --danger: var(--fud-danger); --glass: rgba(255, 255, 255, 0.95); }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%); min-height: 100vh; margin: 0; padding: 20px; }
         .page-container { max-width: 800px; margin: 40px auto; }
         .card { 
             background: var(--glass); padding: 40px; border-radius: 20px; 
@@ -109,10 +110,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['guideline_file'])) {
         
         .upload-area {
             border: 2px dashed var(--primary); border-radius: 15px; padding: 40px; text-align: center;
-            background: rgba(102, 126, 234, 0.05); cursor: pointer; transition: 0.3s;
+            background: rgba(15, 107, 58, 0.05); cursor: pointer; transition: 0.3s;
             margin-bottom: 25px;
         }
-        .upload-area:hover { background: rgba(102, 126, 234, 0.1); }
+        .upload-area:hover { background: rgba(15, 107, 58, 0.1); }
         .upload-area i { font-size: 48px; color: var(--primary); margin-bottom: 15px; }
         
         .btn { 

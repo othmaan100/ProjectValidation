@@ -114,10 +114,10 @@ foreach ($panels as $panel) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root { 
-            --primary: #4e73df; 
-            --success: #1cc88a; 
-            --danger: #e74a3b; 
-            --info: #36b9cc; 
+            --primary: var(--fud-green); 
+            --success: var(--fud-success); 
+            --danger: var(--fud-danger); 
+            --info: var(--fud-info); 
             --bg: #f8f9fc;
         }
         body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; color: #2d3436; }

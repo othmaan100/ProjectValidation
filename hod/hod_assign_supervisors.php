@@ -258,9 +258,9 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
     <!-- Select2 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <style>
-        :root { --primary: #667eea; --secondary: #764ba2; --success: #1cc88a; --danger: #e74a3b; --warning: #feca57; --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --success: var(--fud-success); --danger: var(--fud-danger); --warning: #feca57; --glass: rgba(255, 255, 255, 0.95); }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding-bottom: 50px; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%); min-height: 100vh; padding-bottom: 50px; }
         .page-container { max-width: 1400px; margin: 0 auto; padding: 10px 20px 20px 20px; }
         .container { padding: 0 !important; }
         .header-card { background: var(--glass); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
@@ -274,12 +274,12 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
         .tabs { display: flex; gap: 10px; margin-bottom: 30px; border-bottom: 2px solid rgba(0,0,0,0.05); padding-bottom: 15px; }
         .tab { padding: 12px 25px; border-radius: 12px; cursor: pointer; font-weight: 600; color: #636e72; transition: 0.3s; }
         .tab.active { background: var(--primary); color: white; }
-        .tab:hover:not(.active) { background: rgba(102, 126, 234, 0.1); color: var(--primary); }
+        .tab:hover:not(.active) { background: rgba(15, 107, 58, 0.1); color: var(--primary); }
         .tab-content { display: none; animation: fadeIn 0.4s; }
         .tab-content.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         table { width: 100%; border-collapse: collapse; background: white; border-radius: 15px; overflow: hidden; margin-top: 15px; }
-        th { background: #f8faff; padding: 18px; text-align: left; color: #747d8c; font-size: 13px; text-transform: uppercase; }
+        th { background: var(--fud-green-soft); padding: 18px; text-align: left; color: #747d8c; font-size: 13px; text-transform: uppercase; }
         td { padding: 16px; border-bottom: 1px solid #eee; font-size: 14px; }
         .btn { padding: 12px 24px; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #fff; font-size: 14px; }
         .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
@@ -311,7 +311,7 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
         }
         .select2-dropdown {
             border-radius: 12px;
-            border: 2px solid #667eea;
+            border: 2px solid var(--fud-green);
             box-shadow: 0 10px 25px rgba(0,0,0,0.1);
         }
 
@@ -463,7 +463,7 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
                                             <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="openReassign(<?= $alloc['allocation_id'] ?>, '<?= addslashes($alloc['student_name']) ?>', <?= $alloc['supervisor_id'] ?>)">
                                                 <i class="fas fa-random"></i> Reassign
                                             </button>
-                                            <form method="POST" style="display:inline;" onsubmit="return confirm('Remove this supervisor allocation? Student will return to unassigned list.')"><input type="hidden" name="delete_allocation" value="<?= $alloc['allocation_id'] ?>"><button type="submit" class="btn btn-warning" style="background: rgba(231, 74, 59, 0.1); color: #e74a3b; padding: 6px 12px; font-size: 12px; border: none; cursor: pointer;">
+                                            <form method="POST" style="display:inline;" onsubmit="return confirm('Remove this supervisor allocation? Student will return to unassigned list.')"><input type="hidden" name="delete_allocation" value="<?= $alloc['allocation_id'] ?>"><button type="submit" class="btn btn-warning" style="background: rgba(231, 74, 59, 0.1); color: var(--fud-danger); padding: 6px 12px; font-size: 12px; border: none; cursor: pointer;">
                                                 <i class="fas fa-trash"></i>
                                             </button></form>
                                         </div>
@@ -514,7 +514,7 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
                             </button>
                         </form>
                     <?php else: ?>
-                        <div style="text-align:center; padding: 40px; background: #f8faff; border-radius: 20px;">
+                        <div style="text-align:center; padding: 40px; background: var(--fud-green-soft); border-radius: 20px;">
                             <i class="fas fa-info-circle" style="font-size: 30px; color: var(--primary); margin-bottom: 15px;"></i>
                             <p>No unassigned students or available supervisors found.</p>
                         </div>

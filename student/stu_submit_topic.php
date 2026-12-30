@@ -150,8 +150,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     <title>Submit Topics | Project Pro</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #667eea; --secondary: #764ba2; --glass: rgba(255, 255, 255, 0.95); }
-        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; margin: 0; }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --glass: rgba(255, 255, 255, 0.95); }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%); min-height: 100vh; margin: 0; }
         .page-container { max-width: 700px; margin: 50px auto; padding: 20px; }
         .card { 
             background: var(--glass); padding: 40px; border-radius: 25px; 
@@ -167,7 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             font-family: inherit; font-size: 15px; transition: 0.3s; box-sizing: border-box;
             resize: vertical; min-height: 80px;
         }
-        .textarea-styled:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 10px rgba(102, 126, 234, 0.1); }
+        .textarea-styled:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 10px rgba(15, 107, 58, 0.1); }
         
         .btn-submit { 
             width: 100%; padding: 16px; border: none; border-radius: 15px; 

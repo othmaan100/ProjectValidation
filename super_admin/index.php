@@ -53,12 +53,12 @@ try {
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4338ca;
-            --primary-light: #6366f1;
+            --primary: var(--fud-green);
+            --primary-light: var(--fud-green);
             --secondary: #db2777;
-            --success: #059669;
+            --success: var(--fud-success);
             --warning: #d97706;
-            --danger: #dc2626;
+            --danger: var(--fud-danger);
             --bg-body: #f1f5f9;
             --card-bg: #ffffff;
             --text-main: #1e293b;
@@ -105,9 +105,9 @@ try {
         .stat-icon {
             width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white;
         }
-        .bg-indigo { background: #4f46e5; }
+        .bg-indigo { background: var(--fud-green); }
         .bg-pink { background: #db2777; }
-        .bg-emerald { background: #059669; }
+        .bg-emerald { background: var(--fud-success); }
         .bg-amber { background: #d97706; }
         
         .stat-info h3 { font-size: 28px; font-weight: 700; margin-bottom: 2px; }

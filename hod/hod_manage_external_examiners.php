@@ -173,7 +173,7 @@ foreach ($examiners as &$ex) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #4f46e5; --primary-dark: #3730a3; --success: #10b981; --danger: #ef4444; --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --primary-dark: var(--fud-green-dark); --success: var(--fud-success); --danger: var(--fud-danger); --glass: rgba(255, 255, 255, 0.95); }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Outfit', sans-serif; background: #f8fafc; color: #1e293b; padding-bottom: 50px; }
         .page-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
@@ -191,8 +191,8 @@ foreach ($examiners as &$ex) {
         .name-bold { font-weight: 700; color: var(--primary); }
         .affiliation { font-size: 13px; color: #64748b; font-style: italic; }
         .icon-btn { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; transition: 0.2s; }
-        .btn-edit-i { background: #e0e7ff; color: #4338ca; }
-        .btn-delete-i { background: #fee2e2; color: #ef4444; }
+        .btn-edit-i { background: var(--fud-green-soft); color: var(--fud-green); }
+        .btn-delete-i { background: #fee2e2; color: var(--fud-danger); }
         .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); align-items: center; justify-content: center; opacity: 0; transition: 0.3s; }
         .modal.active { display: flex; opacity: 1; }
         .modal-content { background: white; width: 90%; max-width: 500px; border-radius: 24px; padding: 30px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }

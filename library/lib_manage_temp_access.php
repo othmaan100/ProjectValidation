@@ -67,7 +67,7 @@ $temp_accounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #5b21b6; --bg: #f8fafc; --text: #0f172a; --success: #10b981; --danger: #ef4444; }
+        :root { --primary: var(--fud-green); --bg: #f8fafc; --text: #0f172a; --success: var(--fud-success); --danger: var(--fud-danger); }
         body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); padding-bottom: 50px; }
         .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
         
@@ -152,11 +152,11 @@ $temp_accounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         <div class="stats-row">
             <div class="stat-card">
-                <div class="stat-icon" style="background: #6366f1;"><i class="fas fa-ticket-alt"></i></div>
+                <div class="stat-icon" style="background: var(--fud-green);"><i class="fas fa-ticket-alt"></i></div>
                 <div class="stat-info"><h4>Total Issued</h4><span><?= $stats['total_issued'] ?></span></div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon" style="background: #10b981;"><i class="fas fa-check-double"></i></div>
+                <div class="stat-icon" style="background: var(--fud-success);"><i class="fas fa-check-double"></i></div>
                 <div class="stat-info"><h4>Used Codes</h4><span><?= $stats['used_count'] ?: 0 ?></span></div>
             </div>
             <div class="stat-card">

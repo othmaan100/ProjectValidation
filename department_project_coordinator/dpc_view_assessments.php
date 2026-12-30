@@ -83,10 +83,10 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4338ca;
-            --primary-light: #6366f1;
-            --success: #059669;
-            --danger: #dc2626;
+            --primary: var(--fud-green);
+            --primary-light: var(--fud-green);
+            --success: var(--fud-success);
+            --danger: var(--fud-danger);
             --bg-body: #f1f5f9;
             --card-bg: #ffffff;
             --text-main: #1e293b;
@@ -103,7 +103,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
         
         .btn { padding: 12px 20px; border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
         .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: #3730a3; transform: translateY(-2px); }
+        .btn-primary:hover { background: var(--fud-green-dark); transform: translateY(-2px); }
         .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
         .btn-outline:hover { background: var(--primary); color: white; }
 
@@ -154,7 +154,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
                 <p style="color: var(--text-muted);">Session: <?= $active_session ?> | Dept: <?= htmlspecialchars($dept_name) ?></p>
             </div>
             <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <a href="dpc_final_result_template.php" class="btn btn-primary" style="background: #4338ca;"><i class="fas fa-file-signature"></i> Final Result Template</a>
+                <a href="dpc_final_result_template.php" class="btn btn-primary" style="background: var(--fud-green);"><i class="fas fa-file-signature"></i> Final Result Template</a>
                 <a href="?export=csv" class="btn btn-outline" style="border-color: var(--success); color: var(--success);"><i class="fas fa-file-csv"></i> Export CSV</a>
                 <a href="dpc_print_assessments.php" target="_blank" class="btn btn-outline"><i class="fas fa-print"></i> Print Scores</a>
                 <a href="index.php" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Dashboard</a>

@@ -112,12 +112,12 @@ $supervisor_loads = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --primary: #667eea;
-            --secondary: #764ba2;
-            --success: #1cc88a;
-            --info: #36b9cc;
-            --warning: #f6c23e;
-            --danger: #e74a3b;
+            --primary: var(--fud-green);
+            --secondary: var(--fud-green-dark);
+            --success: var(--fud-success);
+            --info: var(--fud-info);
+            --warning: var(--fud-gold);
+            --danger: var(--fud-danger);
             --dark: #5a5c69;
             --light: #f8f9fc;
         }
@@ -270,8 +270,8 @@ $supervisor_loads = $stmt->fetchAll(PDO::FETCH_ASSOC);
             text-transform: uppercase;
         }
 
-        .badge-success { background: #e3f9ef; color: #1cc88a; }
-        .badge-warning { background: #fff9e6; color: #f6c23e; }
+        .badge-success { background: #e3f9ef; color: var(--fud-success); }
+        .badge-warning { background: #fff9e6; color: var(--fud-gold); }
 
         @media print {
             .btn, nav, header { display: none; }

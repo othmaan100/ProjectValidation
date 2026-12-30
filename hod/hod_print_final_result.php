@@ -138,6 +138,7 @@ if ($total_count === 0) $lowest = 0;
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="stylesheet" href="../assets/css/theme.css?v=2">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Official Final Result Broadsheet - <?= htmlspecialchars($dept_name) ?></title>
@@ -176,7 +177,7 @@ if ($total_count === 0) $lowest = 0;
             background: #fff;
             color: #0f172a;
         }
-        .btn-print { background: #4338ca; color: #fff; border-color: #4338ca; }
+        .btn-print { background: var(--fud-green); color: #fff; border-color: var(--fud-green); }
 
         .header {
             text-align: center;

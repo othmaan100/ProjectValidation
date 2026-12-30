@@ -123,7 +123,7 @@ $active_val = $schedule ? ($schedule['is_active'] ? 'checked' : '') : 'checked';
     <title>Manage Final Report Schedule | DPC Portal</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #4e73df; --secondary: #2e59d9; --bg: #f8f9fc; --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --bg: #f8f9fc; --glass: rgba(255, 255, 255, 0.95); }
         body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; margin: 0; }
         .page-container { max-width: 800px; margin: 10px auto 50px auto; padding: 20px; }
         .card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
@@ -168,7 +168,7 @@ $active_val = $schedule ? ($schedule['is_active'] ? 'checked' : '') : 'checked';
         .back-btn:hover { text-decoration: underline; }
 
         .current-status { 
-            background: #f8faff; border-radius: 15px; padding: 20px; border: 1px solid #eef2f8; margin-bottom: 30px;
+            background: var(--fud-green-soft); border-radius: 15px; padding: 20px; border: 1px solid #eef2f8; margin-bottom: 30px;
             display: flex; justify-content: space-around; text-align: center;
         }
         .status-box h4 { margin: 0 0 5px; font-size: 12px; text-transform: uppercase; color: #777; }
@@ -224,10 +224,10 @@ $active_val = $schedule ? ($schedule['is_active'] ? 'checked' : '') : 'checked';
                             $end_check = strtotime($schedule['submission_end']);
                             $active_check = $schedule['is_active'];
 
-                            if (!$active_check) echo '<span style="color: #e74a3b;">Disabled</span>';
-                            elseif ($now_check < $start_check) echo '<span style="color: #f6c23e;">Not Yet Open</span>';
-                            elseif ($now_check > $end_check) echo '<span style="color: #e74a3b;">Closed</span>';
-                            else echo '<span style="color: #1cc88a;">Active / Open</span>';
+                            if (!$active_check) echo '<span style="color: var(--fud-danger);">Disabled</span>';
+                            elseif ($now_check < $start_check) echo '<span style="color: var(--fud-gold);">Not Yet Open</span>';
+                            elseif ($now_check > $end_check) echo '<span style="color: var(--fud-danger);">Closed</span>';
+                            else echo '<span style="color: var(--fud-success);">Active / Open</span>';
                         ?>
                     </div>
                 </div>
@@ -261,7 +261,7 @@ $active_val = $schedule ? ($schedule['is_active'] ? 'checked' : '') : 'checked';
 
         <div class="card" style="margin-top: 30px;">
             <div class="header">
-                <h1><i class="fas fa-user-clock" style="color: #1cc88a;"></i> Individual Student Overrides</h1>
+                <h1><i class="fas fa-user-clock" style="color: var(--fud-success);"></i> Individual Student Overrides</h1>
                 <p>Grant specific students access even when the general window is closed.</p>
             </div>
 
@@ -287,7 +287,7 @@ $active_val = $schedule ? ($schedule['is_active'] ? 'checked' : '') : 'checked';
                     </div>
                 </div>
                 <!-- VIBRANT BUTTON COLOR FOR VISIBILITY -->
-                <button type="submit" class="btn-save" style="background: #1cc88a;">
+                <button type="submit" class="btn-save" style="background: var(--fud-success);">
                     Grant Individual Access <i class="fas fa-plus"></i>
                 </button>
             </form>
@@ -321,12 +321,12 @@ $active_val = $schedule ? ($schedule['is_active'] ? 'checked' : '') : 'checked';
                                     <?= date('M d, H:i', $ov_start) ?> - <?= date('M d, H:i', $ov_end) ?>
                                 </td>
                                 <td data-label="Status" style="padding: 10px;">
-                                    <span style="color: <?= $is_current ? '#1cc88a' : '#e74a3b' ?>; font-weight: bold; font-size: 12px;">
+                                    <span style="color: <?= $is_current ? 'var(--fud-success)' : 'var(--fud-danger)' ?>; font-weight: bold; font-size: 12px;">
                                         <?= $is_current ? 'Active' : 'Expired/Future' ?>
                                     </span>
                                 </td>
                                 <td data-label="Action" style="padding: 10px; text-align: center;">
-                                    <form method="POST" style="display:inline;" onsubmit="return confirm('Remove student override?')"><input type="hidden" name="delete_override" value="<?= $ov['id'] ?>"><button type="submit" style="color: #e74a3b; font-size: 18px; background: none; border: none; cursor: pointer; padding: 0;"><i class="fas fa-trash-alt"></i></button></form>
+                                    <form method="POST" style="display:inline;" onsubmit="return confirm('Remove student override?')"><input type="hidden" name="delete_override" value="<?= $ov['id'] ?>"><button type="submit" style="color: var(--fud-danger); font-size: 18px; background: none; border: none; cursor: pointer; padding: 0;"><i class="fas fa-trash-alt"></i></button></form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

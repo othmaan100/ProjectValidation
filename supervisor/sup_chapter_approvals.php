@@ -128,10 +128,10 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         .approval-table th { background: #1a202c; color: white; padding: 15px; text-align: left; font-size: 13px; text-transform: uppercase; }
         .approval-table td { padding: 15px; border-bottom: 1px solid #edf2f7; }
         .chapter-box { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; font-weight: bold; margin-right: 5px; cursor: pointer; transition: 0.3s; border: 2px solid #e2e8f0; }
-        .chapter-box.approved { background: #1cc88a; color: white; border-color: #1cc88a; }
+        .chapter-box.approved { background: var(--fud-success); color: white; border-color: var(--fud-success); }
         .chapter-box.pending { background: white; color: #a0aec0; }
         .chapter-box:hover { transform: scale(1.1); }
-        .chapter-box.approved:hover { background: #e74a3b; border-color: #e74a3b; }
+        .chapter-box.approved:hover { background: var(--fud-danger); border-color: var(--fud-danger); }
         .chapter-box.approved:hover i::before { content: "\f00d"; }
         .btn-approve { border: none; background: none; padding: 0; }
         .status-pill { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
@@ -227,9 +227,9 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
                                 </td>
                                 <td>
                                     <div style="width: 100px; background: #edf2f7; height: 10px; border-radius: 10px; margin-bottom: 5px;">
-                                        <div style="width: <?= $percent ?>%; background: #4e73df; height: 100%; border-radius: 10px;"></div>
+                                        <div style="width: <?= $percent ?>%; background: var(--fud-green); height: 100%; border-radius: 10px;"></div>
                                     </div>
-                                    <span style="font-size: 11px; font-weight: 700; color: #4e73df;"><?= $percent ?>% Completed</span>
+                                    <span style="font-size: 11px; font-weight: 700; color: var(--fud-green);"><?= $percent ?>% Completed</span>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

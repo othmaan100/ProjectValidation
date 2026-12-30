@@ -72,9 +72,9 @@ $topics = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <title>Panel Update Approved Topics - DPC</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #667eea; --secondary: #764ba2; --success: #1cc88a; --danger: #e74a3b; --info: #36b9cc; --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --success: var(--fud-success); --danger: var(--fud-danger); --info: var(--fud-info); --glass: rgba(255, 255, 255, 0.95); }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding-bottom: 50px; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%); min-height: 100vh; padding-bottom: 50px; }
         .page-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
         .header-card { background: var(--glass); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
         .header-card h1 { color: var(--primary); font-size: 28px; }
@@ -83,7 +83,7 @@ $topics = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .search-input { flex: 1; padding: 14px; border: 2px solid #eee; border-radius: 12px; outline: none; transition: 0.3s; }
         .search-input:focus { border-color: var(--primary); }
         table { width: 100%; border-collapse: collapse; background: white; border-radius: 15px; overflow: hidden; }
-        th { background: #f8faff; padding: 18px; text-align: left; color: #747d8c; font-size: 13px; text-transform: uppercase; }
+        th { background: var(--fud-green-soft); padding: 18px; text-align: left; color: #747d8c; font-size: 13px; text-transform: uppercase; }
         td { padding: 20px; border-bottom: 1px solid #eee; vertical-align: middle; }
         .student-name { font-weight: 700; color: #2d3436; font-size: 16px; display: block; }
         .student-reg { color: var(--primary); font-size: 12px; font-weight: 600; }
@@ -165,7 +165,7 @@ $topics = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div style="display: flex; justify-content: center; gap: 8px; margin-top: 30px;">
                     <?php for($i=1; $i<=$totalPages; $i++): ?>
                         <a href="?page=<?= $i ?><?= $search ? "&search=".urlencode($search) : "" ?>" 
-                           style="padding: 10px 16px; border-radius: 12px; text-decoration: none; font-weight: 600; <?= $i == $page ? 'background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(102,126,234,0.4);' : 'background: white; color: var(--primary); border: 1px solid #eee;' ?>">
+                           style="padding: 10px 16px; border-radius: 12px; text-decoration: none; font-weight: 600; <?= $i == $page ? 'background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(15, 107, 58,0.4);' : 'background: white; color: var(--primary); border: 1px solid #eee;' ?>">
                             <?= $i ?>
                         </a>
                     <?php endfor; ?>

@@ -66,7 +66,7 @@ foreach ($panels as $panel) {
     <title>My assigned Panels | Project Pro</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #4e73df; --success: #1cc88a; --info: #36b9cc; --bg: #f8f9fc; }
+        :root { --primary: var(--fud-green); --success: var(--fud-success); --info: var(--fud-info); --bg: #f8f9fc; }
         body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; color: #2d3436; }
         .page-container { max-width: 1000px; margin: 40px auto; padding: 20px; }
         
@@ -112,7 +112,7 @@ foreach ($panels as $panel) {
         .member-info p { margin: 2px 0 0; font-size: 12px; color: #858796; }
         
         .role-tag { font-size: 9px; font-weight: 800; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; }
-        .role-sup { background: #dddfeb; color: #4e73df; }
+        .role-sup { background: #dddfeb; color: var(--fud-green); }
         .role-ext { background: #c6f6d5; color: #22543d; }
         .me-tag { background: var(--primary); color: white; border-radius: 4px; padding: 2px 6px; font-size: 9px; text-transform: uppercase; }
 
@@ -124,7 +124,7 @@ foreach ($panels as $panel) {
              background: var(--primary); color: white; text-decoration: none; border-radius: 10px;
              font-weight: 600; font-size: 14px; transition: 0.2s;
         }
-        .btn-action:hover { background: #224abe; transform: translateY(-1px); }
+        .btn-action:hover { background: var(--fud-green-dark); transform: translateY(-1px); }
     </style>
 </head>
 <body>

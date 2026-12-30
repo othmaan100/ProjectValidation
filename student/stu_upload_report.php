@@ -174,13 +174,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4338ca;
-            --primary-light: #6366f1;
-            --primary-soft: #eef2ff;
-            --secondary: #7c3aed;
-            --success: #059669;
+            --primary: var(--fud-green);
+            --primary-light: var(--fud-green);
+            --primary-soft: var(--fud-green-soft);
+            --secondary: var(--fud-gold-dark);
+            --success: var(--fud-success);
             --success-soft: #ecfdf5;
-            --danger: #dc2626;
+            --danger: var(--fud-danger);
             --danger-soft: #fef2f2;
             --warning: #d97706;
             --warning-soft: #fffbeb;
@@ -441,12 +441,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
             align-items: center;
             justify-content: center;
             gap: 10px;
-            box-shadow: 0 4px 12px rgba(67, 56, 202, 0.25);
+            box-shadow: 0 4px 12px rgba(15, 107, 58, 0.25);
         }
         .btn-submit:hover:not(:disabled) {
-            background: #3730a3;
+            background: var(--fud-green-dark);
             transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(67, 56, 202, 0.35);
+            box-shadow: 0 6px 16px rgba(15, 107, 58, 0.35);
         }
         .btn-submit:disabled {
             background: #cbd5e1;
@@ -524,7 +524,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                 <!-- 1. Report Status -->
                 <div class="submission-status-card">
                     <div class="status-header">
-                        <h4><i class="fas fa-file-pdf" style="color: #dc2626;"></i> Project Report</h4>
+                        <h4><i class="fas fa-file-pdf" style="color: var(--fud-danger);"></i> Project Report</h4>
                         <?php 
                             $rs = $approved_topic['report_status'] ?? 'not_submitted';
                             if (empty($approved_topic['pdf_path'])) $rs = 'not_submitted';
@@ -555,7 +555,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                 <!-- 2. Source Code Status -->
                 <div class="submission-status-card">
                     <div class="status-header">
-                        <h4><i class="fas fa-code" style="color: #7c3aed;"></i> Source Code (Link)</h4>
+                        <h4><i class="fas fa-code" style="color: var(--fud-gold-dark);"></i> Source Code (Link)</h4>
                         <?php 
                             $cs = $approved_topic['source_code_status'] ?? 'not_submitted';
                             if (empty($approved_topic['source_code_path'])) $cs = 'not_submitted';
@@ -608,7 +608,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                         <div class="upload-box" id="pdfUploadBox" 
                              <?= ($can_submit && !$report_locked) ? 'onclick="document.getElementById(\'report_file\').click()"' : '' ?>
                              style="<?= (!$can_submit || $report_locked) ? 'cursor: not-allowed; opacity: 0.6;' : '' ?>">
-                            <i class="fas fa-file-pdf main-icon" style="color: #dc2626;"></i>
+                            <i class="fas fa-file-pdf main-icon" style="color: var(--fud-danger);"></i>
                             <h4>Project Report (.PDF)</h4>
                             <p><?= $report_locked ? 'Report already approved (Locked)' : ($can_submit ? 'Click to select PDF file (Max ' . PV_REPORT_MAX_MB . 'MB)' : 'Submissions Closed') ?></p>
                             <div class="file-selected-name" id="pdfFileName"></div>
@@ -618,7 +618,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
                         <!-- Source Code Link Box (no files are stored on the server) -->
                         <?php $current_link = pv_is_code_link($approved_topic['source_code_path'] ?? '') ? (string)$approved_topic['source_code_path'] : ''; ?>
                         <div class="upload-box" id="linkBox" style="cursor: default;<?= (!$can_submit || $code_locked) ? ' opacity: 0.6;' : '' ?>">
-                            <i class="fas fa-code main-icon" style="color: #7c3aed;"></i>
+                            <i class="fas fa-code main-icon" style="color: var(--fud-gold-dark);"></i>
                             <h4>Source Code (Link)</h4>
                             <p><?= $code_locked ? 'Code already approved (Locked)' : ($can_submit ? 'Paste a link to your GitHub, GitLab or Google Drive folder' : 'Submissions Closed') ?></p>
                             <input type="url" name="source_code_link" id="source_code_link" maxlength="255"

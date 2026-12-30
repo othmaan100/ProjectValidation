@@ -82,7 +82,7 @@ body {
 
 .sidebar-user i {
     font-size: 28px;
-    color: #3b82f6; /* Blue 500 */
+    color: var(--fud-green); /* Blue 500 */
 }
 
 .sidebar-user .user-info {
@@ -155,8 +155,8 @@ body {
 
 .sidebar-nav a.active {
     color: #fff;
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    background: linear-gradient(135deg, var(--fud-green), var(--fud-green-dark));
+    box-shadow: 0 4px 12px rgba(15, 107, 58, 0.3);
 }
 
 .sidebar-nav a.active i {
@@ -225,7 +225,7 @@ body {
 }
 
 .user-badge i {
-    color: #3b82f6;
+    color: var(--fud-green);
     font-size: 16px;
 }
 
@@ -416,7 +416,7 @@ footer {
 .modal-content button {
     margin-top: 20px;
     padding: 10px 30px;
-    background: #4e73df;
+    background: var(--fud-green);
     color: white;
     border: none;
     border-radius: 8px;
@@ -425,5 +425,5 @@ footer {
 }
 
 .modal-content button:hover {
-    background: #2e59d9;
+    background: var(--fud-green-dark);
 }

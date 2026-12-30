@@ -185,7 +185,7 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #4338ca; --secondary: #db2777; --success: #059669; --danger: #dc2626; --warning: #eab308; }
+        :root { --primary: var(--fud-green); --secondary: #db2777; --success: var(--fud-success); --danger: var(--fud-danger); --warning: #eab308; }
         body { font-family: 'Outfit', sans-serif; background: #f8fafc; margin: 0; padding: 0; color: #1e293b; }
         .container { max-width: 1300px; margin: 0 auto; padding: 30px; }
         
@@ -198,7 +198,7 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .role-select { padding: 12px 20px; border: 2px solid #e2e8f0; border-radius: 12px; font-family: inherit; font-weight: 600; color: #475569; outline: none; cursor: pointer; background: white; }
         .btn { padding: 12px 24px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; }
         .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: #3730a3; transform: translateY(-2px); }
+        .btn-primary:hover { background: var(--fud-green-dark); transform: translateY(-2px); }
         
         .main-card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; overflow-x: auto;}
         
@@ -207,12 +207,12 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
         td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 14px; vertical-align: middle; }
         
         .badge { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; color: white; display: inline-block; }
-        .bg-stu { background: #3b82f6; } /* Blue */
-        .bg-sup { background: #10b981; } /* Emerald */
+        .bg-stu { background: var(--fud-green); } /* Blue */
+        .bg-sup { background: var(--fud-success); } /* Emerald */
         .bg-dpc { background: #f59e0b; } /* Amber */
         .bg-fpc { background: #db2777; } /* Pink */
-        .bg-lib { background: #8b5cf6; } /* Purple */
-        .bg-ext { background: #6366f1; } /* Indigo */
+        .bg-lib { background: var(--fud-gold-dark); } /* Purple */
+        .bg-ext { background: var(--fud-green); } /* Indigo */
         .bg-admin { background: #1e293b; } /* Slate */
         
         .status-badge { padding: 4px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }

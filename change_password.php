@@ -87,6 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="stylesheet" href="assets/css/theme.css?v=2">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Change Password | Project Validation System</title>
@@ -96,19 +97,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Outfit', sans-serif; background: radial-gradient(circle at top right, #f8fafc, #e2e8f0); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; color: #1e293b; }
         .card { background: #fff; border-radius: 20px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12); padding: 40px; width: 100%; max-width: 440px; }
-        .icon { width: 56px; height: 56px; border-radius: 16px; background: #eef2ff; color: #4f46e5; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 18px; }
+        .icon { width: 56px; height: 56px; border-radius: 16px; background: var(--fud-green-soft); color: var(--fud-green); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 18px; }
         h1 { font-size: 24px; margin-bottom: 8px; }
         p.lead { color: #64748b; font-size: 15px; line-height: 1.5; margin-bottom: 24px; }
         .notice { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; padding: 12px 14px; border-radius: 12px; font-size: 14px; margin-bottom: 20px; line-height: 1.45; }
         .error { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 12px 14px; border-radius: 12px; font-size: 14px; margin-bottom: 20px; }
         label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
         input[type=password] { width: 100%; padding: 12px 14px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 15px; margin-bottom: 16px; font-family: inherit; }
-        input[type=password]:focus { outline: none; border-color: #6366f1; }
+        input[type=password]:focus { outline: none; border-color: var(--fud-green); }
         .hint { color: #64748b; font-size: 13px; margin: -8px 0 18px; }
-        button { width: 100%; padding: 13px; background: #4f46e5; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; }
-        button:hover { background: #4338ca; }
+        button { width: 100%; padding: 13px; background: var(--fud-green); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        button:hover { background: var(--fud-green); }
         .links { display: flex; justify-content: space-between; margin-top: 18px; font-size: 14px; }
-        .links a { color: #4f46e5; text-decoration: none; font-weight: 600; }
+        .links a { color: var(--fud-green); text-decoration: none; font-weight: 600; }
     </style>
 </head>
 <body>

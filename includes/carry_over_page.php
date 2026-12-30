@@ -66,9 +66,9 @@ $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
     <title>Carry Over Students - <?= $co_role === 'hod' ? 'HOD' : 'DPC' ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #667eea; --success: #1cc88a; --danger: #e74a3b; --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --success: var(--fud-success); --danger: var(--fud-danger); --glass: rgba(255, 255, 255, 0.95); }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding-bottom: 50px; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%); min-height: 100vh; padding-bottom: 50px; }
         .page-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
         .card { background: var(--glass); padding: 28px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 25px; }
         .card h1 { color: var(--primary); font-size: 26px; margin-bottom: 8px; }
@@ -76,7 +76,7 @@ $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
         .card p { color: #636e72; line-height: 1.5; }
         .notice { padding: 15px; border-radius: 12px; margin-bottom: 20px; }
         table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; }
-        th { background: #f8faff; padding: 14px; text-align: left; color: #747d8c; font-size: 12px; text-transform: uppercase; }
+        th { background: var(--fud-green-soft); padding: 14px; text-align: left; color: #747d8c; font-size: 12px; text-transform: uppercase; }
         td { padding: 14px; border-bottom: 1px solid #eee; vertical-align: top; font-size: 14px; }
         .search { display: flex; gap: 10px; margin: 18px 0; }
         .search input { flex: 1; padding: 12px; border: 2px solid #eee; border-radius: 10px; }

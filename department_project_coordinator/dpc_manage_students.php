@@ -295,9 +295,9 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <title>Manage Students - <?= htmlspecialchars($dept_name) ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #667eea; --secondary: #764ba2; --success: #1cc88a; --danger: #e74a3b; --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --success: var(--fud-success); --danger: var(--fud-danger); --glass: rgba(255, 255, 255, 0.95); }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding-bottom: 50px; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%); min-height: 100vh; padding-bottom: 50px; }
         .page-container { max-width: 1300px; margin: 0 auto; padding: 5px 20px 20px 20px; }
         .container { padding: 0 !important; }
         .header-card { background: var(--glass); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
@@ -315,7 +315,7 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .search-input { flex: 1; padding: 14px; border: 2px solid #eee; border-radius: 12px; outline: none; transition: 0.3s; }
         .search-input:focus { border-color: var(--primary); }
         table { width: 100%; border-collapse: collapse; background: white; border-radius: 15px; overflow: hidden; }
-        th { background: #f8faff; padding: 18px; text-align: left; color: #747d8c; font-size: 13px; text-transform: uppercase; }
+        th { background: var(--fud-green-soft); padding: 18px; text-align: left; color: #747d8c; font-size: 13px; text-transform: uppercase; }
         td { padding: 16px; border-bottom: 1px solid #eee; font-size: 14px; }
         .student-name { font-weight: 600; color: var(--primary); }
         .btn-reset-i { background: #fff4e5; color: #ff9f43; }
@@ -341,7 +341,7 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .form-group { margin-bottom: 20px; }
         .form-group label { display: block; margin-bottom: 10px; font-weight: 700; font-size: 15px; color: #475569; letter-spacing: 0.3px; }
         .form-control { width: 100%; padding: 18px 20px; border: 2px solid #e2e8f0; border-radius: 14px; font-family: inherit; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-size: 16px; background-color: #f8fafc; color: #1e293b; }
-        .form-control:focus { border-color: #6366f1; background-color: white; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); outline: none; }
+        .form-control:focus { border-color: var(--fud-green); background-color: white; box-shadow: 0 0 0 4px rgba(15, 107, 58, 0.1); outline: none; }
         #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; }
         .toast { background: white; padding: 15px 25px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); margin-bottom: 10px; border-left: 5px solid var(--primary); animation: slideIn 0.3s; }
         @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }

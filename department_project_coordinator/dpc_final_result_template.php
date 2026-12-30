@@ -302,19 +302,19 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4338ca;
-            --primary-dark: #3730a3;
-            --primary-light: #6366f1;
-            --primary-soft: #eef2ff;
-            --success: #059669;
+            --primary: var(--fud-green);
+            --primary-dark: var(--fud-green-dark);
+            --primary-light: var(--fud-green);
+            --primary-soft: var(--fud-green-soft);
+            --success: var(--fud-success);
             --success-soft: #ecfdf5;
             --warning: #d97706;
             --warning-soft: #fffbeb;
-            --danger: #dc2626;
+            --danger: var(--fud-danger);
             --danger-soft: #fef2f2;
             --info: #0284c7;
             --info-soft: #f0f9ff;
-            --purple: #7c3aed;
+            --purple: var(--fud-gold-dark);
             --purple-soft: #f5f3ff;
             --bg-body: #f8fafc;
             --card-bg: #ffffff;
@@ -344,7 +344,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
 
         /* Hero Banner */
         .page-header {
-            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, var(--fud-green) 100%);
             border-radius: var(--radius-lg);
             padding: 36px 40px;
             color: white;
@@ -416,11 +416,11 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
             text-decoration: none;
             border: none;
         }
-        .btn-primary { background: #4f46e5; color: white; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3); }
-        .btn-primary:hover { background: #4338ca; transform: translateY(-2px); }
+        .btn-primary { background: var(--fud-green); color: white; box-shadow: 0 4px 10px rgba(15, 107, 58, 0.3); }
+        .btn-primary:hover { background: var(--fud-green); transform: translateY(-2px); }
         .btn-white { background: white; color: var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
         .btn-white:hover { background: #f8fafc; transform: translateY(-2px); }
-        .btn-success { background: #059669; color: white; }
+        .btn-success { background: var(--fud-success); color: white; }
         .btn-success:hover { background: #047857; transform: translateY(-2px); }
         .btn-outline { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.3); }
         .btn-outline:hover { background: rgba(255,255,255,0.2); }
@@ -482,7 +482,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
             border-radius: var(--radius-md);
             padding: 20px 24px;
             margin-bottom: 25px;
-            border: 1px solid #e0e7ff;
+            border: 1px solid var(--fud-green-soft);
             box-shadow: var(--shadow-sm);
             display: flex;
             flex-wrap: wrap;
@@ -523,9 +523,9 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
             align-items: center;
             gap: 6px;
         }
-        .calc-ca { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+        .calc-ca { background: #dbeafe; color: var(--fud-green-dark); border: 1px solid #bfdbfe; }
         .calc-exam { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-        .calc-total { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
+        .calc-total { background: #ede9fe; color: var(--fud-green); border: 1px solid #ddd6fe; }
 
         /* Main Table Card */
         .card {
@@ -573,7 +573,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
         .search-box input:focus {
             border-color: var(--primary);
             background: white;
-            box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.12);
+            box-shadow: 0 0 0 3px rgba(15, 107, 58, 0.12);
         }
 
         .filter-group {
@@ -678,7 +678,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
         }
         .badge-raw-none {
             background: #fef2f2;
-            color: #ef4444;
+            color: var(--fud-danger);
             font-style: italic;
             font-size: 11px;
             padding: 3px 6px;
@@ -690,7 +690,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
             font-weight: 800;
             font-size: 14px;
             background: #dbeafe;
-            color: #1e40af;
+            color: var(--fud-green-dark);
             display: inline-block;
             min-width: 60px;
             text-align: center;
@@ -718,7 +718,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
             display: inline-block;
             min-width: 65px;
             text-align: center;
-            box-shadow: 0 2px 6px rgba(67, 56, 202, 0.25);
+            box-shadow: 0 2px 6px rgba(15, 107, 58, 0.25);
         }
 
         .grade-badge {
@@ -906,7 +906,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
                                 <th rowspan="2" style="width: 40px; text-align: center;">S/N</th>
                                 <th rowspan="2">Student Information</th>
                                 <th colspan="4" class="section-hdr" style="background: #f8fafc; color: #334155;">Raw Breakdown Scores</th>
-                                <th colspan="3" class="section-hdr" style="background: #eef2ff; color: #312e81;">Final Computed Result</th>
+                                <th colspan="3" class="section-hdr" style="background: var(--fud-green-soft); color: #312e81;">Final Computed Result</th>
                                 <th rowspan="2" style="text-align: center;">Status</th>
                             </tr>
                             <tr>

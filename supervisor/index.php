@@ -103,12 +103,12 @@ $current_session = $active_session;
     <title>Supervisor Dashboard | Project Pro</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #4e73df; --success: #1cc88a; --danger: #e74a3b; --warning: #f6c23e; --info: #36b9cc; --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --success: var(--fud-success); --danger: var(--fud-danger); --warning: var(--fud-gold); --info: var(--fud-info); --glass: rgba(255, 255, 255, 0.95); }
         body { font-family: 'Segoe UI', sans-serif; background: #f8f9fc; margin: 0; color: #2d3436; }
         .dashboard-container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
         
         .hero {
-            background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%);
             padding: 40px; border-radius: 20px; color: white; margin-bottom: 30px;
             box-shadow: 0 10px 20px rgba(0,0,0,0.1);
         }
@@ -135,10 +135,10 @@ $current_session = $active_session;
         .performance-table th { text-align: left; padding: 12px; border-bottom: 2px solid #f1f2f6; color: var(--primary); font-size: 13px; text-transform: uppercase; }
         .performance-table td { padding: 15px 12px; border-bottom: 1px solid #f1f2f6; }
         .score-pill { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; color: white; display: inline-block; min-width: 45px; text-align: center; }
-        .bg-proposal { background: #36b9cc; }
-        .bg-internal { background: #f6c23e; }
-        .bg-external { background: #1cc88a; }
-        .bg-sup { background: #4e73df; }
+        .bg-proposal { background: var(--fud-info); }
+        .bg-internal { background: var(--fud-gold); }
+        .bg-external { background: var(--fud-success); }
+        .bg-sup { background: var(--fud-green); }
         .bg-none { background: #eaecf4; color: #858796; }
 
         .tasks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
@@ -152,7 +152,7 @@ $current_session = $active_session;
         .task-btn {
             margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; background: var(--primary); color: white; text-decoration: none; border-radius: 10px; font-weight: 600; transition: 0.3s;
         }
-        .task-btn:hover { background: #224abe; }
+        .task-btn:hover { background: var(--fud-green-dark); }
     </style>
 </head>
 <body>

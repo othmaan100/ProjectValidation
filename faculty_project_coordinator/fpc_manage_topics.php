@@ -250,9 +250,9 @@ $faculty_departments = $featDeptsStmt->fetchAll(PDO::FETCH_ASSOC);
     <title>Manage Topics - Project Validation System</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #667eea; --secondary: #764ba2; --success: #4facfe; --danger: #fa709a; --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --success: #4facfe; --danger: #fa709a; --glass: rgba(255, 255, 255, 0.95); }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding-bottom: 50px; }
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%); min-height: 100vh; padding-bottom: 50px; }
         .container { max-width: 1300px; margin: 0 auto; padding: 20px; }
         .header-card { background: var(--glass); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
         .header-card h1 { color: var(--primary); font-size: 28px; }
@@ -267,7 +267,7 @@ $faculty_departments = $featDeptsStmt->fetchAll(PDO::FETCH_ASSOC);
         .search-input { flex: 1; padding: 14px; border: 2px solid #eee; border-radius: 12px; outline: none; transition: 0.3s; }
         .search-input:focus { border-color: var(--primary); }
         table { width: 100%; border-collapse: collapse; background: white; border-radius: 15px; overflow: hidden; }
-        th { background: #f8faff; padding: 18px; text-align: left; color: #747d8c; font-size: 13px; text-transform: uppercase; }
+        th { background: var(--fud-green-soft); padding: 18px; text-align: left; color: #747d8c; font-size: 13px; text-transform: uppercase; }
         td { padding: 16px; border-bottom: 1px solid #eee; font-size: 14px; }
         .topic-title { font-weight: 600; color: var(--primary); }
         .status-pill { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
@@ -380,7 +380,7 @@ $faculty_departments = $featDeptsStmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="modal-header"><h2>Import CSV</h2><span onclick="closeModal('batchModal')" style="cursor:pointer">&times;</span></div>
         <div class="modal-body"><form id="batchForm"><input type="hidden" name="ajax" value="1"><input type="hidden" name="action" value="batch_upload">
             <div class="form-group"><label>CSV File</label><input type="file" name="csv_file" accept=".csv" class="form-control" required></div>
-            <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; background: #f8faff; padding: 10px; border-radius: 8px; border: 1px dashed #667eea;">
+            <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; background: var(--fud-green-soft); padding: 10px; border-radius: 8px; border: 1px dashed var(--fud-green);">
                 <small style="color: #636e72;">Format: Topic, Reg_No, Name, Session</small>
                 <a href="../assets/topic_template.csv" download class="btn" style="padding: 5px 12px; font-size: 11px; background: #eee; color: #333; height: auto;"><i class="fas fa-download"></i> Template</a>
             </div>

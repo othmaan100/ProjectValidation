@@ -160,6 +160,7 @@ if ($is_logged_in) {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="stylesheet" href="assets/css/theme.css?v=2">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Project Validation System | Welcome</title>
@@ -169,8 +170,8 @@ if ($is_logged_in) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --primary: #6366f1;
-            --primary-dark: #4f46e5;
+            --primary: var(--fud-green);
+            --primary-dark: var(--fud-green);
             --secondary: #ec4899;
             --glass: rgba(255, 255, 255, 0.9);
             --text-dark: #1e293b;
@@ -237,7 +238,7 @@ if ($is_logged_in) {
 
         /* Left Side: Info */
         .info-panel {
-            background: linear-gradient(135deg, var(--primary-dark) 0%, #2563eb 100%);
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--fud-green) 100%);
             padding: 60px 40px;
             color: white;
             display: flex;
@@ -335,7 +336,7 @@ if ($is_logged_in) {
             outline: none;
             border-color: var(--primary);
             background: white;
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 0 4px rgba(15, 107, 58, 0.1);
         }
 
         .form-group input:focus + i {
@@ -353,13 +354,13 @@ if ($is_logged_in) {
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s;
-            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+            box-shadow: 0 10px 15px -3px rgba(15, 107, 58, 0.3);
         }
 
         .btn-login:hover {
             background: var(--primary-dark);
             transform: translateY(-2px);
-            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.4);
+            box-shadow: 0 20px 25px -5px rgba(15, 107, 58, 0.4);
         }
 
         .alert {
@@ -375,7 +376,7 @@ if ($is_logged_in) {
         .alert-error {
             background: #fee2e2;
             color: #b91c1c;
-            border-left: 4px solid #ef4444;
+            border-left: 4px solid var(--fud-danger);
         }
 
         .alert-success {

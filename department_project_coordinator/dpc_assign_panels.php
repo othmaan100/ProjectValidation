@@ -224,10 +224,10 @@ $assignments = $assign_stmt->fetchAll(PDO::FETCH_ASSOC);
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <style>
         :root {
-            --primary: #4338ca;
-            --primary-light: #6366f1;
-            --success: #059669;
-            --danger: #dc2626;
+            --primary: var(--fud-green);
+            --primary-light: var(--fud-green);
+            --success: var(--fud-success);
+            --danger: var(--fud-danger);
             --bg-body: #f1f5f9;
             --card-bg: #ffffff;
             --text-main: #1e293b;
@@ -241,8 +241,8 @@ $assignments = $assign_stmt->fetchAll(PDO::FETCH_ASSOC);
         .header h1 { font-size: 24px; font-weight: 700; color: var(--primary); }
 
         .alert { padding: 15px 25px; border-radius: 12px; margin-bottom: 25px; display: flex; align-items: center; gap: 15px; font-weight: 600; }
-        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #10b981; }
-        .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #ef4444; }
+        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid var(--fud-success); }
+        .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid var(--fud-danger); }
 
         .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; }
 
@@ -254,7 +254,7 @@ $assignments = $assign_stmt->fetchAll(PDO::FETCH_ASSOC);
 
         .btn { padding: 14px 24px; border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
         .btn-primary { background: var(--primary); color: white; width: 100%; justify-content: center; }
-        .btn-primary:hover { background: #3730a3; transform: translateY(-2px); }
+        .btn-primary:hover { background: var(--fud-green-dark); transform: translateY(-2px); }
         .btn-danger { background: #fee2e2; color: var(--danger); }
         .btn-danger:hover { background: var(--danger); color: white; }
 
@@ -262,7 +262,7 @@ $assignments = $assign_stmt->fetchAll(PDO::FETCH_ASSOC);
         th { text-align: left; padding: 15px; font-size: 12px; color: var(--text-muted); text-transform: uppercase; border-bottom: 2px solid #f1f5f9; }
         td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 15px; }
 
-        .session-badge { background: #e0e7ff; color: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .session-badge { background: var(--fud-green-soft); color: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
         
         select.form-control { width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 12px; font-family: inherit; font-size: 16px; outline: none; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 15px center; }
 

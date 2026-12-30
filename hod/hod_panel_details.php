@@ -59,9 +59,9 @@ foreach ($panels as $key => $panel) {
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4338ca;
-            --primary-light: #6366f1;
-            --success: #059669;
+            --primary: var(--fud-green);
+            --primary-light: var(--fud-green);
+            --success: var(--fud-success);
             --bg-body: #f1f5f9;
             --card-bg: #ffffff;
             --text-main: #1e293b;
@@ -88,7 +88,7 @@ foreach ($panels as $key => $panel) {
 
         .btn { padding: 12px 20px; border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
         .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: #3730a3; transform: translateY(-2px); }
+        .btn-primary:hover { background: var(--fud-green-dark); transform: translateY(-2px); }
 
         .empty-state { text-align: center; padding: 40px; color: var(--text-muted); }
 

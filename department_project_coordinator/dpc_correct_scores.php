@@ -161,7 +161,7 @@ $stage_labels = [
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #4338ca; --success: #059669; --danger: #dc2626; --bg-body: #f1f5f9; --text-main: #1e293b; --text-muted: #64748b; }
+        :root { --primary: var(--fud-green); --success: var(--fud-success); --danger: var(--fud-danger); --bg-body: #f1f5f9; --text-main: #1e293b; --text-muted: #64748b; }
         body { font-family: 'Outfit', sans-serif; background: var(--bg-body); color: var(--text-main); margin: 0; }
         .container { max-width: 1200px; margin: 10px auto 40px auto; padding: 0 20px; }
 

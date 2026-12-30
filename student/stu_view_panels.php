@@ -74,7 +74,7 @@ foreach ($assignments as $asgn) {
     <title>My Defense Panels | Project Pro</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --primary: #667eea; --secondary: #764ba2; --success: #1cc88a; --info: #36b9cc; --bg: #f4f7fe; }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --success: var(--fud-success); --info: var(--fud-info); --bg: #f4f7fe; }
         body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; color: #2d3436; }
         .page-container { max-width: 900px; margin: 40px auto; padding: 20px; }
         
@@ -89,7 +89,7 @@ foreach ($assignments as $asgn) {
             margin-bottom: 30px; overflow: hidden; border: 1px solid #eef2f7;
         }
         .panel-header { 
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-dark) 100%); 
             color: white; padding: 25px 30px; display: flex; justify-content: space-between; align-items: center;
         }
         .panel-header-info h2 { margin: 0; font-size: 22px; }
@@ -111,7 +111,7 @@ foreach ($assignments as $asgn) {
 
         .members-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
         .member-item { 
-            background: #f8faff; padding: 15px 20px; border-radius: 15px; 
+            background: var(--fud-green-soft); padding: 15px 20px; border-radius: 15px; 
             display: flex; align-items: center; gap: 15px; border: 1px solid #edf2f7;
         }
         .member-icon { width: 45px; height: 45px; border-radius: 12px; background: white; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
@@ -190,7 +190,7 @@ foreach ($assignments as $asgn) {
                         <div class="members-grid">
                             <?php foreach ($data['students'] as $s): ?>
                                 <div class="member-item" style="background: #fff; border-style: solid;">
-                                    <div class="member-icon" style="background: #eef2f7; color: #764ba2;">
+                                    <div class="member-icon" style="background: #eef2f7; color: var(--fud-green-dark);">
                                         <i class="fas fa-user-graduate"></i>
                                     </div>
                                     <div class="member-info">
