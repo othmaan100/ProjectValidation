@@ -29,6 +29,10 @@ $active_session = $current_session;
 // entered on their own final scale, so they're summed directly - together they
 // cap at 70. External is entered raw out of 100 and is scaled to its 30 share of
 // the grand total: (external / 100) * 30. Grand total caps at 100.
+// Only the student's assigned supervisor's score counts (averaged if co-supervised)
+$sup_score_sql = "(SELECT ROUND(AVG(sa.score), 2) FROM supervisor_assessments sa
+        JOIN supervision sva ON sva.student_id = sa.student_id AND sva.supervisor_id = sa.supervisor_id AND sva.status = 'active'
+        WHERE sa.student_id = s.id AND sa.academic_session = " . $conn->quote($active_session) . ")";
 $query = "
     SELECT
         s.id as student_id,
@@ -37,24 +41,23 @@ $query = "
         AVG(CASE WHEN dp.panel_type = 'proposal' THEN ds.score END) as proposal_avg,
         AVG(CASE WHEN dp.panel_type = 'internal' THEN ds.score END) as internal_avg,
         AVG(CASE WHEN dp.panel_type = 'external' THEN ds.score END) as external_avg,
-        sa.score as supervisor_score,
+        {$sup_score_sql} as supervisor_score,
         (
             COALESCE(AVG(CASE WHEN dp.panel_type = 'proposal' THEN ds.score END), 0) +
             COALESCE(AVG(CASE WHEN dp.panel_type = 'internal' THEN ds.score END), 0) +
             (COALESCE(AVG(CASE WHEN dp.panel_type = 'external' THEN ds.score END), 0) / 100 * 30) +
-            COALESCE(sa.score, 0)
+            COALESCE({$sup_score_sql}, 0)
         ) as total_grand_score
     FROM students s
     LEFT JOIN defense_scores ds ON s.id = ds.student_id
     LEFT JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
-    LEFT JOIN supervisor_assessments sa ON s.id = sa.student_id AND sa.academic_session = ?
     WHERE s.department = ? AND s.session = ?
     GROUP BY s.id
     ORDER BY s.name ASC
 ";
 
 $stmt = $conn->prepare($query);
-$stmt->execute([$active_session, $dept_id, $active_session]);
+$stmt->execute([$dept_id, $active_session]);
 $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Handle CSV Export

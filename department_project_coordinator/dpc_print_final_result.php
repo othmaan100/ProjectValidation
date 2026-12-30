@@ -66,10 +66,11 @@ $query = "
             WHERE ds.student_id = s.id AND dp.panel_type = 'external'
         ) as external_avg,
         (
-            SELECT sa.score
+            -- Only the student's assigned supervisor's score counts (averaged if co-supervised)
+            SELECT ROUND(AVG(sa.score), 2)
             FROM supervisor_assessments sa
+            JOIN supervision sva ON sva.student_id = sa.student_id AND sva.supervisor_id = sa.supervisor_id AND sva.status = 'active'
             WHERE sa.student_id = s.id AND sa.academic_session = ?
-            LIMIT 1
         ) as supervisor_score
     FROM students s
     LEFT JOIN project_topics pt ON s.id = pt.student_id AND pt.status = 'approved'
