@@ -1,6 +1,6 @@
 <?php
 include_once __DIR__ .'/../includes/auth.php';
-include_once __DIR__ .'/../includes/db.php';
+include_once __DIR__ .'/../includes/database.php';
 
 // Redirect if user is not DPC
 if ($_SESSION['role'] !== 'dpc') {

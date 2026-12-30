@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/timezone.php';
 /**
  * Central security helpers.
  *
@@ -188,10 +189,33 @@ if (!function_exists('pv_throttle_keys')) {
     function pv_throttle_keys($username)
     {
         $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        // The account key starts with a hash of the username alone, so the Super Admin can lift
+        // an account's block (pv_login_unlock) without knowing which IP address it came from.
         return [
-            'acct' => hash('sha256', 'acct|' . $ip . '|' . strtolower(trim((string)$username))),
+            'acct' => pv_throttle_user_prefix($username) . '-' . hash('sha256', 'acct|' . $ip . '|' . strtolower(trim((string)$username))),
             'ip'   => hash('sha256', 'ip|' . $ip),
         ];
+    }
+}
+
+if (!function_exists('pv_throttle_user_prefix')) {
+    function pv_throttle_user_prefix($username)
+    {
+        return substr(hash('sha256', 'user|' . strtolower(trim((string)$username))), 0, 24);
+    }
+}
+
+if (!function_exists('pv_login_unlock')) {
+    /** Lift the failed-login block on a username (from every IP address). Returns how many blocks were cleared. */
+    function pv_login_unlock($username)
+    {
+        $cleared = 0;
+        foreach (glob(pv_throttle_dir() . '/' . pv_throttle_user_prefix($username) . '-*.json') ?: [] as $file) {
+            if (@unlink($file)) {
+                $cleared++;
+            }
+        }
+        return $cleared;
     }
 }
 

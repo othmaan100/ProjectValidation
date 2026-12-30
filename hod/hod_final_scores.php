@@ -1,6 +1,6 @@
 <?php
 include_once __DIR__ . '/../includes/auth.php';
-include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/database.php';
 include_once __DIR__ . '/../includes/session_lifecycle.php';
 // Defense scores count only from panels of the student's own session (a carried-over student's
 // earlier scores are kept but not mixed in). Empty until the Database Upgrade has been run.

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/timezone.php';
 /**
  * Hardened session start. Use pv_session_start() instead of session_start().
  *

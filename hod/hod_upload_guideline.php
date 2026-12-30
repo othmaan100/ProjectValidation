@@ -1,6 +1,6 @@
 <?php
 include_once __DIR__ . '/../includes/auth.php';
-include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/database.php';
 include_once __DIR__ . '/../includes/functions.php';
 
 // Check if the user is logged in as HOD
@@ -143,11 +143,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['guideline_file'])) {
             </div>
             
             <?php if ($message): ?>
-                <div class="alert alert-success"><?= $message ?></div>
+                <div class="alert alert-success"><?= htmlspecialchars((string)$message) ?></div>
             <?php endif; ?>
             
             <?php if ($error): ?>
-                <div class="alert alert-danger"><?= $error ?></div>
+                <div class="alert alert-danger"><?= htmlspecialchars((string)$error) ?></div>
             <?php endif; ?>
             
             <?php if ($current_guideline): ?>

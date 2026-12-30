@@ -9,7 +9,7 @@
  */
 require_once __DIR__ . '/../includes/session.php'; pv_session_start();
 require_once __DIR__ . '/../includes/auth.php';
-require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/database.php';
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     header("Location: " . PROJECT_ROOT);
@@ -250,6 +250,49 @@ $steps[] = [
     },
     'sql'   => "ALTER TABLE defense_panels ADD KEY idx_dept_session (department_id, session)",
 ];
+// --- Indexes for the lookups almost every page makes (speed as data grows each session) ---
+/** True if some index on $table already starts with exactly these columns (so a new one would be redundant). */
+function dbu_index_covers(PDO $conn, $table, array $cols)
+{
+    $st = $conn->prepare("SELECT INDEX_NAME, GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX) AS cols
+        FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? GROUP BY INDEX_NAME");
+    $st->execute([$table]);
+    $want = strtolower(implode(',', $cols));
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $have = strtolower((string)$row['cols']);
+        if ($have === $want || strpos($have, $want . ',') === 0) {
+            return true;
+        }
+    }
+    return false;
+}
+$wanted_indexes = [
+    ['project_topics', 'idx_pt_student_status', ['student_id', 'status'], 'topics of a student'],
+    ['project_topics', 'idx_pt_status', ['status'], 'pending / approved topic lists'],
+    ['students', 'idx_stu_dept_session', ['department', 'session'], 'students of a department in a session'],
+    ['supervision', 'idx_sv_student_status', ['student_id', 'status'], "a student's supervisor"],
+    ['supervision', 'idx_sv_supervisor_status', ['supervisor_id', 'status'], "a supervisor's students"],
+    ['defense_scores', 'idx_ds_panel', ['panel_id'], 'scores of a panel'],
+    ['users', 'idx_users_dept_role', ['department', 'role'], 'staff of a department'],
+];
+foreach ($wanted_indexes as [$tbl, $name, $cols, $why]) {
+    $steps[] = [
+        'label' => "Index on $tbl (" . implode(', ', $cols) . ") for $why",
+        'done'  => function ($c) use ($tbl, $cols) {
+            if (!dbu_table_exists($c, $tbl)) {
+                return true;
+            }
+            foreach ($cols as $col) {
+                if (!dbu_column_exists($c, $tbl, $col)) {
+                    return true;
+                }
+            }
+            return dbu_index_covers($c, $tbl, $cols);
+        },
+        'sql'   => "ALTER TABLE `$tbl` ADD KEY `$name` (`" . implode('`, `', $cols) . "`)",
+    ];
+}
+
 $default_settings = [
     'ai_validation_enabled'          => '1',
     'ai_daily_check_limit'           => '300',

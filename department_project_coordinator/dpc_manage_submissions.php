@@ -1,6 +1,6 @@
 <?php
 include_once __DIR__ . '/../includes/auth.php';
-include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/database.php';
 
 // Authentication check
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'dpc') {
@@ -165,7 +165,7 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <?php if ($message): ?>
             <div class="alert alert-<?= $status ?>">
                 <i class="fas fa-<?= $status === 'success' ? 'check-circle' : 'exclamation-circle' ?>"></i>
-                <?= $message ?>
+                <?= htmlspecialchars((string)$message) ?>
             </div>
         <?php endif; ?>
 

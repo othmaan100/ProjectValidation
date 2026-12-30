@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/session.php'; pv_session_start();
 require_once __DIR__ . '/../includes/auth.php';
-include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/database.php';
 
 // Auth check
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'sup') {
@@ -143,7 +143,7 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <?php if ($message): ?>
             <div class="alert alert-<?= $message_type ?>">
                 <i class="fas fa-<?= $message_type === 'success' ? 'check-circle' : 'exclamation-circle' ?>"></i>
-                <?= $message ?>
+                <?= htmlspecialchars((string)$message) ?>
             </div>
         <?php endif; ?>
 

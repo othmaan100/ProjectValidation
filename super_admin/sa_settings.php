@@ -1,6 +1,6 @@
 <?php
 include_once __DIR__ . '/../includes/auth.php';
-include __DIR__ . '/../includes/db.php';
+include __DIR__ . '/../includes/database.php';
 
 // Check if the user is logged in as Admin
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
@@ -275,7 +275,7 @@ if (!in_array($current_session_value, $known_sessions, true)) {
         <?php if ($message): ?>
             <div class="alert alert-<?= $message_type ?>">
                 <i class="fas fa-<?= $message_type === 'success' ? 'check-circle' : 'exclamation-circle' ?>"></i>
-                <?= $message ?>
+                <?= htmlspecialchars((string)$message) ?>
             </div>
         <?php endif; ?>
 

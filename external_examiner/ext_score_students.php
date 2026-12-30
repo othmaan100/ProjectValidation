@@ -1,6 +1,6 @@
 <?php
 include_once __DIR__ . '/../includes/auth.php';
-include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/database.php';
 
 // Check role
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ext') {
@@ -37,18 +37,38 @@ if (!$panel_open) {
     $_POST = [];
 }
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_scores'])) {
-    $scores = $_POST['scores']; // student_id => score
-    $comments = $_POST['comments']; // student_id => comment
-    
-    try {
+    $scores = is_array($_POST['scores'] ?? null) ? $_POST['scores'] : []; // student_id => score
+    $comments = is_array($_POST['comments'] ?? null) ? $_POST['comments'] : []; // student_id => comment
+
+    // Check every entry before saving anything: scores are 0-100 and only for students on this panel
+    $assigned_sql = "SELECT student_id FROM student_panel_assignments WHERE panel_id = ?"
+        . ($panel_session !== '' ? " AND academic_session = " . $conn->quote($panel_session) : '');
+    $astmt = $conn->prepare($assigned_sql);
+    $astmt->execute([$panel_id]);
+    $on_panel = array_flip(array_map('intval', $astmt->fetchAll(PDO::FETCH_COLUMN)));
+    $invalid = [];
+    foreach ($scores as $stu_id => $val) {
+        $val = trim((string)$val);
+        if ($val === '') continue;
+        if (!isset($on_panel[(int)$stu_id])) {
+            $invalid[] = 'a student who is not on this panel';
+        } elseif (!is_numeric($val) || $val < 0 || $val > 100) {
+            $invalid[] = '"' . $val . '" (scores must be between 0 and 100)';
+        }
+    }
+
+    if ($invalid) {
+        $msg = 'Nothing was saved. Please correct: ' . implode('; ', array_unique($invalid)) . '.';
+    } else try {
         $conn->beginTransaction();
         $stmt = $conn->prepare("INSERT INTO defense_scores (student_id, supervisor_id, panel_id, score, comments) 
                                 VALUES (?, ?, ?, ?, ?) 
                                 ON DUPLICATE KEY UPDATE score = VALUES(score), comments = VALUES(comments)");
         
         foreach ($scores as $stu_id => $val) {
+            $val = trim((string)$val);
             if ($val === '') continue; // Skip empty scores
-            $comm = $comments[$stu_id] ?? '';
+            $comm = trim((string)($comments[$stu_id] ?? ''));
             $stmt->execute([$stu_id, $user_id, $panel_id, $val, $comm]);
             mark_evaluation_due($conn, $stu_id);
         }

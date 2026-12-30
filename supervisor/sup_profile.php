@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/session.php'; pv_session_start();
 require_once __DIR__ . '/../includes/auth.php';
-include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/database.php';
 include_once __DIR__ . '/../includes/functions.php';
 
 // Auth check
@@ -87,7 +87,7 @@ $supervisor = $stmt->fetch();
             <h1><i class="fas fa-user-circle"></i> My Profile</h1>
             
             <?php if ($message): ?>
-                <div class="alert alert-<?= $status ?>"><?= $message ?></div>
+                <div class="alert alert-<?= $status ?>"><?= htmlspecialchars((string)$message) ?></div>
             <?php endif; ?>
 
             <form method="POST">

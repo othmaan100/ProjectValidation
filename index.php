@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/session.php'; pv_session_start();
-include __DIR__ . '/includes/db.php';
+include __DIR__ . '/includes/database.php';
 include __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/security.php';
 

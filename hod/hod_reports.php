@@ -1,6 +1,6 @@
 <?php
 include_once __DIR__ . '/../includes/auth.php';
-include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/database.php';
 
 // Check if the user is logged in as HOD
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'hod') {

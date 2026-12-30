@@ -8,7 +8,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'stu') {
     exit();
 }
 
-include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/database.php';
 include_once __DIR__ . '/../includes/functions.php';
 include_once __DIR__ . '/../includes/session_lifecycle.php';
 
@@ -152,7 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
         }
 
         if (!empty($errors)) {
-            $message = implode("<br>", array_map('htmlspecialchars', $errors));
+            $message = implode("\n", $errors);
             $status = "error";
         } elseif (!empty($uploaded_items)) {
             $message = "Successfully submitted: " . implode(" and ", $uploaded_items) . ". Your supervisor has been notified for validation.";
@@ -484,7 +484,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_FILES['report_file']) || i
             <?php if ($message): ?>
                 <div class="alert alert-<?= $status ?>">
                     <i class="fas fa-<?= $status === 'success' ? 'circle-check' : 'triangle-exclamation' ?>" style="font-size: 18px;"></i>
-                    <div><?= $message ?></div>
+                    <div><?= nl2br(htmlspecialchars($message)) ?></div>
                 </div>
             <?php endif; ?>
 

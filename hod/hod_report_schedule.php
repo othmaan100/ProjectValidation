@@ -1,6 +1,6 @@
 <?php
 include_once __DIR__ .'/../includes/auth.php';
-include_once __DIR__ .'/../includes/db.php';
+include_once __DIR__ .'/../includes/database.php';
 include_once __DIR__ .'/../includes/session_lifecycle.php';
 
 // Redirect if user is not HOD
@@ -203,7 +203,7 @@ $active_val = $schedule ? ($schedule['is_active'] ? 'checked' : '') : 'checked';
             </div>
 
             <?php if ($message): ?>
-                <div class="alert alert-<?= $status ?>"><?= $message ?></div>
+                <div class="alert alert-<?= $status ?>"><?= htmlspecialchars((string)$message) ?></div>
             <?php endif; ?>
 
             <?php if ($schedule): ?>

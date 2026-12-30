@@ -11,7 +11,7 @@ if (!defined('PROJECT_ROOT')) {
     define('PROJECT_ROOT', $base_path);
 }
 
-include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/database.php';
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: " . PROJECT_ROOT);

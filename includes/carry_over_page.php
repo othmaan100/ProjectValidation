@@ -6,7 +6,7 @@
  */
 
 include_once __DIR__ . '/auth.php';
-include_once __DIR__ . '/db.php';
+include_once __DIR__ . '/database.php';
 include_once __DIR__ . '/functions.php';
 include_once __DIR__ . '/session_lifecycle.php';
 

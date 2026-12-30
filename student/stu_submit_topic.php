@@ -8,7 +8,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'stu') {
     exit();
 }
 
-include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/database.php';
 include_once __DIR__ . '/../includes/functions.php';
 include_once __DIR__ . '/../includes/topic_validation.php';
 include_once __DIR__ . '/../includes/session_lifecycle.php';

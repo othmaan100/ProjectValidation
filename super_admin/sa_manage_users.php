@@ -1,6 +1,6 @@
 <?php
 include_once __DIR__ . '/../includes/auth.php';
-include __DIR__ . '/../includes/db.php';
+include __DIR__ . '/../includes/database.php';
 
 // Check if the user is logged in as Admin
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
@@ -64,6 +64,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $response['message'] = "User account updated successfully!";
             $response['success'] = true;
 
+        } elseif ($_POST['action'] === 'unlock') {
+            // Lift the 15-minute block that follows too many failed login attempts
+            $stmt = $conn->prepare("SELECT username FROM users WHERE id = ?");
+            $stmt->execute([intval($_POST['id'] ?? 0)]);
+            $uname = $stmt->fetchColumn();
+            if ($uname === false) {
+                throw new Exception("User not found.");
+            }
+            $cleared = pv_login_unlock($uname);
+            $response['success'] = true;
+            $response['message'] = $cleared
+                ? "Login unblocked for $uname. They can try again now."
+                : "$uname has no login block. If they still can't log in, set a new password with Edit.";
         } elseif ($_POST['action'] === 'delete') {
             $id = intval($_POST['id']);
             
@@ -302,6 +315,7 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <td style="text-align: right; white-space: nowrap;">
                                     <!-- Protect Super Admins from being casually edited unless it's their own account maybe, but as SA they can edit everyone -->
                                     <button class="btn" style="background: #f1f5f9; color: var(--primary); padding: 8px 12px;" onclick='openEditModal(<?= json_encode($u) ?>)'><i class="fas fa-edit"></i> Edit</button>
+                                    <button class="btn" style="background: #fef3c7; color: #92400e; padding: 8px 12px; margin-left: 5px;" title="Lift a block caused by too many failed login attempts" onclick="unlockUser(<?= (int)$u['id'] ?>)"><i class="fas fa-unlock"></i></button>
                                     <?php if ($u['role'] !== 'admin'): ?>
                                     <button class="btn" style="background: #fee2e2; color: var(--danger); padding: 8px 12px; margin-left: 5px;" onclick="deleteUser(<?= $u['id'] ?>)"><i class="fas fa-trash"></i></button>
                                     <?php endif; ?>
@@ -477,6 +491,19 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 btn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
             }
         };
+
+        async function unlockUser(id) {
+            const fd = new FormData();
+            fd.append('action', 'unlock');
+            fd.append('id', id);
+            try {
+                const res = await fetch('sa_manage_users.php', { method: 'POST', body: fd });
+                const data = await res.json();
+                showToast(data.message, !data.success);
+            } catch (err) {
+                showToast("A network error occurred.", true);
+            }
+        }
 
         async function deleteUser(id) {
             if (!confirm('Are you absolutely sure you want to delete this user? This may fail if the user is linked to projects.')) return;

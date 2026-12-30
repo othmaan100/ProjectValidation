@@ -1,6 +1,6 @@
 <?php
 include_once __DIR__ . '/../includes/auth.php';
-include_once __DIR__ . '/../includes/db.php';
+include_once __DIR__ . '/../includes/database.php';
 include_once __DIR__ . '/../includes/config.php';
 include_once __DIR__ . '/../includes/functions.php';
 include_once __DIR__ . '/../includes/topic_validation.php';
