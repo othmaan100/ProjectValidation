@@ -18,6 +18,10 @@ $hod_info = $stmt->fetch(PDO::FETCH_ASSOC);
 $dept_id = $hod_info['dept_id'];
 $dept_name = $hod_info['department_name'];
 
+// Supervisor slots count only students of the active session (see sl_sync_supervisor_loads)
+require_once __DIR__ . '/../includes/session_lifecycle.php';
+sl_sync_supervisor_loads($conn, $dept_id);
+
 // Initialize response array for AJAX requests
 $response = ['success' => false, 'message' => ''];
 

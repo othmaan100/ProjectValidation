@@ -178,6 +178,40 @@ function sl_carry_over(PDO $conn, $studentId, $deptId, $actorId, $note = '')
 }
 
 /* ------------------------------------------------------------------ */
+/*  Supervisor load                                                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Recounts each supervisor's load (supervisors.current_load) as their active allocations of
+ * students in the active session. Allocations of earlier-session students stay on record but no
+ * longer take a slot, so a new session starts with free capacity; a carried-over student moves
+ * into the new session and keeps counting. Also corrects any drift in the stored counter.
+ * Pass a department id to recount only that department. Returns the number of supervisors changed.
+ */
+function sl_sync_supervisor_loads(PDO $conn, $deptId = null)
+{
+    try {
+        $sql = "UPDATE supervisors su
+                SET su.current_load = (
+                    SELECT COUNT(*) FROM supervision sp
+                    JOIN students s ON s.id = sp.student_id
+                    WHERE sp.supervisor_id = su.id AND sp.status = 'active' AND s.session = ?
+                )";
+        $params = [sl_current_session()];
+        if ($deptId !== null) {
+            $sql .= " WHERE su.department = ?";
+            $params[] = $deptId;
+        }
+        $stmt = $conn->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->rowCount();
+    } catch (PDOException $e) {
+        error_log('Could not recount supervisor loads: ' . $e->getMessage());
+        return 0;
+    }
+}
+
+/* ------------------------------------------------------------------ */
 /*  Defense panels per session                                         */
 /* ------------------------------------------------------------------ */
 /*

@@ -51,7 +51,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_settings'])) {
             $closed = (int)$cnt->fetchColumn();
             $cnt->execute([$new_session]);
             $open = (int)$cnt->fetchColumn();
-            $message .= " Active session changed from $old_session to $new_session. $closed student(s) of $old_session are now read-only (their records are kept); $open student(s) are registered in $new_session so far. Students repeating the project can be moved with Carry Over by their DPC or HOD.";
+            // Supervisor slots now count only students of the new session
+            require_once __DIR__ . '/../includes/session_lifecycle.php';
+            $current_session = $new_session;
+            sl_sync_supervisor_loads($conn);
+            $message .= " Active session changed from $old_session to $new_session. $closed student(s) of $old_session are now read-only (their records are kept); $open student(s) are registered in $new_session so far. Students repeating the project can be moved with Carry Over by their DPC or HOD. Supervisor slots now count only $new_session students.";
         }
         $message_type = "success";
     } catch (Exception $e) {

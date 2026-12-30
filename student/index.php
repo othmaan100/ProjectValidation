@@ -32,6 +32,12 @@ if (!$student) {
 $stmt = $conn->prepare("SELECT * FROM project_topics WHERE student_id = ? ORDER BY id DESC");
 $stmt->execute([$student_id]);
 $topics = $stmt->fetchAll();
+$max_topics = max(1, min(10, (int)($system_settings['max_proposals_per_student'] ?? 3)));
+
+// Why topics were rejected, and the latest notices from the system
+require_once __DIR__ . '/../includes/student_notices.php';
+$decisions = sn_topic_decisions($conn, $student_id);
+$notices = sn_recent_notices($conn, $student['reg_no'], 5);
 
 // Count statuses
 $pending_count = 0;
@@ -171,6 +177,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'schedule_closed') {
             th, td { padding: 12px 10px; }
         }
     </style>
+<?= sn_styles() ?>
 </head>
 <body>
     <?php include_once __DIR__ . '/../includes/header.php'; ?>
@@ -220,21 +227,33 @@ if (isset($_GET['error']) && $_GET['error'] === 'schedule_closed') {
                         <thead><tr><th>Proposed Topic</th><th>Status</th></tr></thead>
                         <tbody>
                             <?php foreach ($topics as $t): ?>
-                                <tr><td><?= htmlspecialchars($t['topic']) ?></td><td><span class="status-badge status-<?= $t['status'] ?>"><?= $t['status'] ?></span></td></tr>
+                                <tr><td><?= htmlspecialchars($t['topic']) ?><?php if ($t['status'] === 'rejected'): ?><?= sn_rejection_html($t, $decisions) ?><?php endif; ?></td><td><span class="status-badge status-<?= $t['status'] ?>"><?= $t['status'] ?></span></td></tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
                 <?php else: ?>
                     <p style="text-align: center; color: #636e72; padding: 40px;">No topics submitted yet. Please submit your proposals.</p>
                 <?php endif; ?>
+
+                <h2 style="margin-top: 28px;"><i class="fas fa-bell"></i> Notices</h2>
+                <?php if ($notices): ?>
+                    <ul class="sn-notices">
+                        <?php foreach ($notices as $n): $is_new = strtotime($n['at']) > time() - 7 * 86400; ?>
+                            <li><?php if ($is_new): ?><span class="sn-new">New</span><?php endif; ?><?= htmlspecialchars($n['message']) ?>
+                                <span class="sn-date"><?= htmlspecialchars(date('j M Y, g:i a', strtotime($n['at']))) ?></span></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php else: ?>
+                    <p style="color: #636e72; font-size: 14px;">No notices yet. Decisions on your topics will appear here.</p>
+                <?php endif; ?>
             </div>
 
             <div class="side-actions">
-                <?php if (!$approved_topic && count($topics) < 3): ?>
+                <?php if (!$approved_topic && count($topics) < $max_topics): ?>
                     <div class="action-card" style="<?= !$can_submit ? 'filter: grayscale(1); opacity: 0.8;' : '' ?>">
                         <i class="fas fa-plus-circle" style="font-size: 40px;"></i>
                         <h2 style="margin: 0; font-size: 18px;">New Submission</h2>
-                        <p style="font-size: 13px; opacity: 0.9;">You have submitted <?= count($topics) ?>/3 topics.</p>
+                        <p style="font-size: 13px; opacity: 0.9;">You have submitted <?= count($topics) ?>/<?= $max_topics ?> topics.</p>
                         <?php if ($can_submit): ?>
                             <a href="stu_submit_topic.php" class="btn-action">Submit New Topic</a>
                         <?php else: ?>
@@ -264,7 +283,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'schedule_closed') {
                         </div>
                     </div>
                 <?php else: ?>
-                    <div class="content-card" style="text-align: center;"><i class="fas fa-hourglass-half" style="font-size: 40px; color: var(--warning); margin-bottom: 15px;"></i><p style="font-size: 14px; color: #636e72;">You have submitted all 3 proposals. Please await coordinator review.</p></div>
+                    <div class="content-card" style="text-align: center;"><i class="fas fa-hourglass-half" style="font-size: 40px; color: var(--warning); margin-bottom: 15px;"></i><p style="font-size: 14px; color: #636e72;">You have submitted all <?= $max_topics ?> proposals. Please await review by your supervisor or coordinator.</p></div>
                 <?php endif; ?>
 
                 <?php if ($assigned_supervisor): ?>

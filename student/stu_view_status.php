@@ -16,6 +16,8 @@ $student_id = $_SESSION['user_id'];
 $stmt = $conn->prepare("SELECT * FROM project_topics WHERE student_id = ? ORDER BY id DESC");
 $stmt->execute([$student_id]);
 $topics = $stmt->fetchAll();
+require_once __DIR__ . '/../includes/student_notices.php';
+$decisions = sn_topic_decisions($conn, $student_id);
 $has_approved = (bool)array_filter($topics, fn($t) => $t['status'] === 'approved');
 $can_revise = ($system_settings['allow_student_topic_edit'] ?? '1') === '1' && !$has_approved;
 
@@ -64,6 +66,7 @@ $supervisor = $stmt->fetch();
         }
         .btn-update:hover { background: var(--secondary); transform: translateY(-1px); }
     </style>
+<?= sn_styles() ?>
 </head>
 <body>
     <?php include_once __DIR__ . '/../includes/header.php'; ?>
@@ -116,7 +119,8 @@ $supervisor = $stmt->fetch();
                     <tbody>
                         <?php foreach ($topics as $t): ?>
                             <tr>
-                                <td data-label="Project Topic" style="font-weight: 500; font-size: 14px;"><?= htmlspecialchars($t['topic']) ?></td>
+                                <td data-label="Project Topic" style="font-weight: 500; font-size: 14px;"><?= htmlspecialchars($t['topic']) ?>
+                                    <?php if ($t['status'] === 'rejected'): ?><?= sn_rejection_html($t, $decisions) ?><?php endif; ?></td>
                                 <td data-label="Status">
                                     <span class="status-badge status-<?= htmlspecialchars($t['status']) ?>">
                                         <?= htmlspecialchars($t['status']) ?>

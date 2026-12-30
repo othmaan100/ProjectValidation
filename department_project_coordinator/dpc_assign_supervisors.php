@@ -17,6 +17,10 @@ $dpc_info = $stmt->fetch(PDO::FETCH_ASSOC);
 $dept_id = $dpc_info['dept_id'];
 $dept_name = $dpc_info['department_name'];
 
+// Supervisor slots count only students of the active session (see sl_sync_supervisor_loads)
+require_once __DIR__ . '/../includes/session_lifecycle.php';
+sl_sync_supervisor_loads($conn, $dept_id);
+
 // Function to get distinct unassigned students with all their proposed topics
 function getUnassignedStudents($conn, $dept_id, $session) {
     $stmt = $conn->prepare("
