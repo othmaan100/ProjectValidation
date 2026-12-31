@@ -3,9 +3,7 @@ require_once __DIR__ . '/_role.php'; // Shared by the DPC and HOD pages: see _ro
 include_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/database.php';
 include_once __DIR__ . '/../includes/session_lifecycle.php';
-// Defense scores count only from panels of the student's own session (a carried-over student's
-// earlier scores are kept but not mixed in). Empty until the Database Upgrade has been run.
-$pv_panel_cond = sl_panel_result_cond($conn);
+include_once __DIR__ . '/../includes/project_results.php';
 
 // Authentication check
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== PV_COORD_ROLE) {
@@ -25,72 +23,32 @@ $dept_name = $dpc_info['department_name'] ?? 'Department';
 // Use current session from global settings
 $active_session = $current_session;
 
-// Helper function to calculate letter grade and remark
-function getGradeDetails($total) {
-    if ($total >= 70) {
-        return ['grade' => 'A', 'remark' => 'Excellent (Distinction)', 'color' => '#059669', 'bg' => '#ecfdf5'];
-    } elseif ($total >= 60) {
-        return ['grade' => 'B', 'remark' => 'Very Good', 'color' => '#2563eb', 'bg' => '#eff6ff'];
-    } elseif ($total >= 50) {
-        return ['grade' => 'C', 'remark' => 'Good', 'color' => '#d97706', 'bg' => '#fffbeb'];
-    } elseif ($total >= 45) {
-        return ['grade' => 'D', 'remark' => 'Fair (Pass)', 'color' => '#b45309', 'bg' => '#fef3c7'];
-    } elseif ($total >= 40) {
-        return ['grade' => 'E', 'remark' => 'Pass', 'color' => '#ea580c', 'bg' => '#fff7ed'];
-    } else {
-        return ['grade' => 'F', 'remark' => 'Fail', 'color' => '#dc2626', 'bg' => '#fef2f2'];
+// Publish or withdraw the results for students (department + session)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['publish_results', 'unpublish_results'], true)) {
+    try {
+        if ($_POST['action'] === 'publish_results') {
+            $who = $conn->prepare("SELECT name FROM users WHERE id = ?");
+            $who->execute([$dpc_id]);
+            $n = pr_publish($conn, $dept_id, $active_session, ['id' => $dpc_id, 'name' => (string)$who->fetchColumn(), 'role' => PV_COORD_ROLE]);
+            $_SESSION['pr_flash'] = ['success', "Results published. $n student" . ($n === 1 ? ' was' : 's were') . " notified. Students with a missing score see that their result is not complete yet."];
+        } else {
+            pr_unpublish($conn, $dept_id, $active_session);
+            $_SESSION['pr_flash'] = ['success', 'Results withdrawn. Students can no longer see them.'];
+        }
+    } catch (Exception $e) {
+        $_SESSION['pr_flash'] = ['error', 'Nothing was changed: ' . safe_error($e)];
     }
+    header('Location: ' . $_SERVER['PHP_SELF']);
+    exit();
 }
+$publication = pr_publication($conn, $dept_id, $active_session);
+$pr_flash = $_SESSION['pr_flash'] ?? null;
+unset($_SESSION['pr_flash']);
 
-// Fetch comprehensive assessment data for each student in the department
-$query = "
-    SELECT 
-        s.id as student_id, 
-        s.name as student_name, 
-        s.reg_no,
-        pt.topic as project_title,
-        sup.name as supervisor_name,
-        (
-            SELECT AVG(ds.score)
-            FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
-            WHERE ds.student_id = s.id AND dp.panel_type = 'proposal'
-        ) as proposal_avg,
-        (
-            SELECT AVG(ds.score)
-            FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
-            WHERE ds.student_id = s.id AND dp.panel_type = 'internal'
-        ) as internal_avg,
-        (
-            SELECT AVG(ds.score)
-            FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
-            WHERE ds.student_id = s.id AND dp.panel_type = 'external'
-        ) as external_avg,
-        (
-            -- Only the student's assigned supervisor's score counts (averaged if co-supervised)
-            SELECT ROUND(AVG(sa.score), 2)
-            FROM supervisor_assessments sa
-            JOIN supervision sva ON sva.student_id = sa.student_id AND sva.supervisor_id = sa.supervisor_id AND sva.status = 'active'
-            WHERE sa.student_id = s.id AND sa.academic_session = ?
-        ) as supervisor_score
-    FROM students s
-    LEFT JOIN project_topics pt ON s.id = pt.student_id AND pt.status = 'approved'
-    LEFT JOIN supervision sv ON s.id = sv.student_id AND sv.status = 'active'
-    LEFT JOIN supervisors sup ON sv.supervisor_id = sup.id
-    WHERE s.department = ? AND s.session = " . $conn->quote($active_session) . "
-    ORDER BY s.reg_no ASC, s.name ASC
-";
-
-$stmt = $conn->prepare($query);
-$stmt->execute([$active_session, $dept_id]);
-$raw_students = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-// Process and calculate scores for each student
-$processed_results = [];
+// Results come from the shared calculation, so students see the same figures once published
+$processed_results = pr_results($conn, $dept_id, $active_session);
 $stats = [
-    'total' => count($raw_students),
+    'total' => count($processed_results),
     'complete' => 0,
     'incomplete' => 0,
     'total_scores_sum' => 0,
@@ -98,71 +56,19 @@ $stats = [
     'lowest_score' => 100,
     'passed_count' => 0
 ];
-
-foreach ($raw_students as $row) {
-    $prop = $row['proposal_avg'] !== null ? floatval($row['proposal_avg']) : null;
-    $int = $row['internal_avg'] !== null ? floatval($row['internal_avg']) : null;
-    $ext = $row['external_avg'] !== null ? floatval($row['external_avg']) : null;
-    $sup = $row['supervisor_score'] !== null ? floatval($row['supervisor_score']) : null;
-
-    $missing_components = [];
-    if ($prop === null) $missing_components[] = 'Proposal';
-    if ($int === null) $missing_components[] = 'Internal';
-    if ($sup === null) $missing_components[] = 'Supervisor';
-    if ($ext === null) $missing_components[] = 'External';
-
-    $is_complete = empty($missing_components);
-    if ($is_complete) {
-        $stats['complete']++;
-    } else {
-        $stats['incomplete']++;
-    }
-
-    // External Defense Score converted from raw /100 to its 30-point share
-    // Formula: (External Score / 100) * 30
-    $ext_score = ($ext !== null) ? (($ext / 100.0) * 30.0) : 0.0;
-
-    // Proposal (max 10) + Internal (max 20) + Supervisor (max 40) - each is
-    // already entered on its own final scale, so they're summed directly -
-    // together they cap at 70. No further scaling needed.
-    $exam_score = ($prop ?? 0.0) + ($int ?? 0.0) + ($sup ?? 0.0);
-
-    // Final Total Score (100% Max) = Proposal + Internal + Supervisor + External
-    $final_total = $exam_score + $ext_score;
-
-    $grade_info = getGradeDetails($final_total);
-
+foreach ($processed_results as $r) {
+    $r['is_complete'] ? $stats['complete']++ : $stats['incomplete']++;
+    $final_total = $r['final_total'];
     if ($final_total >= 40) {
         $stats['passed_count']++;
     }
-
     if ($final_total > $stats['highest_score']) {
         $stats['highest_score'] = $final_total;
     }
-    if ($stats['total'] > 0 && $final_total < $stats['lowest_score']) {
+    if ($final_total < $stats['lowest_score']) {
         $stats['lowest_score'] = $final_total;
     }
     $stats['total_scores_sum'] += $final_total;
-
-    $processed_results[] = [
-        'student_id' => $row['student_id'],
-        'student_name' => $row['student_name'],
-        'reg_no' => $row['reg_no'],
-        'project_title' => $row['project_title'] ?: 'Not assigned / Approved yet',
-        'supervisor_name' => $row['supervisor_name'] ?: 'Not Assigned',
-        'proposal_raw' => $prop,
-        'internal_raw' => $int,
-        'external_raw' => $ext,
-        'external_score' => $ext_score,
-        'supervisor_raw' => $sup,
-        'final_total' => $final_total,
-        'grade' => $grade_info['grade'],
-        'remark' => $grade_info['remark'],
-        'grade_color' => $grade_info['color'],
-        'grade_bg' => $grade_info['bg'],
-        'is_complete' => $is_complete,
-        'missing_components' => $missing_components
-    ];
 }
 
 $class_average = $stats['total'] > 0 ? ($stats['total_scores_sum'] / $stats['total']) : 0.0;
@@ -418,6 +324,16 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
             border: none;
         }
         .btn-primary { background: var(--fud-green); color: white; box-shadow: 0 4px 10px rgba(15, 107, 58, 0.3); }
+        .pub-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: #fff; border: 1px solid #e2e8f0; border-left: 5px solid #94a3b8; border-radius: 14px; padding: 16px 20px; margin-bottom: 24px; }
+        .pub-bar.on { border-left-color: var(--fud-green); background: var(--fud-green-soft); }
+        .pub-text { flex: 1; min-width: 260px; }
+        .pub-text strong { display: block; font-size: 16px; color: var(--fud-green-darker); margin-bottom: 4px; }
+        .pub-text span { font-size: 14px; color: #475569; line-height: 1.5; }
+        .pub-bar form { margin: 0; padding: 0; background: none; box-shadow: none; border: none; width: auto; max-width: none; }
+        .pub-bar .btn-white { border: 1px solid #cbd5e1; }
+        .pub-flash { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; }
+        .pub-flash.success { background: #f0fdf4; color: var(--fud-success); border-left: 4px solid var(--fud-success); }
+        .pub-flash.error { background: #fef2f2; color: var(--fud-danger); border-left: 4px solid var(--fud-danger); }
         .btn-primary:hover { background: var(--fud-green); transform: translateY(-2px); }
         .btn-white { background: white; color: var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
         .btn-white:hover { background: #f8fafc; transform: translateY(-2px); }
@@ -811,6 +727,31 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
                     <i class="fas fa-house"></i> Dashboard
                 </a>
             </div>
+        </div>
+
+        <?php if ($pr_flash): ?>
+            <div class="pub-flash <?= htmlspecialchars($pr_flash[0]) ?>"><?= htmlspecialchars($pr_flash[1]) ?></div>
+        <?php endif; ?>
+        <!-- Students see their total and grade only after the results are published -->
+        <div class="pub-bar <?= $publication ? 'on' : '' ?>">
+            <div class="pub-text">
+                <?php if ($publication): ?>
+                    <strong><i class="fas fa-eye"></i> Published to students</strong>
+                    <span>on <?= htmlspecialchars(date('j M Y, g:i a', strtotime($publication['at']))) ?><?= !empty($publication['name']) ? ' by ' . htmlspecialchars($publication['name']) : '' ?>.
+                        Each student sees their total and grade once all four scores are in. Score corrections show immediately.</span>
+                <?php else: ?>
+                    <strong><i class="fas fa-eye-slash"></i> Not published</strong>
+                    <span>Students can't see their results yet. When you publish, each student sees their total and grade (only when all four scores are in) and gets a notice.</span>
+                <?php endif; ?>
+            </div>
+            <form method="post" onsubmit="return confirm(<?= htmlspecialchars(json_encode($publication
+                ? 'Withdraw the results? Students will no longer see them.'
+                : 'Publish the results for ' . $active_session . '? Every student in the department will be notified.'), ENT_QUOTES) ?>);">
+                <input type="hidden" name="action" value="<?= $publication ? 'unpublish_results' : 'publish_results' ?>">
+                <button type="submit" class="btn <?= $publication ? 'btn-white' : 'btn-primary' ?>">
+                    <i class="fas <?= $publication ? 'fa-eye-slash' : 'fa-bullhorn' ?>"></i> <?= $publication ? 'Unpublish' : 'Publish results to students' ?>
+                </button>
+            </form>
         </div>
 
         <!-- KPI Stats Cards -->
