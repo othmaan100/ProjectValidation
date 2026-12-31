@@ -323,6 +323,34 @@ $steps[] = [
     'sql'   => "UPDATE students s JOIN departments d ON d.id = s.department SET s.faculty_id = d.faculty_id WHERE (s.faculty_id IS NULL OR s.faculty_id = 0) AND d.faculty_id > 0",
 ];
 
+// Area-of-interest allocation (optional per department; see includes/research_areas.php)
+$steps[] = [
+    'label' => 'Table research_areas (each department\'s list of project research areas)',
+    'done'  => fn($c) => dbu_table_exists($c, 'research_areas'),
+    'sql'   => "CREATE TABLE research_areas (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    department_id INT NOT NULL,
+                    name VARCHAR(120) NOT NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    UNIQUE KEY uq_dept_name (department_id, name)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+];
+$steps[] = [
+    'label' => 'Table supervisor_research_areas (the areas each supervisor supervises)',
+    'done'  => fn($c) => dbu_table_exists($c, 'supervisor_research_areas'),
+    'sql'   => "CREATE TABLE supervisor_research_areas (
+                    supervisor_id INT NOT NULL,
+                    area_id INT NOT NULL,
+                    PRIMARY KEY (supervisor_id, area_id),
+                    KEY idx_area (area_id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+];
+$steps[] = [
+    'label' => 'Column students.research_area_id (the research area of the student\'s project)',
+    'done'  => fn($c) => dbu_column_exists($c, 'students', 'research_area_id'),
+    'sql'   => "ALTER TABLE students ADD COLUMN research_area_id INT NULL, ADD KEY idx_research_area (research_area_id)",
+];
+
 $default_settings = [
     'ai_validation_enabled'          => '1',
     'ai_daily_check_limit'           => '300',

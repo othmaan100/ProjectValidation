@@ -12,6 +12,7 @@ include_once __DIR__ . '/../includes/database.php';
 include_once __DIR__ . '/../includes/functions.php';
 include_once __DIR__ . '/../includes/topic_validation.php';
 include_once __DIR__ . '/../includes/session_lifecycle.php';
+include_once __DIR__ . '/../includes/research_areas.php';
 
 // Topic limit set by the Super Admin in System Settings
 $max_topics = max(1, min(10, (int)($system_settings['max_proposals_per_student'] ?? 3)));
@@ -87,6 +88,10 @@ if ($submitted_count >= $max_topics || $has_approved) {
 $message = '';
 $error = '';
 
+// Area of interest: asked only when the department has turned area matching on
+$ra_areas = ra_enabled($conn, $dept_id) ? ra_areas($conn, $dept_id) : [];
+$ra_current = $ra_areas ? ra_student_area_id($conn, $student_id) : null;
+
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['submit_topics'])) {
     if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
@@ -108,6 +113,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['submit_topics'])) {
         $error = "Each topic must be between 10 and 500 characters long.";
     } elseif (count(array_unique(array_map('tv_text_hash', $new_topics))) < count($new_topics)) {
         $error = "You entered the same topic more than once.";
+    } elseif ($ra_areas && !isset($ra_areas[(int)($_POST['research_area_id'] ?? 0)])) {
+        $error = "Please choose the research area of your project.";
     } else {
         try {
             $conn->beginTransaction();
@@ -116,6 +123,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['submit_topics'])) {
             
             foreach ($new_topics as $topic) {
                 $stmt->execute([$topic, $student_id, $student['name'], $session]);
+            }
+            if ($ra_areas) {
+                ra_set_student_area($conn, $student_id, $dept_id, (int)$_POST['research_area_id']);
             }
             
             $conn->commit();
@@ -218,6 +228,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
             <form method="POST">
                 <?php echo csrf_field(); ?>
+                <?php if ($ra_areas): $ra_sel = (int)($_POST['research_area_id'] ?? $ra_current); ?>
+                    <div class="form-group" style="<?= !$can_submit ? 'opacity: 0.6;' : '' ?>">
+                        <label for="research_area_id">Research area of your project</label>
+                        <select name="research_area_id" id="research_area_id" class="textarea-styled" style="min-height: 0; height: auto;" required <?= !$can_submit ? 'disabled' : '' ?>>
+                            <option value="">-- Choose an area --</option>
+                            <?php foreach ($ra_areas as $aid => $aname): ?>
+                                <option value="<?= (int)$aid ?>" <?= $ra_sel === (int)$aid ? 'selected' : '' ?>><?= htmlspecialchars($aname) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div style="font-size: 12px; color: #636e72; margin-top: 6px;">Your department uses this to match you with a supervisor who works in the same area. Pick the one closest to your topics.</div>
+                    </div>
+                <?php endif; ?>
                 <?php for ($i = 1; $i <= ($max_topics - $submitted_count); $i++): ?>
                     <div class="form-group" style="<?= !$can_submit ? 'opacity: 0.6;' : '' ?>">
                         <label>Proposed Topic #<?= $submitted_count + $i ?></label>

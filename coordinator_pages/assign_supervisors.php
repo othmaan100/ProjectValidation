@@ -22,10 +22,18 @@ $dept_name = $hod_info['department_name'];
 require_once __DIR__ . '/../includes/session_lifecycle.php';
 sl_sync_supervisor_loads($conn, $dept_id);
 
+// Optional area-of-interest matching, switched on per department on the Research Areas page
+require_once __DIR__ . '/../includes/research_areas.php';
+$ra_ready = ra_ready($conn);
+$ra_on = ra_enabled($conn, $dept_id);
+$ra_areas = $ra_ready ? ra_areas($conn, $dept_id) : [];
+$ra_sup_areas = $ra_ready ? ra_department_supervisor_areas($conn, $dept_id) : [];
+
 // Function to get distinct unassigned students with all their proposed topics
 function getUnassignedStudents($conn, $dept_id, $session) {
+    $areaCol = ra_ready($conn) ? 's.research_area_id' : 'NULL';
     $stmt = $conn->prepare("
-        SELECT s.id, s.reg_no, s.name, s.department,
+        SELECT s.id, s.reg_no, s.name, s.department, $areaCol AS research_area_id,
                GROUP_CONCAT(p.topic SEPARATOR '||') AS topics,
                d.department_name
         FROM students s
@@ -42,84 +50,79 @@ function getUnassignedStudents($conn, $dept_id, $session) {
 
 // Handle automatic allocation
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['auto_allocate'])) {
+    // "area": prefer a supervisor who shares the student's area; "load": least-loaded supervisor only
+    $byArea = $ra_on && ($_POST['alloc_mode'] ?? 'area') === 'area';
     try {
         $conn->beginTransaction();
-        
+
         $unassignedStudents = getUnassignedStudents($conn, $dept_id, $current_session);
-        
-        $stmt = $conn->prepare("
-            SELECT *, (max_students - current_load) AS available_slots
-            FROM supervisors 
-            WHERE department = ? AND current_load < max_students
-            ORDER BY current_load ASC, RAND()
-        ");
+        if ($byArea) {
+            // Students with an area go first, so matching slots are not used up by students without one
+            usort($unassignedStudents, fn($a, $b) => (int)empty($a['research_area_id']) <=> (int)empty($b['research_area_id']));
+        }
+
+        $stmt = $conn->prepare("SELECT id, name, current_load, max_students FROM supervisors WHERE department = ? AND current_load < max_students");
         $stmt->execute([$dept_id]);
         $supervisors = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        
+
         $allocationsMade = 0;
+        $matched = 0; $fallback = 0; $noArea = 0;
         $errors = [];
         $currentDate = date('Y-m-d H:i:s');
-        
+        $checkStmt = $conn->prepare("SELECT allocation_id FROM supervision WHERE student_id = ?");
+        $insStmt = $conn->prepare("INSERT INTO supervision (supervisor_id, student_id, allocation_date, status) VALUES (?, ?, ?, 'active')");
+        $loadStmt = $conn->prepare("UPDATE supervisors SET current_load = current_load + 1 WHERE id = ?");
+
         foreach ($unassignedStudents as $student) {
-            $compatibleSupervisors = array_filter($supervisors, function($sup) use ($student) {
-                return $sup['available_slots'] > 0;
-            });
-            
-            if (empty($compatibleSupervisors)) {
+            $checkStmt->execute([$student['id']]);
+            if ($checkStmt->fetchColumn()) continue;
+
+            $areaId = $byArea ? (int)$student['research_area_id'] : 0;
+            [$idx, $isMatch] = ra_pick_supervisor($supervisors, $areaId, $ra_sup_areas);
+            if ($idx === null) {
                 $errors[] = "No available supervisors for {$student['name']} ({$student['reg_no']})";
                 continue;
             }
-            
-            $allocated = false;
-            shuffle($compatibleSupervisors);
-            
-            foreach ($compatibleSupervisors as $supervisor) {
-                try {
-                    // Check for existing allocation
-                    $checkStmt = $conn->prepare("SELECT allocation_id FROM supervision WHERE student_id = ?");
-                    $checkStmt->execute([$student['id']]);
-                    
-                    if ($checkStmt->rowCount() > 0) continue;
-                    
-                    // Create allocation - Removed project_id
-                    $stmt = $conn->prepare("INSERT INTO supervision (supervisor_id, student_id, allocation_date, status) VALUES (?, ?, ?, 'active')");
-                    $stmt->execute([$supervisor['id'], $student['id'], $currentDate]);
-                    pv_notify_supervision($conn, $student['id'], $supervisor['id']);
-                    
-                    // Update supervisor load
-                    $stmt = $conn->prepare("UPDATE supervisors SET current_load = current_load + 1 WHERE id = ?");
-                    $stmt->execute([$supervisor['id']]);
-                    
-                    // Supervisor link is now purely through the supervision table
-                    /* 
-                    if ($student['project_id']) {
-                        $stmt = $conn->prepare("UPDATE project_topics SET status = 'approved' WHERE id = ?");
-                        $stmt->execute([$student['project_id']]);
-                    }
-                    */
-                    
-                    // Update local data
-                    foreach ($supervisors as &$sup) {
-                        if ($sup['id'] == $supervisor['id']) {
-                            $sup['available_slots']--;
-                            $sup['current_load']++;
-                            break;
-                        }
-                    }
-                    
-                    $allocationsMade++;
-                    $allocated = true;
-                    break;
-                } catch (PDOException $e) { if ($e->getCode() != '23000') throw $e; }
+            $supervisor = $supervisors[$idx];
+            try {
+                $insStmt->execute([$supervisor['id'], $student['id'], $currentDate]);
+            } catch (PDOException $e) {
+                if ($e->getCode() != '23000') throw $e;
+                continue; // allocated meanwhile
             }
-            if (!$allocated) $errors[] = "Failed to allocate {$student['name']} ({$student['reg_no']})";
+            pv_notify_supervision($conn, $student['id'], $supervisor['id']);
+            $loadStmt->execute([$supervisor['id']]);
+            $supervisors[$idx]['current_load']++;
+
+            $allocationsMade++;
+            if ($byArea) {
+                if (!$areaId) $noArea++;
+                elseif ($isMatch) $matched++;
+                else $fallback++;
+            }
         }
-        
+
         $conn->commit();
-        if ($allocationsMade > 0) $_SESSION['success'] = "Allocated $allocationsMade students automatically!";
-        if (!empty($errors)) $_SESSION['error'] = "Some issues:<br>" . implode("<br>", array_unique($errors));
+        if ($allocationsMade > 0) {
+            $msg = "Allocated $allocationsMade students automatically";
+            $msg .= $byArea
+                ? ": $matched matched by area of interest, $fallback by load (no supervisor in their area had a free slot), $noArea by load (no area chosen)."
+                : " by supervisor load.";
+            $_SESSION['success'] = $msg;
+        }
+        if (!empty($errors)) $_SESSION['error'] = "Some issues:<br>" . implode("<br>", array_map('htmlspecialchars', array_unique($errors)));
     } catch (Exception $e) { $conn->rollBack(); $_SESSION['error'] = "Allocation failed: " . safe_error($e); }
     header("Location: " . PV_COORD_PREFIX . "assign_supervisors.php");
+    exit();
+}
+
+// Set or correct a student's research area (Unassigned Students tab)
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['set_student_area']) && $ra_ready) {
+    try {
+        ra_set_student_area($conn, (int)$_POST['student_id'], $dept_id, $_POST['area_id'] ?? null);
+        $_SESSION['success'] = "Student's research area saved.";
+    } catch (Exception $e) { $_SESSION['error'] = htmlspecialchars($e->getMessage()); }
+    header("Location: " . PV_COORD_PREFIX . "assign_supervisors.php?tab=unassigned");
     exit();
 }
 
@@ -137,6 +140,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['manual_allocate'])) {
         $supervisor = $stmt->fetch();
         if (!$supervisor) throw new Exception("Supervisor not found.");
         if ($supervisor['current_load'] >= $supervisor['max_students']) throw new Exception("Supervisor at capacity!");
+        $stmt = $conn->prepare("SELECT COUNT(*) FROM students WHERE id = ? AND department = ?");
+        $stmt->execute([$studentId, $dept_id]);
+        if (!$stmt->fetchColumn()) throw new Exception("Student not found in your department.");
 
         $stmt = $conn->prepare("INSERT INTO supervision (supervisor_id, student_id, allocation_date, status) VALUES (?, ?, ?, 'active')");
         $stmt->execute([$supervisorId, $studentId, $currentDate]);
@@ -161,16 +167,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['reassign'])) {
         $conn->beginTransaction();
         
         // Get old supervisor
-        $stmt = $conn->prepare("SELECT supervisor_id FROM supervision WHERE allocation_id = ?");
-        $stmt->execute([$allocationId]);
+        $stmt = $conn->prepare("SELECT sp.supervisor_id FROM supervision sp JOIN students s ON s.id = sp.student_id WHERE sp.allocation_id = ? AND s.department = ?");
+        $stmt->execute([$allocationId, $dept_id]);
         $oldSupId = $stmt->fetchColumn();
+        if (!$oldSupId) throw new Exception("Allocation not found in your department.");
         
         if ($oldSupId == $newSupervisorId) throw new Exception("Already assigned to this supervisor.");
 
         // Check new supervisor capacity
-        $stmt = $conn->prepare("SELECT current_load, max_students FROM supervisors WHERE id = ?");
-        $stmt->execute([$newSupervisorId]);
+        $stmt = $conn->prepare("SELECT current_load, max_students FROM supervisors WHERE id = ? AND department = ?");
+        $stmt->execute([$newSupervisorId, $dept_id]);
         $newSup = $stmt->fetch();
+        if (!$newSup) throw new Exception("Supervisor not found in your department.");
         if ($newSup['current_load'] >= $newSup['max_students']) throw new Exception("New supervisor at capacity!");
 
         // Update allocation
@@ -238,6 +246,7 @@ $stats = $statsStmt->fetch(PDO::FETCH_ASSOC);
 $allocStmt = $conn->prepare("
     SELECT sp.allocation_id, sp.student_id, sp.supervisor_id,
            s.name AS student_name, s.reg_no, s.department AS student_dept,
+           " . ($ra_ready ? 's.research_area_id' : 'NULL') . " AS research_area_id,
            su.name AS supervisor_name, su.department AS supervisor_dept,
            GROUP_CONCAT(p.topic SEPARATOR '||') AS topics,
            sp.allocation_date, sp.status AS allocation_status
@@ -363,6 +372,13 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
             @page { margin: 1.5cm; }
         }
         .allocation-print-header { display: none; text-align: center; margin-bottom: 30px; }
+        /* styles.css draws every form as a card; not for these inline controls */
+        .header-actions form, form.area-form { background: none; padding: 0; box-shadow: none; border-radius: 0; margin-top: 0; }
+        .area-form select { min-width: 160px; }
+        .alloc-mode, .area-form select { padding: 9px 10px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; font-size: 13px; background: #fff; max-width: 220px; }
+        .area-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-top: 4px; }
+        .area-match { background: var(--fud-green-soft); color: var(--fud-green-dark); }
+        .area-miss { background: var(--fud-gold-soft); color: var(--fud-gold-dark); }
     </style>
 </head>
 <body>
@@ -378,7 +394,14 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
             <div class="header-actions">
                 <button onclick="window.print()" class="btn btn-primary no-print" style="margin-right: 10px; background: var(--fud-green-dark);"><i class="fas fa-print"></i> Print List</button>
                 <?php if ($stats['unassigned_count'] > 0 && $stats['available_sup'] > 0): ?>
-                    <form method="POST" style="display: inline-block;">
+                    <form method="POST" style="display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap;"
+                          onsubmit="return confirm('Allocate all <?= (int)$stats['unassigned_count'] ?> unassigned students automatically?')">
+                        <?php if ($ra_on): ?>
+                            <select name="alloc_mode" class="alloc-mode" title="How Auto Allocate chooses supervisors for this run">
+                                <option value="area">By area of interest</option>
+                                <option value="load">By load only</option>
+                            </select>
+                        <?php endif; ?>
                         <button type="submit" name="auto_allocate" class="btn btn-success"><i class="fas fa-magic"></i> Auto Allocate</button>
                     </form>
                 <?php endif; ?>
@@ -431,9 +454,9 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
 
         <div class="main-card">
             <div class="tabs">
-                <div class="tab active" onclick="switchTab('allocations')"><i class="fas fa-list"></i> Current Allocations</div>
-                <div class="tab" onclick="switchTab('manual')"><i class="fas fa-hand-pointer"></i> Manual Allocation</div>
-                <div class="tab" onclick="switchTab('unassigned')"><i class="fas fa-user-slash"></i> Unassigned Students</div>
+                <div class="tab active" data-tab="allocations" onclick="switchTab('allocations')"><i class="fas fa-list"></i> Current Allocations</div>
+                <div class="tab" data-tab="manual" onclick="switchTab('manual')"><i class="fas fa-hand-pointer"></i> Manual Allocation</div>
+                <div class="tab" data-tab="unassigned" onclick="switchTab('unassigned')"><i class="fas fa-user-slash"></i> Unassigned Students</div>
             </div>
 
             <div id="allocations" class="tab-content active">
@@ -444,6 +467,7 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
                                 <th>Student</th>
                                 <th>Reg No</th>
                                 <th>Supervisor</th>
+                                <?php if ($ra_on): ?><th>Research Area</th><?php endif; ?>
                                 <th>Project Topic</th>
                                 <th class="no-print">Allocation Date</th>
                                 <th style="text-align: right;" class="no-print">Actions</th>
@@ -455,6 +479,18 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
                                     <td data-label="Student"><span style="font-weight: 600; color: var(--primary);"><?= htmlspecialchars($alloc['student_name']) ?></span></td>
                                     <td data-label="Reg No"><code><?= htmlspecialchars($alloc['reg_no']) ?></code></td>
                                     <td data-label="Supervisor"><?= htmlspecialchars($alloc['supervisor_name']) ?></td>
+                                    <?php if ($ra_on): $aid = (int)$alloc['research_area_id']; ?>
+                                    <td data-label="Research Area">
+                                        <?php if ($aid && isset($ra_areas[$aid])): ?>
+                                            <?= htmlspecialchars($ra_areas[$aid]) ?><br>
+                                            <?php if (in_array($aid, $ra_sup_areas[(int)$alloc['supervisor_id']] ?? [], true)): ?>
+                                                <span class="area-tag area-match"><i class="fas fa-check"></i> Supervisor's area</span>
+                                            <?php else: ?>
+                                                <span class="area-tag area-miss">Not the supervisor's area</span>
+                                            <?php endif; ?>
+                                        <?php else: ?><span style="color:#999; font-style:italic;">Not chosen</span><?php endif; ?>
+                                    </td>
+                                    <?php endif; ?>
                                     <td data-label="Project Topic" style="max-width:300px;">
                                         <?php 
                                         if ($alloc['topics']) {
@@ -470,7 +506,7 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
                                     <td data-label="Allocation Date" class="no-print"><?= date('M j, Y', strtotime($alloc['allocation_date'])) ?></td>
                                     <td data-label="Actions" style="text-align: right;" class="no-print">
                                         <div style="display: flex; gap: 8px; justify-content: flex-end;">
-                                            <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="openReassign(<?= $alloc['allocation_id'] ?>, '<?= addslashes($alloc['student_name']) ?>', <?= $alloc['supervisor_id'] ?>)">
+                                            <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="openReassign(<?= (int)$alloc['allocation_id'] ?>, <?= htmlspecialchars(json_encode((string)$alloc['student_name']), ENT_QUOTES) ?>, <?= (int)$alloc['supervisor_id'] ?>, <?= (int)$alloc['research_area_id'] ?>)">
                                                 <i class="fas fa-random"></i> Reassign
                                             </button>
                                             <form method="POST" style="display:inline;" onsubmit="return confirm('Remove this supervisor allocation? Student will return to unassigned list.')"><input type="hidden" name="delete_allocation" value="<?= $alloc['allocation_id'] ?>"><button type="submit" class="btn btn-warning" style="background: rgba(231, 74, 59, 0.1); color: var(--fud-danger); padding: 6px 12px; font-size: 12px; border: none; cursor: pointer;">
@@ -500,7 +536,7 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
                                 <select name="student_id" id="sel_student" class="form-control select2" required>
                                     <option value="">-- Choose Student --</option>
                                     <?php foreach ($unassignedStudents as $student): ?>
-                                        <option value="<?= $student['id'] ?>">
+                                        <option value="<?= $student['id'] ?>" data-area="<?= (int)$student['research_area_id'] ?>">
                                             <?= htmlspecialchars($student['name']) ?> (<?= htmlspecialchars($student['reg_no']) ?>)
                                             <?= $student['topics'] ? '' : '- [NO TOPIC]' ?>
                                         </option>
@@ -509,10 +545,10 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
                             </div>
                             <div class="form-group">
                                 <label>Select Supervisor</label>
-                                <select name="supervisor_id" class="form-control select2" required>
+                                <select name="supervisor_id" id="sel_supervisor" class="form-control select2" required>
                                     <option value="">-- Choose Supervisor --</option>
                                     <?php foreach ($availableSupervisors as $sup): ?>
-                                        <option value="<?= $sup['id'] ?>">
+                                        <option value="<?= $sup['id'] ?>" data-areas="<?= implode(',', $ra_sup_areas[(int)$sup['id']] ?? []) ?>">
                                             <?= htmlspecialchars($sup['name']) ?> (Slots: <?= $sup['max_students'] - $sup['current_load'] ?> available)
                                         </option>
                                     <?php endforeach; ?>
@@ -540,6 +576,7 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
                                 <th>Student</th>
                                 <th>Reg No</th>
                                 <th>Proposed Project</th>
+                                <?php if ($ra_on): ?><th>Research Area</th><?php endif; ?>
                                 <th style="text-align: center;">Status</th>
                             </tr>
                         </thead>
@@ -560,6 +597,20 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
                                         }
                                         ?>
                                     </td>
+                                    <?php if ($ra_on): ?>
+                                    <td data-label="Research Area">
+                                        <form method="POST" class="area-form">
+                                            <input type="hidden" name="set_student_area" value="1">
+                                            <input type="hidden" name="student_id" value="<?= (int)$s['id'] ?>">
+                                            <select name="area_id" onchange="this.form.submit()" title="Set this student's research area">
+                                                <option value="">Not chosen</option>
+                                                <?php foreach ($ra_areas as $aid => $aname): ?>
+                                                    <option value="<?= (int)$aid ?>" <?= (int)$s['research_area_id'] === (int)$aid ? 'selected' : '' ?>><?= htmlspecialchars($aname) ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </form>
+                                    </td>
+                                    <?php endif; ?>
                                     <td data-label="Status" style="text-align: center;">
                                         <span class="status-badge <?= $s['topics'] ? 'status-pending' : 'status-no-project' ?>">
                                             <?= $s['topics'] ? 'Unassigned' : 'Missing Project' ?>
@@ -598,7 +649,7 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
                         $allSupStmt->execute([$dept_id]);
                         $allSupervisors = $allSupStmt->fetchAll(PDO::FETCH_ASSOC);
                         foreach ($allSupervisors as $sup): ?>
-                            <option value="<?= $sup['id'] ?>">
+                            <option value="<?= $sup['id'] ?>" data-areas="<?= implode(',', $ra_sup_areas[(int)$sup['id']] ?? []) ?>">
                                 <?= htmlspecialchars($sup['name']) ?> (Slots: <?= $sup['max_students'] - $sup['current_load'] ?>)
                             </option>
                         <?php endforeach; ?>
@@ -624,15 +675,43 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
         });
 
         function switchTab(id) {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            event.currentTarget.classList.add('active');
-            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === id));
+        }
+        (function () {
+            var t = new URLSearchParams(location.search).get('tab');
+            if (t && document.getElementById(t)) switchTab(t);
+        })();
+
+        // Area of interest: supervisors who share the student's area go to the top, marked with a tick.
+        var RA_ON = <?= $ra_on ? 'true' : 'false' ?>;
+        function rankSupervisors(select, areaId) {
+            if (!RA_ON || !select) return;
+            var opts = Array.prototype.slice.call(select.querySelectorAll('option[data-areas]'));
+            opts.forEach(function (o) {
+                if (!o.dataset.label) o.dataset.label = o.textContent.trim();
+                var match = areaId > 0 && o.dataset.areas.split(',').indexOf(String(areaId)) !== -1;
+                o.dataset.match = match ? '1' : '0';
+                o.textContent = (match ? '\u2713 ' : '') + o.dataset.label + (match ? ' \u2014 shares the student\u2019s area' : '');
+            });
+            opts.sort(function (a, b) { return (b.dataset.match - a.dataset.match) || a.dataset.label.localeCompare(b.dataset.label); });
+            opts.forEach(function (o) { select.appendChild(o); });
+            if (window.jQuery) jQuery(select).trigger('change.select2');
+        }
+        if (window.jQuery) {
+            jQuery('#sel_student').on('change', function () {
+                var o = this.options[this.selectedIndex];
+                rankSupervisors(document.getElementById('sel_supervisor'), o ? parseInt(o.dataset.area || '0', 10) : 0);
+            });
         }
 
-        function openReassign(allocId, studentName, currentSupId) {
+        function openReassign(allocId, studentName, currentSupId, areaId) {
+            rankSupervisors(document.getElementById('newSupSelect'), areaId || 0);
             document.getElementById('modalAllocId').value = allocId;
-            document.getElementById('reassignText').innerHTML = `Currently reassigning supervisor for <strong>${studentName}</strong>. Please select the new supervisor from the list below.`;
+            var rt = document.getElementById('reassignText');
+            rt.textContent = 'Currently reassigning supervisor for ';
+            var b = document.createElement('strong'); b.textContent = studentName; rt.appendChild(b);
+            rt.appendChild(document.createTextNode('. Please select the new supervisor from the list below.'));
             $('#newSupSelect').val(currentSupId).trigger('change');
             document.getElementById('reassignModal').style.display = 'flex';
         }

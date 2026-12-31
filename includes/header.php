@@ -224,6 +224,9 @@ $pv_role_label = $pv_role_labels[$_SESSION['role'] ?? ''] ?? strtoupper((string)
                             <a href="<?= PROJECT_ROOT ?>department_project_coordinator/dpc_topic_validation.php" class="<?= isActive('dpc_topic_validation.php', $current_page) ?>">
                                 <i class="fa-solid fa-clipboard-check"></i> Validation
                             </a>
+                            <a href="<?= PROJECT_ROOT ?>department_project_coordinator/dpc_research_areas.php" class="<?= isActive('dpc_research_areas.php', $current_page) ?>">
+                                <i class="fa-solid fa-compass"></i> Research Areas
+                            </a>
                         </div>
                     </div>
                     <div class="sidebar-dropdown">
@@ -314,6 +317,9 @@ $pv_role_label = $pv_role_labels[$_SESSION['role'] ?? ''] ?? strtoupper((string)
                             </a>
                             <a href="<?= PROJECT_ROOT ?>hod/hod_topic_validation.php" class="<?= isActive('hod_topic_validation.php', $current_page) ?>">
                                 <i class="fa-solid fa-clipboard-check"></i> Validation
+                            </a>
+                            <a href="<?= PROJECT_ROOT ?>hod/hod_research_areas.php" class="<?= isActive('hod_research_areas.php', $current_page) ?>">
+                                <i class="fa-solid fa-compass"></i> Research Areas
                             </a>
                         </div>
                     </div>
