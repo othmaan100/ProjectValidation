@@ -54,7 +54,7 @@ if ($action === 'save_settings') {
             $save('mail_smtp_pass', $_POST['mail_smtp_pass']);
         }
         $save('mail_from_email', $from);
-        $save('mail_from_name', trim($_POST['mail_from_name'] ?? '') ?: 'FUD Project Validation System');
+        $save('mail_from_name', trim($_POST['mail_from_name'] ?? '') ?: 'FUD Project Validation (No Reply)');
         $save('mail_site_url', $site);
         $flash = ['type' => 'success', 'text' => 'Email settings saved.' . ($enabled ? ' Send a test email to check them.' : ' Email is switched off; nothing will be sent.')];
     }

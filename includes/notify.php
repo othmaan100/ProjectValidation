@@ -27,7 +27,7 @@ function pv_mail_settings(PDO $conn, $refresh = false)
         'mail_enabled' => '0', 'notify_allocations' => '1',
         'mail_smtp_host' => '', 'mail_smtp_port' => '465', 'mail_smtp_secure' => 'ssl',
         'mail_smtp_user' => '', 'mail_smtp_pass' => '',
-        'mail_from_email' => '', 'mail_from_name' => 'FUD Project Validation System',
+        'mail_from_email' => '', 'mail_from_name' => 'FUD Project Validation (No Reply)',
         'mail_site_url' => '',
     ];
     try {
