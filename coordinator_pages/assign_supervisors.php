@@ -140,9 +140,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['manual_allocate'])) {
         $supervisor = $stmt->fetch();
         if (!$supervisor) throw new Exception("Supervisor not found.");
         if ($supervisor['current_load'] >= $supervisor['max_students']) throw new Exception("Supervisor at capacity!");
-        $stmt = $conn->prepare("SELECT COUNT(*) FROM students WHERE id = ? AND department = ?");
+        // Lock the student row so a double click cannot allocate the same student twice
+        $stmt = $conn->prepare("SELECT id FROM students WHERE id = ? AND department = ? FOR UPDATE");
         $stmt->execute([$studentId, $dept_id]);
         if (!$stmt->fetchColumn()) throw new Exception("Student not found in your department.");
+        $stmt = $conn->prepare("SELECT COUNT(*) FROM supervision WHERE student_id = ? AND status = 'active'");
+        $stmt->execute([$studentId]);
+        if ($stmt->fetchColumn()) throw new Exception("This student already has a supervisor. Use Reassign to change it.");
 
         $stmt = $conn->prepare("INSERT INTO supervision (supervisor_id, student_id, allocation_date, status) VALUES (?, ?, ?, 'active')");
         $stmt->execute([$supervisorId, $studentId, $currentDate]);
