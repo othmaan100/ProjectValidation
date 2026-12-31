@@ -90,7 +90,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
             $stmt = $conn->prepare("UPDATE supervisors SET staff_no = ?, name = ?, email = ?, max_students = ? WHERE id = ? AND department = ?");
             $stmt->execute([$staff_no, $name, $email, $max_students, $id, $dept_id]);
                 
-                if ($stmt->rowCount() === 0) throw new Exception("Supervisor not found or doesn't belong to your department.");
+                if ($stmt->rowCount() === 0) {
+                    // 0 rows also means "saved with no changes": only fail if the supervisor is not ours
+                    $check = $conn->prepare("SELECT 1 FROM supervisors WHERE id = ? AND department = ?");
+                    $check->execute([$id, $dept_id]);
+                    if (!$check->fetchColumn()) throw new Exception("Supervisor not found or doesn't belong to your department.");
+                }
 
                 $stmt = $conn->prepare("UPDATE users SET username = ?, name = ?, email = ? WHERE id = ? AND role = 'sup'");
                 $stmt->execute([$staff_no, $name, $email, $id]);

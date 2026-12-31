@@ -25,6 +25,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     $feedback = trim($_POST['feedback'] ?? '');
 
     try {
+        // Only topics of this department's students in the active session
+        $own = $conn->prepare("SELECT 1 FROM project_topics pt JOIN students s ON s.id = pt.student_id
+                               WHERE pt.id = ? AND s.department = ? AND s.session = ?");
+        $own->execute([$topic_id, $dept_id, $current_session]);
+        if (!$own->fetchColumn()) {
+            throw new Exception("Submission not found in your department for the current session.");
+        }
         if ($action === 'approve') {
             $stmt = $conn->prepare("UPDATE project_topics SET report_status = 'approved', report_feedback = NULL WHERE id = ?");
             $stmt->execute([$topic_id]);

@@ -20,7 +20,27 @@ if (empty($dept_id)) {
     $_SESSION['department'] = $dept_id;
 }
 
-$current_session = $_SESSION['session'] ?? '2023/2024'; // Fallback if not set
+// $current_session is the active academic session (set by includes/database.php)
+
+// Who may receive a direct message: the same people the contact list offers
+function msg_can_send(PDO $conn, $role, $user_id, $dept_id, $rid)
+{
+    if ($role === 'dpc') {
+        $st = $conn->prepare("SELECT 1 FROM users WHERE id = ? AND department = ? AND role IN ('sup', 'stu')");
+        $st->execute([$rid, $dept_id]);
+    } elseif ($role === 'sup') {
+        $st = $conn->prepare("SELECT 1 FROM users WHERE id = ? AND ((department = ? AND role = 'dpc')
+                               OR id IN (SELECT student_id FROM supervision WHERE supervisor_id = ? AND status = 'active'))");
+        $st->execute([$rid, $dept_id, $user_id]);
+    } elseif ($role === 'stu') {
+        $st = $conn->prepare("SELECT 1 FROM users WHERE id = ? AND ((department = ? AND role = 'dpc')
+                               OR id IN (SELECT supervisor_id FROM supervision WHERE student_id = ? AND status = 'active'))");
+        $st->execute([$rid, $dept_id, $user_id]);
+    } else {
+        return false;
+    }
+    return (bool)$st->fetchColumn();
+}
 
 // Handle Sending Message or Broadcast
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_message'])) {
@@ -55,6 +75,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_message'])) {
                 header("Location: app_messages.php?broadcast_sent=1");
                 exit();
             }
+        } elseif ($receiver_id && !msg_can_send($conn, $role, $user_id, $dept_id, $receiver_id)) {
+            header("Location: app_messages.php");
+            exit();
         } elseif ($receiver_id) {
             $stmt = $conn->prepare("INSERT INTO messages (sender_id, receiver_id, message_text, academic_session) VALUES (?, ?, ?, ?)");
             $stmt->execute([$user_id, $receiver_id, $message_text, $current_session]);

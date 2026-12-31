@@ -114,7 +114,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ajax'])) {
                 $stmt->execute([$reg_no, $name, $phone, $email, $id, $dept_id, $current_session]);
                 
                 if ($stmt->rowCount() === 0) {
-                    throw new Exception("Student not found or doesn't belong to your department.");
+                    // 0 rows also means "saved with no changes": only fail if the student is not ours
+                    $check = $conn->prepare("SELECT 1 FROM students WHERE id = ? AND department = ? AND session = ?");
+                    $check->execute([$id, $dept_id, $current_session]);
+                    if (!$check->fetchColumn()) throw new Exception("Student not found or doesn't belong to your department.");
                 }
 
                 // Sync with users table

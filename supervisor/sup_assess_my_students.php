@@ -30,6 +30,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_assessment']))
         if (!is_numeric($score) || $score < 0 || $score > $supervisor_score_max) {
             throw new Exception("Score must be between 0 and $supervisor_score_max.");
         }
+        // Only the student's own supervisor, for a student of the active session
+        $own = $conn->prepare("SELECT 1 FROM supervision sp JOIN students s ON s.id = sp.student_id
+                               WHERE sp.student_id = ? AND sp.supervisor_id = ? AND sp.status = 'active' AND s.session = ?");
+        $own->execute([$student_id, $supervisor_id, $active_session]);
+        if (!$own->fetchColumn()) {
+            throw new Exception("You can only assess students you supervise in the current session.");
+        }
 
         $stmt = $conn->prepare("
             INSERT INTO supervisor_assessments (student_id, supervisor_id, score, comments, academic_session)

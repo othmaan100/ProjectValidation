@@ -78,14 +78,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_panel'])) {
             $stmt = $conn->prepare("INSERT INTO panel_members (panel_id, supervisor_id) VALUES (?, ?)");
             foreach ($member_ids as $mid) {
                 // Verify role based on panel type
+                // ...and belongs to this department (panel members can score the panel's students)
                 if ($panel['panel_type'] === 'external') {
-                    $cstmt = $conn->prepare("SELECT role FROM users WHERE id = ?");
-                    $cstmt->execute([$mid]);
-                    if ($cstmt->fetchColumn() !== 'ext') throw new Exception("Only external examiners can be added to an External Defense Panel.");
+                    $cstmt = $conn->prepare("SELECT 1 FROM users u JOIN external_examiners e ON e.id = u.id WHERE u.id = ? AND u.role = 'ext' AND e.department_id = ?");
+                    $cstmt->execute([$mid, $dept_id]);
+                    if (!$cstmt->fetchColumn()) throw new Exception("Only your department's external examiners can be added to an External Defense Panel.");
                 } else {
-                    $cstmt = $conn->prepare("SELECT role FROM users WHERE id = ?");
-                    $cstmt->execute([$mid]);
-                    if ($cstmt->fetchColumn() !== 'sup') throw new Exception("Only supervisors can be added to this panel type.");
+                    $cstmt = $conn->prepare("SELECT 1 FROM users u JOIN supervisors su ON su.id = u.id WHERE u.id = ? AND u.role = 'sup' AND su.department = ?");
+                    $cstmt->execute([$mid, $dept_id]);
+                    if (!$cstmt->fetchColumn()) throw new Exception("Only your department's supervisors can be added to this panel type.");
                 }
                 $stmt->execute([$panel_id, $mid]);
             }

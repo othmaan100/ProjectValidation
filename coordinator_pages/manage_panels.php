@@ -47,6 +47,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_panel'])) {
 
     if (!empty($panel_name) && !empty($panel_type) && !empty($member_ids) && $max_students > 0) {
         try {
+            if (!in_array($panel_type, ['proposal', 'internal', 'external'], true)) {
+                throw new Exception("Invalid panel type.");
+            }
             $conn->beginTransaction();
             // The same examiner cannot sit on two panels at the same date and time
             if ($clashes = sl_panel_clashes($conn, $panel_date, $panel_time, $member_ids)) {
@@ -67,14 +70,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_panel'])) {
             $stmt = $conn->prepare("INSERT INTO panel_members (panel_id, supervisor_id) VALUES (?, ?)");
             foreach ($member_ids as $mid) {
                 // Verify that if type is 'external', the member is an 'ext' role user
+                // ...and belongs to this department (panel members can score the panel's students)
                 if ($panel_type === 'external') {
-                    $cstmt = $conn->prepare("SELECT role FROM users WHERE id = ?");
-                    $cstmt->execute([$mid]);
-                    if ($cstmt->fetchColumn() !== 'ext') throw new Exception("Only external examiners can be added to an External Defense Panel.");
+                    $cstmt = $conn->prepare("SELECT 1 FROM users u JOIN external_examiners e ON e.id = u.id WHERE u.id = ? AND u.role = 'ext' AND e.department_id = ?");
+                    $cstmt->execute([$mid, $dept_id]);
+                    if (!$cstmt->fetchColumn()) throw new Exception("Only your department's external examiners can be added to an External Defense Panel.");
                 } else {
-                    $cstmt = $conn->prepare("SELECT role FROM users WHERE id = ?");
-                    $cstmt->execute([$mid]);
-                    if ($cstmt->fetchColumn() !== 'sup') throw new Exception("Only supervisors can be added to this panel type.");
+                    $cstmt = $conn->prepare("SELECT 1 FROM users u JOIN supervisors su ON su.id = u.id WHERE u.id = ? AND u.role = 'sup' AND su.department = ?");
+                    $cstmt->execute([$mid, $dept_id]);
+                    if (!$cstmt->fetchColumn()) throw new Exception("Only your department's supervisors can be added to this panel type.");
                 }
                 $stmt->execute([$panel_id, $mid]);
             }
@@ -83,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_panel'])) {
             $message = "Panel '$panel_name' ($panel_type) created successfully!";
             $message_type = "success";
         } catch (Exception $e) {
-            $conn->rollBack();
+            if ($conn->inTransaction()) $conn->rollBack();
             $message = "Error: " . safe_error($e);
             $message_type = "error";
         }
