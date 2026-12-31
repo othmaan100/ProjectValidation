@@ -447,6 +447,9 @@ $pv_role_label = $pv_role_labels[$_SESSION['role'] ?? ''] ?? strtoupper((string)
                     <a href="<?= PROJECT_ROOT ?>super_admin/sa_db_upgrade.php" class="<?= isActive('sa_db_upgrade.php', $current_page) ?>">
                         <i class="fa-solid fa-database"></i> Database Upgrade
                     </a>
+                    <a href="<?= PROJECT_ROOT ?>super_admin/sa_student_departments.php" class="<?= isActive('sa_student_departments.php', $current_page) ?>">
+                        <i class="fa-solid fa-people-arrows"></i> Student Departments
+                    </a>
                     <a href="<?= PROJECT_ROOT ?>super_admin/sa_backup.php" class="<?= isActive('sa_backup.php', $current_page) ?: isActive('sa_restore.php', $current_page) ?>">
                         <i class="fa-solid fa-cloud-arrow-down"></i> Backup &amp; Export
                     </a>
