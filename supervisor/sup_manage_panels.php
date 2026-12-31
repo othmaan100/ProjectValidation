@@ -39,7 +39,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_assessment']))
         $type_stmt = $conn->prepare("SELECT panel_type FROM defense_panels WHERE id = ?");
         $type_stmt->execute([$panel_id]);
         $panel_type = $type_stmt->fetchColumn();
-        if ($panel_type !== false && !sl_panel_is_open($conn, $panel_id)) {
+        if ($panel_type === false) {
+            throw new Exception("Panel not found.");
+        }
+        // Only a member of this panel may score, and only students assigned to it
+        // (a supervisor on the panel may score their own supervisees like any other member)
+        $member_stmt = $conn->prepare("SELECT 1 FROM panel_members WHERE panel_id = ? AND supervisor_id = ?");
+        $member_stmt->execute([$panel_id, $supervisor_id]);
+        if (!$member_stmt->fetchColumn()) {
+            throw new Exception("You are not a member of this panel.");
+        }
+        $panel_session = (string)sl_panel_session($conn, $panel_id);
+        $assigned_stmt = $conn->prepare("SELECT 1 FROM student_panel_assignments WHERE panel_id = ? AND student_id = ?"
+            . ($panel_session !== '' ? " AND academic_session = " . $conn->quote($panel_session) : ''));
+        $assigned_stmt->execute([$panel_id, $student_id]);
+        if (!$assigned_stmt->fetchColumn()) {
+            throw new Exception("This student is not assigned to this panel.");
+        }
+        if (!sl_panel_is_open($conn, $panel_id)) {
             throw new Exception(sl_panel_closed_message(sl_panel_session($conn, $panel_id)));
         }
         $max_for_panel = $panel_score_max[$panel_type] ?? 100;
