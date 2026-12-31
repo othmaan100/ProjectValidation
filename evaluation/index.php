@@ -50,7 +50,7 @@ $questionnaire = $definitions[$role_key];
 // Respondent info (auto-filled from account, matches "already captured" fields)
 $stmt = $conn->prepare("
     SELECT u.name, u.department AS department_id, d.department_name,
-           u.faculty_id, f.faculty AS faculty_name, u.session
+           u.faculty_id, f.faculty AS faculty_name
     FROM users u
     LEFT JOIN departments d ON u.department = d.id
     LEFT JOIN faculty f ON (u.faculty_id = f.id OR d.faculty_id = f.id)
@@ -58,7 +58,8 @@ $stmt = $conn->prepare("
 ");
 $stmt->execute([$_SESSION['user_id']]);
 $profile = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
-$academic_session = $profile['session'] ?: $current_session;
+// users.session holds the login-session id, not an academic year
+$academic_session = $current_session;
 
 $total_steps = 1 + count($questionnaire['sections']); // + respondent info step
 ?>

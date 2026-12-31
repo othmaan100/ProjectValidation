@@ -18,12 +18,12 @@ require_once __DIR__ . '/session_lifecycle.php';
 
 function pr_grade($total)
 {
-    if ($total >= 70) return ['grade' => 'A', 'remark' => 'Excellent (Distinction)', 'color' => '#059669', 'bg' => '#ecfdf5'];
-    if ($total >= 60) return ['grade' => 'B', 'remark' => 'Very Good', 'color' => '#2563eb', 'bg' => '#eff6ff'];
-    if ($total >= 50) return ['grade' => 'C', 'remark' => 'Good', 'color' => '#d97706', 'bg' => '#fffbeb'];
-    if ($total >= 45) return ['grade' => 'D', 'remark' => 'Fair (Pass)', 'color' => '#b45309', 'bg' => '#fef3c7'];
-    if ($total >= 40) return ['grade' => 'E', 'remark' => 'Pass', 'color' => '#ea580c', 'bg' => '#fff7ed'];
-    return ['grade' => 'F', 'remark' => 'Fail', 'color' => '#dc2626', 'bg' => '#fef2f2'];
+    if ($total >= 70) return ['grade' => 'A', 'remark' => 'Excellent (Distinction)', 'short' => 'Excellent', 'color' => '#059669', 'bg' => '#ecfdf5'];
+    if ($total >= 60) return ['grade' => 'B', 'remark' => 'Very Good', 'short' => 'Very Good', 'color' => '#2563eb', 'bg' => '#eff6ff'];
+    if ($total >= 50) return ['grade' => 'C', 'remark' => 'Good', 'short' => 'Good', 'color' => '#d97706', 'bg' => '#fffbeb'];
+    if ($total >= 45) return ['grade' => 'D', 'remark' => 'Fair (Pass)', 'short' => 'Fair', 'color' => '#b45309', 'bg' => '#fef3c7'];
+    if ($total >= 40) return ['grade' => 'E', 'remark' => 'Pass', 'short' => 'Pass', 'color' => '#ea580c', 'bg' => '#fff7ed'];
+    return ['grade' => 'F', 'remark' => 'Fail', 'short' => 'Fail', 'color' => '#dc2626', 'bg' => '#fef2f2'];
 }
 
 /** Result rows of a department's students in a session (or of one student when $studentId is given). */
@@ -35,7 +35,7 @@ function pr_results(PDO $conn, $deptId, $session, $studentId = null)
                  WHERE ds.student_id = s.id AND dp.panel_type = '$type')";
     };
     $sql = "SELECT s.id AS student_id, s.name AS student_name, s.reg_no,
-                   pt.topic AS project_title, sup.name AS supervisor_name,
+                   pt.topic AS project_title, sv.supervisor_id, sup.name AS supervisor_name,
                    {$avg('proposal')} AS proposal_avg,
                    {$avg('internal')} AS internal_avg,
                    {$avg('external')} AS external_avg,
@@ -72,7 +72,8 @@ function pr_results(PDO $conn, $deptId, $session, $studentId = null)
         // External defense: raw /100 converted to its 30-point share. Proposal (/10),
         // Internal (/20) and Supervisor (/40) are entered on their own scales and summed.
         $extScore = $ext !== null ? ($ext / 100.0) * 30.0 : 0.0;
-        $total = ($prop ?? 0.0) + ($int ?? 0.0) + ($sup ?? 0.0) + $extScore;
+        $examScore = ($prop ?? 0.0) + ($int ?? 0.0) + ($sup ?? 0.0);
+        $total = $examScore + $extScore;
         $g = pr_grade($total);
 
         $rows[] = [
@@ -81,14 +82,19 @@ function pr_results(PDO $conn, $deptId, $session, $studentId = null)
             'reg_no' => $row['reg_no'],
             'project_title' => $row['project_title'] ?: 'Not assigned / Approved yet',
             'supervisor_name' => $row['supervisor_name'] ?: 'Not Assigned',
+            'project_title_raw' => $row['project_title'],     // null when no topic is approved
+            'supervisor_id' => $row['supervisor_id'],
+            'supervisor_name_raw' => $row['supervisor_name'],
             'proposal_raw' => $prop,
             'internal_raw' => $int,
             'external_raw' => $ext,
             'external_score' => $extScore,
             'supervisor_raw' => $sup,
+            'exam_score' => $examScore,
             'final_total' => $total,
             'grade' => $g['grade'],
             'remark' => $g['remark'],
+            'remark_short' => $g['short'],
             'grade_color' => $g['color'],
             'grade_bg' => $g['bg'],
             'is_complete' => !$missing,

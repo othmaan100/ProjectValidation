@@ -81,7 +81,7 @@ $faculties = $conn->query("SELECT id, faculty FROM faculty ORDER BY faculty ASC"
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: var(--fud-green); --secondary: #db2777; --success: var(--fud-success); --danger: var(--fud-danger); --glass: rgba(255, 255, 255, 0.95); }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --success: var(--fud-success); --danger: var(--fud-danger); --glass: rgba(255, 255, 255, 0.95); }
         body { font-family: 'Outfit', sans-serif; background: #f1f5f9; padding: 20px; }
         .container { max-width: 1200px; margin: 0 auto; }
         .header { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }

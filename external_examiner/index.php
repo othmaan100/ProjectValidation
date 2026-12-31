@@ -40,11 +40,11 @@ $panels = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: var(--fud-green); --secondary: #ec4899; --glass: rgba(255, 255, 255, 0.95); --text-main: #1e293b; --text-muted: #64748b; }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --glass: rgba(255, 255, 255, 0.95); --text-main: #1e293b; --text-muted: #64748b; }
         * { margin:0; padding:0; box-sizing: border-box; }
         body { font-family: 'Outfit', sans-serif; background: #f1f5f9; color: var(--text-main); }
         .dashboard-container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
-        .welcome-card { background: linear-gradient(135deg, var(--primary) 0%, #312e81 100%); color: white; padding: 40px; border-radius: 30px; margin-bottom: 30px; box-shadow: 0 10px 25px rgba(15, 107, 58, 0.2); }
+        .welcome-card { background: linear-gradient(135deg, var(--primary) 0%, var(--fud-green-darker) 100%); color: white; padding: 40px; border-radius: 30px; margin-bottom: 30px; box-shadow: 0 10px 25px rgba(15, 107, 58, 0.2); }
         .welcome-card h1 { font-size: 32px; margin-bottom: 10px; }
         .welcome-card p { opacity: 0.9; font-size: 18px; }
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(350px, 100%), 1fr)); gap: 20px; }

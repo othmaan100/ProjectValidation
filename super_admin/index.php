@@ -55,7 +55,7 @@ try {
         :root {
             --primary: var(--fud-green);
             --primary-light: var(--fud-green);
-            --secondary: #db2777;
+            --secondary: var(--fud-green-dark);
             --success: var(--fud-success);
             --warning: #d97706;
             --danger: var(--fud-danger);
@@ -71,7 +71,7 @@ try {
 
         /* Header */
         .dash-header {
-            background: linear-gradient(135deg, var(--primary) 0%, #1e1b4b 100%);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--fud-green-darker) 100%);
             padding: 40px;
             border-radius: 24px;
             color: white;
@@ -106,9 +106,9 @@ try {
             width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: white;
         }
         .bg-indigo { background: var(--fud-green); }
-        .bg-pink { background: #db2777; }
+        .bg-pink { background: var(--fud-gold-dark); }  /* (name kept; theme dark gold) */
         .bg-emerald { background: var(--fud-success); }
-        .bg-amber { background: #d97706; }
+        .bg-amber { background: var(--fud-warning); }
         
         .stat-info h3 { font-size: 28px; font-weight: 700; margin-bottom: 2px; }
         .stat-info p { font-size: 14px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }

@@ -129,7 +129,7 @@ $active_val = $schedule ? ($schedule['is_active'] ? 'checked' : '') : 'checked';
         .page-container { max-width: 800px; margin: 10px auto 50px auto; padding: 20px; }
         .card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
         .header { text-align: center; margin-bottom: 30px; }
-        .header h1 { color: #2c3e50; font-size: 28px; margin-bottom: 10px; }
+        .header h1 { color: var(--fud-green-darker); font-size: 28px; margin-bottom: 10px; }
         .header p { color: #777; font-size: 16px; }
 
         .form-group { margin-bottom: 25px; }

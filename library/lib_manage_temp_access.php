@@ -160,7 +160,7 @@ $temp_accounts = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="stat-info"><h4>Used Codes</h4><span><?= $stats['used_count'] ?: 0 ?></span></div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon" style="background: #f59e0b;"><i class="fas fa-clock"></i></div>
+                <div class="stat-icon" style="background: var(--fud-warning);"><i class="fas fa-clock"></i></div>
                 <div class="stat-info"><h4>Available</h4><span><?= $stats['active_count'] ?: 0 ?></span></div>
             </div>
         </div>

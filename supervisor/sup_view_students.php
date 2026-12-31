@@ -37,7 +37,7 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .page-container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
         
         .header-section { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
-        .header-section h1 { font-size: 28px; color: #2c3e50; }
+        .header-section h1 { font-size: 28px; color: var(--fud-green-darker); }
         
         .main-card { background: white; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden; }
         table { width: 100%; border-collapse: collapse; }

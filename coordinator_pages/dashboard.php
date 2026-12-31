@@ -161,7 +161,7 @@ $approved_topics = $stmt->fetchColumn();
             margin-bottom: 10px;
         }
 
-        .action-card h2 { font-size: 22px; color: #2c3e50; }
+        .action-card h2 { font-size: 22px; color: var(--fud-green-darker); }
         .action-card p { font-size: 15px; color: #666; line-height: 1.6; }
 
         .action-btn {
@@ -278,7 +278,7 @@ $approved_topics = $stmt->fetchColumn();
                 <i class="fas fa-file-invoice-dollar"></i>
                 <h2>Final Scores Summary</h2>
                 <p>Access the aggregated scores for all students, including Proposal, Internal, External defenses, and Supervisor assessments. Export to CSV.</p>
-                <a href="<?= PV_COORD_PREFIX ?>final_scores.php" class="action-btn" style="background: #e67e22;">View Final Scores <i class="fas fa-file-csv"></i></a>
+                <a href="<?= PV_COORD_PREFIX ?>final_scores.php" class="action-btn" style="background: var(--fud-warning);">View Final Scores <i class="fas fa-file-csv"></i></a>
             </div>
             <div class="action-card">
                 <i class="fas fa-book-open" style="color: var(--fud-gold-dark);"></i>

@@ -68,7 +68,7 @@ $supervisor = $stmt->fetch();
         body { font-family: 'Segoe UI', sans-serif; background: #f8f9fc; margin: 0; }
         .page-container { max-width: 600px; margin: 50px auto; padding: 20px; }
         .card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-        .card h1 { margin-top: 0; color: #2c3e50; font-size: 24px; text-align: center; margin-bottom: 30px; }
+        .card h1 { margin-top: 0; color: var(--fud-green-darker); font-size: 24px; text-align: center; margin-bottom: 30px; }
         .form-group { margin-bottom: 20px; }
         .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--fud-green); }
         .form-control { width: 100%; padding: 12px; border: 1px solid #d1d3e2; border-radius: 10px; box-sizing: border-box; }

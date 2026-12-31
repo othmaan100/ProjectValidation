@@ -185,7 +185,7 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: var(--fud-green); --secondary: #db2777; --success: var(--fud-success); --danger: var(--fud-danger); --warning: #eab308; }
+        :root { --primary: var(--fud-green); --secondary: var(--fud-green-dark); --success: var(--fud-success); --danger: var(--fud-danger); --warning: #eab308; }
         body { font-family: 'Outfit', sans-serif; background: #f8fafc; margin: 0; padding: 0; color: #1e293b; }
         .container { max-width: 1300px; margin: 0 auto; padding: 30px; }
         
@@ -207,13 +207,14 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
         td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 14px; vertical-align: middle; }
         
         .badge { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; color: white; display: inline-block; }
-        .bg-stu { background: var(--fud-green); } /* Blue */
-        .bg-sup { background: var(--fud-success); } /* Emerald */
-        .bg-dpc { background: #f59e0b; } /* Amber */
-        .bg-fpc { background: #db2777; } /* Pink */
-        .bg-lib { background: var(--fud-gold-dark); } /* Purple */
-        .bg-ext { background: var(--fud-green); } /* Indigo */
-        .bg-admin { background: #1e293b; } /* Slate */
+        /* One theme colour per role, so the roles are easy to tell apart */
+        .bg-stu { background: var(--fud-green); }        /* green */
+        .bg-sup { background: var(--fud-info); }         /* teal */
+        .bg-dpc { background: var(--fud-warning); }      /* amber */
+        .bg-fpc { background: var(--fud-green-darker); } /* deep green */
+        .bg-lib { background: var(--fud-gold-dark); }    /* dark gold */
+        .bg-ext { background: #475569; }                 /* slate */
+        .bg-admin { background: #1e293b; }               /* dark slate */
         
         .status-badge { padding: 4px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
         .status-active { background: #dcfce7; color: #166534; }

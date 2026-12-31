@@ -95,7 +95,7 @@ $current_session = $active_session;
         .stat-info h3 { font-size: 28px; color: #333; margin: 0; }
         .stat-info p { font-size: 14px; color: #777; margin: 0; text-transform: uppercase; font-weight: 700; }
 
-        .section-title { font-size: 22px; color: #2c3e50; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .section-title { font-size: 22px; color: var(--fud-green-darker); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
         
         .performance-card { background: white; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); padding: 30px; margin-bottom: 30px; }
         .performance-table { width: 100%; border-collapse: collapse; }
@@ -114,7 +114,7 @@ $current_session = $active_session;
         }
         .task-card:hover { transform: translateY(-5px); box-shadow: 0 12px 25px rgba(0,0,0,0.1); border-color: var(--primary); }
         .task-card i { font-size: 40px; color: var(--primary); }
-        .task-card h2 { font-size: 22px; color: #2c3e50; margin: 0; }
+        .task-card h2 { font-size: 22px; color: var(--fud-green-darker); margin: 0; }
         .task-card p { font-size: 15px; color: #666; line-height: 1.6; margin: 0; }
         .task-btn {
             margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; background: var(--primary); color: white; text-decoration: none; border-radius: 10px; font-weight: 600; transition: 0.3s;
@@ -226,10 +226,10 @@ $current_session = $active_session;
                 <a href="sup_manage_submissions.php" class="task-btn" style="background: var(--success);">Manage Submissions <i class="fas fa-file-export"></i></a>
             </div>
             <div class="task-card">
-                <i class="fas fa-list-ol" style="color: #e67e22;"></i>
+                <i class="fas fa-list-ol" style="color: var(--fud-warning);"></i>
                 <h2>Chapter Approvals</h2>
                 <p>Monitor and approve individual chapters (Chapter 1-5) as your students complete them. Track real-time project progress.</p>
-                <a href="sup_chapter_approvals.php" class="task-btn" style="background: #e67e22;">Manage Chapters <i class="fas fa-check-circle"></i></a>
+                <a href="sup_chapter_approvals.php" class="task-btn" style="background: var(--fud-warning);">Manage Chapters <i class="fas fa-check-circle"></i></a>
             </div>
             <div class="task-card">
                 <i class="fas fa-envelope-open-text" style="color: var(--primary);"></i>

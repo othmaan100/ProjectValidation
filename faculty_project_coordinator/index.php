@@ -119,7 +119,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
             left: 0;
             right: 0;
             height: 5px;
-            background: linear-gradient(90deg, var(--fud-green), var(--fud-green-dark), #f093fb, var(--fud-green));
+            background: linear-gradient(90deg, var(--fud-green), var(--fud-gold), var(--fud-green));
             background-size: 200% 100%;
             animation: gradientShift 3s ease infinite;
         }
@@ -205,23 +205,23 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
         }
         
         .stat-icon.pink {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            background: var(--fud-gold-dark);
         }
         
         .stat-icon.blue {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            background: var(--fud-info);
         }
         
         .stat-icon.orange {
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            background: var(--fud-warning);
         }
         
         .stat-icon.green {
-            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+            background: var(--fud-green);
         }
         
-        .stat-icon.teal {
-            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        .stat-icon.teal { color: #fff;
+            background: var(--fud-green-darker);
         }
         
         .stat-info {
@@ -368,7 +368,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
             align-items: center;
             gap: 12px;
             padding: 15px 20px;
-            background: #f8f9ff;
+            background: var(--fud-green-soft);
             border-radius: 10px;
             text-decoration: none;
             color: #333;
@@ -461,7 +461,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
         <!-- Main Action Cards -->
         <div class="actions-grid">
             <div class="action-card fade-in-up">
-                <div class="card-icon" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);"><i class="fas fa-building"></i></div>
+                <div class="card-icon" style="background: linear-gradient(135deg, var(--fud-gold) 0%, var(--fud-gold-dark) 100%);"><i class="fas fa-building"></i></div>
                 <h2>Manage Departments</h2>
                 <p>Add and configure departments within your faculty. This is required before you can assign DPCs to those departments.</p>
                 <a href="fpc_manage_departments.php" class="button"><i class="fas fa-arrow-right"></i> Manage Departments</a>
@@ -479,7 +479,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
                 <a href="fpc_upload_past_projects.php" class="button"><i class="fas fa-arrow-right"></i> Upload Projects</a>
             </div>
             <div class="action-card fade-in-up">
-                <div class="card-icon" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #333;"><i class="fas fa-archive"></i></div>
+                <div class="card-icon" style="background: var(--fud-gold-dark);"><i class="fas fa-archive"></i></div>
                 <h2>Past Projects Gallery</h2>
                 <p>Browse, search, and access documentation for all historical project topics. Essential for similarity validation.</p>
                 <a href="fpc_view_past_projects.php" class="button"><i class="fas fa-search"></i> View Gallery</a>

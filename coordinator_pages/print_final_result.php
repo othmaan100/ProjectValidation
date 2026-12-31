@@ -4,9 +4,7 @@ include_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/database.php';
 include_once __DIR__ . '/../includes/print_letterhead.php';
 include_once __DIR__ . '/../includes/session_lifecycle.php';
-// Defense scores count only from panels of the student's own session (a carried-over student's
-// earlier scores are kept but not mixed in). Empty until the Database Upgrade has been run.
-$pv_panel_cond = sl_panel_result_cond($conn);
+include_once __DIR__ . '/../includes/project_results.php';   // the shared result calculation and grade bands
 
 // Authentication check
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== PV_COORD_ROLE) {
@@ -25,112 +23,38 @@ $dept_name = $dpc_info['department_name'] ?? 'Department';
 
 $active_session = $current_session;
 
-function getGradeDetails($total) {
-    if ($total >= 70) {
-        return ['grade' => 'A', 'remark' => 'Excellent'];
-    } elseif ($total >= 60) {
-        return ['grade' => 'B', 'remark' => 'Very Good'];
-    } elseif ($total >= 50) {
-        return ['grade' => 'C', 'remark' => 'Good'];
-    } elseif ($total >= 45) {
-        return ['grade' => 'D', 'remark' => 'Fair'];
-    } elseif ($total >= 40) {
-        return ['grade' => 'E', 'remark' => 'Pass'];
-    } else {
-        return ['grade' => 'F', 'remark' => 'Fail'];
-    }
-}
-
-// Fetch comprehensive assessment data
-$query = "
-    SELECT 
-        s.id as student_id, 
-        s.name as student_name, 
-        s.reg_no,
-        pt.topic as project_title,
-        sup.name as supervisor_name,
-        (
-            SELECT AVG(ds.score)
-            FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
-            WHERE ds.student_id = s.id AND dp.panel_type = 'proposal'
-        ) as proposal_avg,
-        (
-            SELECT AVG(ds.score)
-            FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
-            WHERE ds.student_id = s.id AND dp.panel_type = 'internal'
-        ) as internal_avg,
-        (
-            SELECT AVG(ds.score)
-            FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
-            WHERE ds.student_id = s.id AND dp.panel_type = 'external'
-        ) as external_avg,
-        (
-            -- Only the student's assigned supervisor's score counts (averaged if co-supervised)
-            SELECT ROUND(AVG(sa.score), 2)
-            FROM supervisor_assessments sa
-            JOIN supervision sva ON sva.student_id = sa.student_id AND sva.supervisor_id = sa.supervisor_id AND sva.status = 'active'
-            WHERE sa.student_id = s.id AND sa.academic_session = ?
-        ) as supervisor_score
-    FROM students s
-    LEFT JOIN project_topics pt ON s.id = pt.student_id AND pt.status = 'approved'
-    LEFT JOIN supervision sv ON s.id = sv.student_id AND sv.status = 'active'
-    LEFT JOIN supervisors sup ON sv.supervisor_id = sup.id
-    WHERE s.department = ? AND s.session = " . $conn->quote($active_session) . "
-    ORDER BY s.reg_no ASC, s.name ASC
-";
-
-$stmt = $conn->prepare($query);
-$stmt->execute([$active_session, $dept_id]);
-$students = $stmt->fetchAll(PDO::FETCH_ASSOC);
+// Same figures and grade bands as the Final Result Template and the students' result card
+$results = pr_results($conn, $dept_id, $active_session);
 
 $grade_distribution = ['A' => 0, 'B' => 0, 'C' => 0, 'D' => 0, 'E' => 0, 'F' => 0];
 $total_score_sum = 0;
 $highest = 0;
 $lowest = 100;
-$total_count = count($students);
+$total_count = count($results);
 
 $processed = [];
-foreach ($students as $row) {
-    $prop = $row['proposal_avg'] !== null ? floatval($row['proposal_avg']) : null;
-    $int = $row['internal_avg'] !== null ? floatval($row['internal_avg']) : null;
-    $ext = $row['external_avg'] !== null ? floatval($row['external_avg']) : null;
-    $sup = $row['supervisor_score'] !== null ? floatval($row['supervisor_score']) : null;
+foreach ($results as $r) {
+    $total = $r['final_total'];
+    $grade_distribution[$r['grade']]++;
 
-    // CA = External (out of 100) scaled to its 30-point share
-    $ca = ($ext !== null) ? (($ext / 100.0) * 30.0) : 0.0;
-
-    // Exam = Proposal (max 10) + Internal (max 20) + Supervisor (max 40) - each is
-    // already entered on its own final scale, so no further scaling is needed;
-    // together they cap at 70.
-    $exam = ($prop ?? 0.0) + ($int ?? 0.0) + ($sup ?? 0.0);
-
-    // Total = CA + Exam (caps at 100)
-    $total = $ca + $exam;
-    
-    $grade_info = getGradeDetails($total);
-    $grade_distribution[$grade_info['grade']]++;
-    
     $total_score_sum += $total;
     if ($total > $highest) $highest = $total;
     if ($total < $lowest && $total_count > 0) $lowest = $total;
 
     $processed[] = [
-        'name' => $row['student_name'],
-        'reg_no' => $row['reg_no'],
-        'topic' => $row['project_title'],
-        'supervisor' => $row['supervisor_name'],
-        'prop' => $prop,
-        'int' => $int,
-        'sup' => $sup,
-        'ext' => $ext,
-        'ca' => $ca,
-        'exam' => $exam,
+        'name' => $r['student_name'],
+        'reg_no' => $r['reg_no'],
+        'topic' => $r['project_title_raw'],
+        'supervisor' => $r['supervisor_name_raw'],
+        'prop' => $r['proposal_raw'],
+        'int' => $r['internal_raw'],
+        'sup' => $r['supervisor_raw'],
+        'ext' => $r['external_raw'],
+        'ca' => $r['external_score'],      // External (/100) scaled to its 30-point share
+        'exam' => $r['exam_score'],        // Proposal (/10) + Internal (/20) + Supervisor (/40)
         'total' => $total,
-        'grade' => $grade_info['grade'],
-        'remark' => $grade_info['remark']
+        'grade' => $r['grade'],
+        'remark' => $r['remark_short']
     ];
 }
 

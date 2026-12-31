@@ -132,7 +132,7 @@ $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
     .page-container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
 
     .header-section { margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
-    .header-section h1 { font-size: 28px; color: #2c3e50; }
+    .header-section h1 { font-size: 28px; color: var(--fud-green-darker); }
 
     .student-card { background: white; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 25px; overflow: hidden; }
     .student-header { background: #f8f9fa; padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }

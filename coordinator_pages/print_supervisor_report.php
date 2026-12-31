@@ -4,9 +4,7 @@ include_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/database.php';
 include_once __DIR__ . '/../includes/print_letterhead.php';
 include_once __DIR__ . '/../includes/session_lifecycle.php';
-// Defense scores count only from panels of the student's own session (a carried-over student's
-// earlier scores are kept but not mixed in). Empty until the Database Upgrade has been run.
-$pv_panel_cond = sl_panel_result_cond($conn);
+include_once __DIR__ . '/../includes/project_results.php';   // the shared result calculation and grade bands
 
 // Authentication check
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== PV_COORD_ROLE) {
@@ -25,109 +23,42 @@ $dept_name = $dpc_info['department_name'] ?? 'Department';
 
 $active_session = $current_session;
 
-function getGradeDetails($total) {
-    if ($total >= 70) {
-        return ['grade' => 'A', 'remark' => 'Excellent'];
-    } elseif ($total >= 60) {
-        return ['grade' => 'B', 'remark' => 'Very Good'];
-    } elseif ($total >= 50) {
-        return ['grade' => 'C', 'remark' => 'Good'];
-    } elseif ($total >= 45) {
-        return ['grade' => 'D', 'remark' => 'Fair'];
-    } elseif ($total >= 40) {
-        return ['grade' => 'E', 'remark' => 'Pass'];
-    } else {
-        return ['grade' => 'F', 'remark' => 'Fail'];
-    }
-}
+// Same figures and grade bands as the Final Result Template and the students' result card,
+// grouped by supervisor (students without a supervisor come last, in their own group).
+$rows = pr_results($conn, $dept_id, $active_session);
+usort($rows, function ($a, $b) {
+    $na = $a['supervisor_id'] === null; $nb = $b['supervisor_id'] === null;
+    if ($na !== $nb) return $na ? 1 : -1;
+    $byName = strcasecmp((string)$a['supervisor_name_raw'], (string)$b['supervisor_name_raw']);
+    return $byName !== 0 ? $byName : strcmp((string)$a['reg_no'], (string)$b['reg_no']);
+});
 
-// Fetch every student in the department together with their assigned supervisor and
-// the same score breakdown/formula used by the Final Result Template, grouped by
-// supervisor (unassigned students are pushed into their own group at the end).
-$query = "
-    SELECT
-        s.id as student_id,
-        s.name as student_name,
-        s.reg_no,
-        pt.topic as project_title,
-        sv.supervisor_id,
-        sup.name as supervisor_name,
-        (
-            SELECT AVG(ds.score)
-            FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
-            WHERE ds.student_id = s.id AND dp.panel_type = 'proposal'
-        ) as proposal_avg,
-        (
-            SELECT AVG(ds.score)
-            FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
-            WHERE ds.student_id = s.id AND dp.panel_type = 'internal'
-        ) as internal_avg,
-        (
-            SELECT AVG(ds.score)
-            FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
-            WHERE ds.student_id = s.id AND dp.panel_type = 'external'
-        ) as external_avg,
-        (
-            -- Only the student's assigned supervisor's score counts (averaged if co-supervised)
-            SELECT ROUND(AVG(sa.score), 2)
-            FROM supervisor_assessments sa
-            JOIN supervision sva ON sva.student_id = sa.student_id AND sva.supervisor_id = sa.supervisor_id AND sva.status = 'active'
-            WHERE sa.student_id = s.id AND sa.academic_session = ?
-        ) as supervisor_score
-    FROM students s
-    LEFT JOIN project_topics pt ON s.id = pt.student_id AND pt.status = 'approved'
-    LEFT JOIN supervision sv ON s.id = sv.student_id AND sv.status = 'active'
-    LEFT JOIN supervisors sup ON sv.supervisor_id = sup.id
-    WHERE s.department = ? AND s.session = " . $conn->quote($active_session) . "
-    ORDER BY (sv.supervisor_id IS NULL) ASC, sup.name ASC, s.reg_no ASC
-";
-
-$stmt = $conn->prepare($query);
-$stmt->execute([$active_session, $dept_id]);
-$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-// Group students under their supervisor, preserving the SQL-provided order.
+// Group students under their supervisor, preserving the order above.
 $groups = [];
-foreach ($rows as $row) {
-    $sup_key = $row['supervisor_id'] ?? 'unassigned';
-    $sup_name = $row['supervisor_name'] ?: 'No Supervisor Assigned';
+foreach ($rows as $r) {
+    $sup_key = $r['supervisor_id'] ?? 'unassigned';
+    $sup_name = $r['supervisor_name_raw'] ?: 'No Supervisor Assigned';
 
     if (!isset($groups[$sup_key])) {
         $groups[$sup_key] = ['name' => $sup_name, 'students' => [], 'score_sum' => 0, 'graded_count' => 0];
     }
 
-    $prop = $row['proposal_avg'] !== null ? floatval($row['proposal_avg']) : null;
-    $int = $row['internal_avg'] !== null ? floatval($row['internal_avg']) : null;
-    $ext = $row['external_avg'] !== null ? floatval($row['external_avg']) : null;
-    $sup = $row['supervisor_score'] !== null ? floatval($row['supervisor_score']) : null;
-
-    // Same formula as the Final Result Template: CA = External/100 scaled to 30,
-    // Exam = Proposal (/10) + Internal (/20) + Supervisor (/40), Total = CA + Exam.
-    $ca = ($ext !== null) ? (($ext / 100.0) * 30.0) : 0.0;
-    $exam = ($prop ?? 0.0) + ($int ?? 0.0) + ($sup ?? 0.0);
-    $total = $ca + $exam;
-    $is_complete = $prop !== null && $int !== null && $ext !== null && $sup !== null;
-    $grade_info = getGradeDetails($total);
-
     $groups[$sup_key]['students'][] = [
-        'name' => $row['student_name'],
-        'reg_no' => $row['reg_no'],
-        'topic' => $row['project_title'] ?: 'Not assigned / Approved yet',
-        'prop' => $prop,
-        'int' => $int,
-        'sup' => $sup,
-        'ext' => $ext,
-        'ca' => $ca,
-        'exam' => $exam,
-        'total' => $total,
-        'grade' => $grade_info['grade'],
-        'remark' => $grade_info['remark'],
-        'is_complete' => $is_complete,
+        'name' => $r['student_name'],
+        'reg_no' => $r['reg_no'],
+        'topic' => $r['project_title'],
+        'prop' => $r['proposal_raw'],
+        'int' => $r['internal_raw'],
+        'sup' => $r['supervisor_raw'],
+        'ext' => $r['external_raw'],
+        'ca' => $r['external_score'],
+        'exam' => $r['exam_score'],
+        'total' => $r['final_total'],
+        'grade' => $r['grade'],
+        'remark' => $r['remark_short'],
+        'is_complete' => $r['is_complete'],
     ];
-    $groups[$sup_key]['score_sum'] += $total;
+    $groups[$sup_key]['score_sum'] += $r['final_total'];
     $groups[$sup_key]['graded_count']++;
 }
 ?>

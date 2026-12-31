@@ -85,7 +85,7 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
             --primary-light: var(--fud-green);
             --success: var(--fud-success);
             --danger: var(--fud-danger);
-            --warning: #f59e0b;
+            --warning: var(--fud-warning);
             --bg-body: #f1f5f9;
             --card-bg: #ffffff;
             --text-main: #1e293b;
@@ -213,7 +213,7 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </td>
                                 <td data-label="Source Code">
                                     <?php if ($sub['source_code_path']): ?>
-                                        <?= pv_source_code_html($sub['source_code_path'], 'file-link', 'color: #7c3aed; font-weight: 700; text-decoration: none; display: block; margin-bottom: 5px;') ?>
+                                        <?= pv_source_code_html($sub['source_code_path'], 'file-link', 'color: var(--fud-info); font-weight: 700; text-decoration: none; display: block; margin-bottom: 5px;') ?>
                                     <?php else: ?>
                                         <span style="color: var(--text-muted); font-style: italic; display: block; margin-bottom: 5px;">Not uploaded</span>
                                     <?php endif; ?>

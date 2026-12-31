@@ -48,7 +48,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
             --primary-light: var(--fud-gold-dark);
             --secondary: var(--fud-info);
             --success: var(--fud-success);
-            --accent: #f59e0b;
+            --accent: var(--fud-gold);
             --bg-body: #f8fafc;
             --card-bg: #ffffff;
             --text-main: #0f172a;
@@ -61,7 +61,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
 
         /* Header */
         .dash-header {
-            background: linear-gradient(135deg, var(--primary) 0%, #2e1065 100%);
+            background: linear-gradient(135deg, var(--fud-green) 0%, var(--fud-green-darker) 100%);
             padding: 40px;
             border-radius: 24px;
             color: white;
@@ -98,7 +98,7 @@ $userName = $_SESSION['name'] ?? $_SESSION['username'];
         .bg-violet { background: var(--fud-gold-dark); }
         .bg-blue { background: var(--fud-green); }
         .bg-emerald { background: var(--fud-success); }
-        .bg-amber { background: #f59e0b; }
+        .bg-amber { background: var(--fud-warning); }
         
         .stat-info h3 { font-size: 28px; font-weight: 700; margin-bottom: 2px; }
         .stat-info p { font-size: 14px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }

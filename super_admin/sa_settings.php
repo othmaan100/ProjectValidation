@@ -120,7 +120,7 @@ if (!in_array($current_session_value, $known_sessions, true)) {
         :root {
             --primary: var(--fud-green);
             --primary-light: var(--fud-green);
-            --secondary: #db2777;
+            --secondary: var(--fud-green-dark);
             --success: var(--fud-success);
             --warning: #d97706;
             --danger: var(--fud-danger);

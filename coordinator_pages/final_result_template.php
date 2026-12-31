@@ -251,7 +251,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
 
         /* Hero Banner */
         .page-header {
-            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, var(--fud-green) 100%);
+            background: linear-gradient(135deg, var(--fud-green-darker) 0%, var(--fud-green-dark) 50%, var(--fud-green) 100%);
             border-radius: var(--radius-lg);
             padding: 36px 40px;
             color: white;
@@ -288,7 +288,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
         }
         .header-content p {
             font-size: 15px;
-            color: #c7d2fe;
+            color: var(--fud-gold-soft);
             display: flex;
             align-items: center;
             gap: 15px;
@@ -442,7 +442,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
         }
         .calc-ca { background: #dbeafe; color: var(--fud-green-dark); border: 1px solid #bfdbfe; }
         .calc-exam { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-        .calc-total { background: #ede9fe; color: var(--fud-green); border: 1px solid #ddd6fe; }
+        .calc-total { background: var(--fud-gold-soft); color: var(--fud-green); border: 1px solid #f0dfa6; }
 
         /* Main Table Card */
         .card {
@@ -848,7 +848,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
                                 <th rowspan="2" style="width: 40px; text-align: center;">S/N</th>
                                 <th rowspan="2">Student Information</th>
                                 <th colspan="4" class="section-hdr" style="background: #f8fafc; color: #334155;">Raw Breakdown Scores</th>
-                                <th colspan="3" class="section-hdr" style="background: var(--fud-green-soft); color: #312e81;">Final Computed Result</th>
+                                <th colspan="3" class="section-hdr" style="background: var(--fud-green-soft); color: var(--fud-green-darker);">Final Computed Result</th>
                                 <th rowspan="2" style="text-align: center;">Status</th>
                             </tr>
                             <tr>

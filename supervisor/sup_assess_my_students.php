@@ -97,7 +97,7 @@ $students = $stmt->fetchAll(PDO::FETCH_ASSOC);
         td { padding: 18px 30px; border-bottom: 1px solid #f1f3f9; vertical-align: middle; }
         
         .student-info { display: flex; flex-direction: column; }
-        .student-name { font-weight: 700; color: #2c3e50; }
+        .student-name { font-weight: 700; color: var(--fud-green-darker); }
         .student-reg { font-size: 13px; color: #7f8c8d; }
         
         .project-title { font-size: 14px; color: #34495e; font-style: italic; max-width: 300px; }

@@ -4,9 +4,7 @@ include_once __DIR__ . '/../includes/auth.php';
 include_once __DIR__ . '/../includes/database.php';
 include_once __DIR__ . '/../includes/print_letterhead.php';
 include_once __DIR__ . '/../includes/session_lifecycle.php';
-// Defense scores count only from panels of the student's own session (a carried-over student's
-// earlier scores are kept but not mixed in). Empty until the Database Upgrade has been run.
-$pv_panel_cond = sl_panel_result_cond($conn);
+include_once __DIR__ . '/../includes/project_results.php';   // the shared result calculation and grade bands
 
 // Authentication check
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== PV_COORD_ROLE) {
@@ -25,80 +23,19 @@ $dept_name = $dpc_info['department_name'] ?? 'Department';
 
 $active_session = $current_session;
 
-function getGradeDetails($total) {
-    if ($total >= 70) return 'A';
-    if ($total >= 60) return 'B';
-    if ($total >= 50) return 'C';
-    if ($total >= 45) return 'D';
-    if ($total >= 40) return 'E';
-    return 'F';
-}
-
-// Fetch comprehensive assessment data - same formula as the Final Result Template
-$query = "
-    SELECT
-        s.id as student_id,
-        s.name as student_name,
-        s.reg_no,
-        pt.topic as project_title,
-        sup.name as supervisor_name,
-        (
-            SELECT AVG(ds.score)
-            FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
-            WHERE ds.student_id = s.id AND dp.panel_type = 'proposal'
-        ) as proposal_avg,
-        (
-            SELECT AVG(ds.score)
-            FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
-            WHERE ds.student_id = s.id AND dp.panel_type = 'internal'
-        ) as internal_avg,
-        (
-            SELECT AVG(ds.score)
-            FROM defense_scores ds
-            JOIN defense_panels dp ON ds.panel_id = dp.id{$pv_panel_cond}
-            WHERE ds.student_id = s.id AND dp.panel_type = 'external'
-        ) as external_avg,
-        (
-            -- Only the student's assigned supervisor's score counts (averaged if co-supervised)
-            SELECT ROUND(AVG(sa.score), 2)
-            FROM supervisor_assessments sa
-            JOIN supervision sva ON sva.student_id = sa.student_id AND sva.supervisor_id = sa.supervisor_id AND sva.status = 'active'
-            WHERE sa.student_id = s.id AND sa.academic_session = ?
-        ) as supervisor_score
-    FROM students s
-    LEFT JOIN project_topics pt ON s.id = pt.student_id AND pt.status = 'approved'
-    LEFT JOIN supervision sv ON s.id = sv.student_id AND sv.status = 'active'
-    LEFT JOIN supervisors sup ON sv.supervisor_id = sup.id
-    WHERE s.department = ? AND s.session = " . $conn->quote($active_session) . "
-    ORDER BY s.reg_no ASC, s.name ASC
-";
-
-$stmt = $conn->prepare($query);
-$stmt->execute([$active_session, $dept_id]);
-$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+// Same figures and grade bands as the Final Result Template and the students' result card
+$rows = pr_results($conn, $dept_id, $active_session);
 
 // Bucket students under their letter grade, in display order A -> F
 $grade_order = ['A', 'B', 'C', 'D', 'E', 'F'];
 $grouped = array_fill_keys($grade_order, []);
 
-foreach ($rows as $row) {
-    $prop = $row['proposal_avg'] !== null ? floatval($row['proposal_avg']) : null;
-    $int = $row['internal_avg'] !== null ? floatval($row['internal_avg']) : null;
-    $ext = $row['external_avg'] !== null ? floatval($row['external_avg']) : null;
-    $sup = $row['supervisor_score'] !== null ? floatval($row['supervisor_score']) : null;
-
-    $ca = ($ext !== null) ? (($ext / 100.0) * 30.0) : 0.0;
-    $exam = ($prop ?? 0.0) + ($int ?? 0.0) + ($sup ?? 0.0);
-    $total = $ca + $exam;
-    $grade = getGradeDetails($total);
-
-    $grouped[$grade][] = [
-        'reg_no' => $row['reg_no'],
-        'name' => $row['student_name'],
-        'topic' => $row['project_title'] ?: 'Not assigned / Approved yet',
-        'supervisor' => $row['supervisor_name'] ?: 'Not Assigned',
+foreach ($rows as $r) {
+    $grouped[$r['grade']][] = [
+        'reg_no' => $r['reg_no'],
+        'name' => $r['student_name'],
+        'topic' => $r['project_title'],        // 'Not assigned / Approved yet' when none
+        'supervisor' => $r['supervisor_name'], // 'Not Assigned' when none
     ];
 }
 

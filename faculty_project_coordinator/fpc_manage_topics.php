@@ -288,8 +288,8 @@ $faculty_departments = $featDeptsStmt->fetchAll(PDO::FETCH_ASSOC);
         .btn { padding: 12px 24px; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
         .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
         .btn-primary { background: var(--primary); color: white; }
-        .btn-warning { background: #feca57; color: white; }
-        .btn-info { background: #0984e3; color: white; }
+        .btn-warning { background: var(--fud-gold); color: var(--fud-green-darker); }
+        .btn-info { background: var(--fud-green-darker); color: white; }
         .main-card { background: var(--glass); padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
         .search-container { display: flex; gap: 10px; margin-bottom: 25px; }
         .search-input { flex: 1; padding: 14px; border: 2px solid #eee; border-radius: 12px; outline: none; transition: 0.3s; }

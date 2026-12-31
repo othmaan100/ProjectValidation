@@ -90,7 +90,7 @@ foreach ($questionnaire['sections'] as $section) {
 // years of experience captured as its own response row)
 $stmt = $conn->prepare("
     SELECT u.department AS department_id, d.department_name,
-           u.faculty_id, f.faculty AS faculty_name, u.session
+           u.faculty_id, f.faculty AS faculty_name
     FROM users u
     LEFT JOIN departments d ON u.department = d.id
     LEFT JOIN faculty f ON (u.faculty_id = f.id OR d.faculty_id = f.id)
@@ -98,7 +98,8 @@ $stmt = $conn->prepare("
 ");
 $stmt->execute([$user_id]);
 $profile = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
-$academic_session = $profile['session'] ?: $current_session;
+// users.session holds the login-session id, not an academic year
+$academic_session = $current_session;
 
 array_unshift($rows_to_insert, ['Respondent Information', 'RI1', 'Years/Period of experience with the system', null, $years_experience]);
 
