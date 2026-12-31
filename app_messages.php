@@ -181,7 +181,7 @@ if ($selected_contact_id) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Messages | Project Pro</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/styles.css?v=2">
+    <link rel="stylesheet" href="assets/css/styles.css?v=3">
     <style>
         :root {
             --primary: var(--fud-green);
@@ -212,13 +212,13 @@ if ($selected_contact_id) {
             transition: all 0.3s ease;
         }
 
-        .sidebar-header {
+        .msg-sidebar .sidebar-header {
             padding: 20px;
             border-bottom: 1px solid var(--border);
             background: var(--bg-light);
         }
 
-        .sidebar-header h3 {
+        .msg-sidebar .sidebar-header h3 {
             margin: 0;
             font-size: 18px;
             font-weight: 800;

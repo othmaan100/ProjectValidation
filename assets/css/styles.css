@@ -288,9 +288,10 @@ table td {
     text-align: left;
 }
 
+/* Same as the university theme (theme.css), so headers match even where theme.css loads first */
 table th {
-    background-color: #333;
-    color: #fff;
+    background-color: #e8f4ec;
+    color: #07361d;
 }
 
 /* Dashboard Styles */

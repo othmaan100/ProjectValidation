@@ -44,7 +44,7 @@ $report_data = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chapter Progress Report - <?= htmlspecialchars($dept_name) ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/styles.css?v=2">
+    <link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/styles.css?v=3">
     <style>
         .report-header { margin-bottom: 30px; border-bottom: 2px solid #eee; padding-bottom: 20px; }
         .report-table { width: 100%; border-collapse: collapse; background: white; margin-top: 20px; }

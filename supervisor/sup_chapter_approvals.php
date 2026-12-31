@@ -122,10 +122,10 @@ while($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chapter Approvals - Supervisor</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/styles.css?v=2">
+    <link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/styles.css?v=3">
     <style>
         .approval-table { width: 100%; border-collapse: collapse; background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
-        .approval-table th { background: #1a202c; color: white; padding: 15px; text-align: left; font-size: 13px; text-transform: uppercase; }
+        .approval-table th { background: var(--fud-green-soft); color: var(--fud-green-darker); padding: 15px; text-align: left; font-size: 13px; text-transform: uppercase; }
         .approval-table td { padding: 15px; border-bottom: 1px solid #edf2f7; }
         .chapter-box { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 8px; font-weight: bold; margin-right: 5px; cursor: pointer; transition: 0.3s; border: 2px solid #e2e8f0; }
         .chapter-box.approved { background: var(--fud-success); color: white; border-color: var(--fud-success); }
