@@ -39,6 +39,10 @@ require_once __DIR__ . '/../includes/student_notices.php';
 $decisions = sn_topic_decisions($conn, $student_id);
 $notices = sn_recent_notices($conn, $student['reg_no'], 5);
 
+// Step-by-step progress through the project (topic, supervisor, defenses, report)
+require_once __DIR__ . '/../includes/student_progress.php';
+$progress = sp_student_progress($conn, $student);
+
 // Count statuses
 $pending_count = 0;
 $approved_topic = null;
@@ -178,6 +182,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'schedule_closed') {
         }
     </style>
 <?= sn_styles() ?>
+<?= sp_styles() ?>
 </head>
 <body>
     <?php include_once __DIR__ . '/../includes/header.php'; ?>
@@ -218,6 +223,8 @@ if (isset($_GET['error']) && $_GET['error'] === 'schedule_closed') {
                 <div class="stat-info"><h3><?= $approved_topic ? 1 : 0 ?></h3><p>Approved Project</p></div>
             </div>
         </div>
+
+        <?= sp_render($progress) ?>
 
         <div class="main-grid">
             <div class="content-card">
