@@ -274,6 +274,8 @@ $wanted_indexes = [
     ['supervision', 'idx_sv_supervisor_status', ['supervisor_id', 'status'], "a supervisor's students"],
     ['defense_scores', 'idx_ds_panel', ['panel_id'], 'scores of a panel'],
     ['users', 'idx_users_dept_role', ['department', 'role'], 'staff of a department'],
+    ['messages', 'idx_msg_unread', ['receiver_id', 'is_read', 'sender_id'], 'unread message counts'],
+    ['messages', 'idx_msg_pair', ['sender_id', 'receiver_id'], 'conversations'],
 ];
 foreach ($wanted_indexes as [$tbl, $name, $cols, $why]) {
     $steps[] = [
