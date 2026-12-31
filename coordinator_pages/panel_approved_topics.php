@@ -2,6 +2,7 @@
 require_once __DIR__ . '/_role.php'; // Shared by the DPC and HOD pages: see _role.php.
 include_once __DIR__ .'/../includes/auth.php';
 include_once __DIR__ .'/../includes/database.php';
+include_once __DIR__ .'/../includes/topic_workflow.php';
 include_once __DIR__ .'/../includes/config.php';
 
 // Redirect if user is not HOD
@@ -25,14 +26,10 @@ $search = isset($_GET['search']) ? trim($_GET['search']) : '';
 // Handle actions
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (isset($_POST['update_topic'])) {
-        $topic_id = filter_input(INPUT_POST, 'topic_id', FILTER_SANITIZE_NUMBER_INT);
-        $new_topic = isset($_POST['new_topic']) ? trim($_POST['new_topic']) : '';
-        
-        if (!empty($new_topic)) {
-            $stmt = $conn->prepare("UPDATE project_topics SET topic = ? WHERE id = ?");
-            $stmt->execute([$new_topic, $topic_id]);
-            $_SESSION['success'] = "Approved topic updated successfully.";
-        }
+        // Same rules as the Topic Validation page: only students of your department in the
+        // current session, and the change is recorded in the topic's history.
+        $r = tw_edit($conn, (int)($_POST['topic_id'] ?? 0), $_POST['new_topic'] ?? '');
+        $_SESSION[$r['ok'] ? 'success' : 'error'] = $r['ok'] ? 'Approved topic updated successfully.' : $r['message'];
     }
     header("Location: " . $_SERVER['PHP_SELF'] . ($search ? "?search=" . urlencode($search) : ""));
     exit();
@@ -120,9 +117,15 @@ $topics = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="main-card">
             <?php if (isset($_SESSION['success'])): ?>
                 <div style="background: #e8f5e9; color: #2e7d32; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid #2e7d32;">
-                    <i class="fas fa-check-circle"></i> <?= $_SESSION['success']; ?>
+                    <i class="fas fa-check-circle"></i> <?= htmlspecialchars($_SESSION['success']) ?>
                 </div>
                 <?php unset($_SESSION['success']); ?>
+            <?php endif; ?>
+            <?php if (isset($_SESSION['error'])): ?>
+                <div style="background: #fff5f5; color: #c62828; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid #c62828;">
+                    <i class="fas fa-times-circle"></i> <?= htmlspecialchars($_SESSION['error']) ?>
+                </div>
+                <?php unset($_SESSION['error']); ?>
             <?php endif; ?>
 
             <form method="GET" class="search-container">

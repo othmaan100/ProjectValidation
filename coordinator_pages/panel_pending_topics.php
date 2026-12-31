@@ -2,6 +2,7 @@
 require_once __DIR__ . '/_role.php'; // Shared by the DPC and HOD pages: see _role.php.
 include_once __DIR__ .'/../includes/auth.php';
 include_once __DIR__ .'/../includes/database.php';
+include_once __DIR__ .'/../includes/topic_workflow.php';
 include_once __DIR__ .'/../includes/config.php';
 
 // Redirect if user is not HOD
@@ -25,48 +26,15 @@ $search = isset($_GET['search']) ? trim($_GET['search']) : '';
 // Handle actions
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (isset($_POST['update_topic'])) {
-        $topic_id = filter_input(INPUT_POST, 'topic_id', FILTER_SANITIZE_NUMBER_INT);
-        $new_topic = isset($_POST['new_topic']) ? trim($_POST['new_topic']) : '';
-        
-        if (!empty($new_topic)) {
-            $stmt = $conn->prepare("UPDATE project_topics SET topic = ? WHERE id = ?");
-            $stmt->execute([$new_topic, $topic_id]);
-            $_SESSION['success'] = "Pending topic updated successfully.";
-        }
+        // Same rules as the Topic Validation page: only students of your department in the
+        // current session, and the change is recorded in the topic's history.
+        $r = tw_edit($conn, (int)($_POST['topic_id'] ?? 0), $_POST['new_topic'] ?? '');
+        $_SESSION[$r['ok'] ? 'success' : 'error'] = $r['ok'] ? 'Pending topic updated successfully.' : $r['message'];
     } elseif (isset($_POST['approve_topic'])) {
-        $topic_id = filter_input(INPUT_POST, 'topic_id', FILTER_SANITIZE_NUMBER_INT);
-        $student_id = filter_input(INPUT_POST, 'student_id', FILTER_SANITIZE_NUMBER_INT);
-        
-        $conn->beginTransaction();
-        try {
-            // Approve selected
-            $stmt = $conn->prepare("UPDATE project_topics SET status = 'approved' WHERE id = ?");
-            $stmt->execute([$topic_id]);
-            
-            // Reject others
-            $stmt = $conn->prepare("UPDATE project_topics SET status = 'rejected' WHERE student_id = ? AND id != ? AND status != 'approved'");
-            $stmt->execute([$student_id, $topic_id]);
-            
-            // Notify student
-            $stmt = $conn->prepare("SELECT reg_no FROM students WHERE id = ?");
-            $stmt->execute([$student_id]);
-            $reg = $stmt->fetchColumn();
-            
-            // Insert feedback
-            $msg1 = "Your topic was approved based on Panel decision.";
-            $conn->prepare("INSERT INTO feedback (student_reg_no, message) VALUES (?, ?)")->execute([$reg, $msg1]);
-            
-            $msg2 = "Since one of your topics was approved, your other submissions have been automatically rejected.";
-            $conn->prepare("INSERT INTO feedback (student_reg_no, message) VALUES (?, ?)")->execute([$reg, $msg2]);
-
-            $conn->commit();
-            mark_evaluation_due($conn, $student_id);
-            mark_evaluation_due($conn, $_SESSION['user_id']);
-            $_SESSION['success'] = "Topic approved successfully.";
-        } catch (Exception $e) {
-            $conn->rollBack();
-            $_SESSION['error'] = "Approval failed: " . safe_error($e);
-        }
+        // Approve through the shared workflow: checks the department and session, rejects the
+        // student's other pending topics, notifies the student and records who approved it.
+        $r = tw_approve($conn, (int)($_POST['topic_id'] ?? 0), 'Approved based on panel decision.');
+        $_SESSION[$r['ok'] ? 'success' : 'error'] = $r['ok'] ? 'Topic approved successfully.' : $r['message'];
     }
     header("Location: " . $_SERVER['PHP_SELF'] . ($search ? "?search=" . urlencode($search) : ""));
     exit();
@@ -167,13 +135,13 @@ if (!empty($studentRows)) {
         <div class="main-card">
             <?php if (isset($_SESSION['success'])): ?>
                 <div style="background: #e8f5e9; color: #2e7d32; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid #2e7d32;">
-                    <i class="fas fa-check-circle"></i> <?= $_SESSION['success']; ?>
+                    <i class="fas fa-check-circle"></i> <?= htmlspecialchars($_SESSION['success']) ?>
                 </div>
                 <?php unset($_SESSION['success']); ?>
             <?php endif; ?>
             <?php if (isset($_SESSION['error'])): ?>
                 <div style="background: #fff5f5; color: #c62828; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid #c62828;">
-                    <i class="fas fa-times-circle"></i> <?= $_SESSION['error']; ?>
+                    <i class="fas fa-times-circle"></i> <?= htmlspecialchars($_SESSION['error']) ?>
                 </div>
                 <?php unset($_SESSION['error']); ?>
             <?php endif; ?>
