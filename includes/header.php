@@ -9,7 +9,7 @@ if (!defined('PROJECT_ROOT')) {
 }
 ?>
 <!-- Core CSS & Icons -->
-<link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/styles.css">
+<link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/styles.css?v=2">
 <!-- University theme: loaded after every page's own styles so its palette applies everywhere -->
 <link rel="stylesheet" href="<?= PROJECT_ROOT ?>assets/css/theme.css?v=4">
 <?php

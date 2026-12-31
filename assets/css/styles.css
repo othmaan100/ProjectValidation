@@ -249,15 +249,7 @@ body {
     opacity: 1;
 }
 
-/* Form Styles */
-form {
-    background-color: #fff;
-    padding: 20px;
-    border-radius: 5px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    margin-top: 20px;
-}
-
+/* Form Styles (forms themselves are unstyled: each page lays out its own cards) */
 form input[type="text"],
 form input[type="password"],
 form textarea,

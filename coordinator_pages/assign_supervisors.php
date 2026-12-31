@@ -372,8 +372,6 @@ $availableSupervisors = $supStmt->fetchAll(PDO::FETCH_ASSOC);
             @page { margin: 1.5cm; }
         }
         .allocation-print-header { display: none; text-align: center; margin-bottom: 30px; }
-        /* styles.css draws every form as a card; not for these inline controls */
-        .header-actions form, form.area-form { background: none; padding: 0; box-shadow: none; border-radius: 0; margin-top: 0; }
         .area-form select { min-width: 160px; }
         .alloc-mode, .area-form select { padding: 9px 10px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 10px; font-size: 13px; background: #fff; max-width: 220px; }
         .area-tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-top: 4px; }

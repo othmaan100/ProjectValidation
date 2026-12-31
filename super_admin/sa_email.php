@@ -122,7 +122,6 @@ $admin_email = (string)$conn->query("SELECT email FROM users WHERE id = " . (int
         .em-card { background: #fff; border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; margin-bottom: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
         .em-card h2 { font-size: 19px; margin: 0 0 8px; color: var(--fud-green-darker); display: flex; align-items: center; gap: 10px; }
         .em-card > p { color: var(--text-muted); margin: 0 0 16px; line-height: 1.55; }
-        .em-page form { background: none; padding: 0; margin: 0; box-shadow: none; border: none; max-width: none; width: auto; }
         .em-page input, .em-page select { box-sizing: border-box; }
         .em-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px 20px; }
         .em-field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--text-main); }

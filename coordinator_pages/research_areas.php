@@ -113,8 +113,6 @@ $supsWithout = count(array_filter($supervisors, fn($s) => empty($supAreas[(int)$
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         .page-container { max-width: 1200px; margin: 0 auto; padding: 10px 20px 30px; }
-        /* styles.css draws every form as a card; these forms sit inside cards already */
-        .page-container form { background: none; padding: 0; box-shadow: none; border-radius: 0; margin-top: 0; }
         .ra-card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 22px; }
         .ra-card h1 { margin: 0; font-size: 24px; color: var(--fud-green-darker); }
         .ra-card h2 { margin: 0 0 6px; font-size: 18px; color: var(--fud-green-darker); }

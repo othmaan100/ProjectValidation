@@ -307,8 +307,6 @@ if ($signed_out): ?>
         .rs-confirm { margin-top: 20px; padding: 18px; border: 2px solid var(--fud-danger); border-radius: 14px; background: #fffafa; }
         .rs-confirm h3 { margin: 0 0 8px; color: var(--fud-danger); font-size: 17px; }
         .rs-confirm p { margin: 0 0 14px; color: var(--text-main); line-height: 1.55; }
-        /* styles.css draws every form as a white card; these forms are inline controls */
-        .rs-page form { background: none; padding: 0; margin: 0; box-shadow: none; border: none; max-width: none; width: auto; }
         .rs-page input { box-sizing: border-box; }
         @media (max-width: 640px) {
             .rs-form > div, .rs-form input, .rs-form .rs-btn { width: 100% !important; }

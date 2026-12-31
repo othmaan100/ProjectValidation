@@ -197,8 +197,6 @@ $fmt_size = function ($b) {
         .bk-table th, .bk-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); text-align: left; }
         .bk-table td.num, .bk-table th.num { text-align: right; }
         .bk-table .tname { color: var(--text-muted); font-size: 12.5px; font-family: monospace; }
-        /* styles.css draws every form as a white card; these forms are inline controls */
-        .bk-page form { background: none; padding: 0; margin: 0; box-shadow: none; border: none; max-width: none; width: auto; }
         .bk-page input { box-sizing: border-box; }
         @media (max-width: 640px) {
             .bk-form > div, .bk-form input[type=password], .bk-form .bk-btn { width: 100%; }

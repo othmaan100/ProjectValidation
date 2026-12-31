@@ -196,7 +196,6 @@ $renderRows = function (array $rows, $onlyFaculty) use ($h, $deptSelect) {
         .sd-card { background: #fff; border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; margin-bottom: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
         .sd-card h2 { font-size: 19px; margin: 0 0 8px; color: var(--fud-green-darker); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .sd-card > p { color: var(--text-muted); margin: 0 0 16px; line-height: 1.55; }
-        .sd-page form { background: none; padding: 0; margin: 0; box-shadow: none; border: none; max-width: none; width: auto; }
         .sd-count { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 20px; background: var(--fud-gold-soft); color: var(--fud-gold-dark); }
         .sd-count.zero { background: #dcfce7; color: var(--fud-success); }
         .sd-tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }

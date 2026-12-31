@@ -329,7 +329,6 @@ if (isset($_GET['export']) && $_GET['export'] === 'grade_grouped') {
         .pub-text { flex: 1; min-width: 260px; }
         .pub-text strong { display: block; font-size: 16px; color: var(--fud-green-darker); margin-bottom: 4px; }
         .pub-text span { font-size: 14px; color: #475569; line-height: 1.5; }
-        .pub-bar form { margin: 0; padding: 0; background: none; box-shadow: none; border: none; width: auto; max-width: none; }
         .pub-bar .btn-white { border: 1px solid #cbd5e1; }
         .pub-flash { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; }
         .pub-flash.success { background: #f0fdf4; color: var(--fud-success); border-left: 4px solid var(--fud-success); }
